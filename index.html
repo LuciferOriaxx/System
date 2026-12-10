@@ -29,7 +29,6 @@ button.danger{color:var(--danger)}
 button.sm{padding:6px 10px;min-height:34px;font-size:13px}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{font:inherit;color:var(--txt);background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px;font-family:inherit}
-/* ✅ THE FIX — checkbox width rule */
 input[type=checkbox],input[type=radio]{width:auto;min-height:auto;flex:0 0 auto;margin:0}
 textarea{resize:vertical;min-height:60px}
 .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1}
@@ -171,6 +170,11 @@ details[open]>summary::after{content:'−'}
 .commit-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:3px 9px;border-radius:4px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.3);font-weight:600}
 .equip-weight{display:grid;grid-template-columns:1fr 80px 40px;gap:8px;align-items:center;margin-top:6px;padding-left:26px}
 .equip-weight input{min-height:36px;padding:6px 8px;font-size:13px}
+/* Progression quick links */
+.pill-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pill-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;min-height:60px}
+.pill-btn:active{background:#16202e}
+.pill-btn .icon{font-size:18px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -183,7 +187,7 @@ details[open]>summary::after{content:'−'}
   <button data-tab="focus">Focus</button>
   <button data-tab="habits">Habits</button>
   <button data-tab="reflect">Reflect</button>
-  <button data-tab="more">More</button>
+  <button data-tab="more">Settings</button>
 </nav>
 <script>
 /* ═══ CONSTANTS ═══ */
@@ -224,9 +228,7 @@ const HABIT_LIBRARY = [
   { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
-/* ═══ STAT TESTS ═══
-   Each test maps a raw value → a tier. Stat = average of filled tiers.
-   Blank = skipped (not counted as zero). */
+/* ═══ STAT TESTS ═══ */
 const STAT_TESTS = {
   STR: {
     label: 'Strength', floor: 5,
@@ -555,7 +557,7 @@ function makeSkillFromTemplate(sug, detail, config){
     id: newId(), name, subtype, detail: detail || '', status: '',
     active: true, level: 1, xp: 0,
     ladder: defaultLadderFor(subtype), ladderDone: [], ladderEarned: [],
-    ladderXpLogs: {}, ladderPreticked: [],
+    ladderXpLogs: {}, ladderLogIds: {}, ladderPreticked: [],
     workoutsSinceAttempt: 0, cardioEnabled: true,
     milestoneQuests: {}, type: isWorkout ? 'workout' : 'standard',
     config: config || {},
@@ -571,7 +573,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 19, onboarded: false, name: '', totalXP: 0,
+    v: 20, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -627,6 +629,7 @@ function migrateSkill(s){
   s.ladderDone = s.ladderDone || [];
   s.ladderEarned = s.ladderEarned || [];
   s.ladderXpLogs = s.ladderXpLogs || {};
+  s.ladderLogIds = s.ladderLogIds || {};
   s.ladderPreticked = s.ladderPreticked || [...s.ladderDone];
   s.milestoneQuests = s.milestoneQuests || {};
   s.workoutsSinceAttempt = s.workoutsSinceAttempt || 0;
@@ -896,7 +899,7 @@ function saveReflection(data){
   showToast('Reflection saved · +5 XP', 'var(--ok)');
 }
 
-/* ═══ QUESTS ═══ */
+/* ═══ QUESTS — with full reversal ═══ */
 function questsForToday(){
   const day = new Date().getDay();
   const list = [];
@@ -926,29 +929,35 @@ function toggleQuest(quest){
   const skill = state.skills.find(s => s.id === quest.skillId);
   const current = state.quests[t][quest.id];
   if (current){
-    if (current.logId){
-      state.log = state.log.filter(e => e.id !== current.logId);
-      state.totalXP = Math.max(0, state.totalXP - (current.xp || 0));
-      if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
-    }
+    // ═══ FULL REVERSAL on untick ═══
+    const idsToRemove = new Set();
+    if (current.logId) idsToRemove.add(current.logId);
+    if (current.extraLogIds) current.extraLogIds.forEach(id => { if (id) idsToRemove.add(id); });
+    if (idsToRemove.size > 0) state.log = state.log.filter(e => !idsToRemove.has(e.id));
+    state.totalXP = Math.max(0, state.totalXP - (current.xp || 0));
+    if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
     if (quest.kind === 'workout' && skill) skill.workoutsSinceAttempt = Math.max(0, (skill.workoutsSinceAttempt || 0) - 1);
     delete state.quests[t][quest.id];
     save();
     return;
   }
+  // ═══ TICK ═══
   const isFirst = !state.firsts.includes(quest.id);
   const awardedXp = quest.xp * (isFirst ? 2 : 1);
   const logId = addXP(awardedXp, quest.text, quest.skillId, { finished: true, firstTime: isFirst });
   if (isFirst) state.firsts.push(quest.id);
   let skillXp = 0;
+  const extraLogIds = [];
   if (skill){
     const oldRank = rankOf(skill.level);
     addSkillXP(skill, awardedXp);
     skillXp = awardedXp;
-    if (rankOf(skill.level) !== oldRank) addXP(0, `${skill.name} — Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true });
+    if (rankOf(skill.level) !== oldRank){
+      extraLogIds.push(addXP(0, `${skill.name} — Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true }));
+    }
     if (quest.kind === 'workout') skill.workoutsSinceAttempt = (skill.workoutsSinceAttempt || 0) + 1;
   }
-  state.quests[t][quest.id] = { logId, xp: awardedXp, skillXp, isFirst };
+  state.quests[t][quest.id] = { logId, extraLogIds, xp: awardedXp, skillXp, isFirst };
   save();
   showObjectiveModal(quest, logId, skill, isFirst);
 }
@@ -972,7 +981,7 @@ function showObjectiveModal(quest, logId, skill, isFirst){
       state.totalXP = Math.max(0, state.totalXP - refund);
       if (skill) subtractSkillXP(skill, refund);
       const cur = state.quests[today()][quest.id];
-      if (cur){ cur.xp -= refund; cur.skillXp = Math.max(0, (cur.skillXp || 0) - refund); cur.partial = true; }
+      if (cur){ cur.xp = Math.max(0, (cur.xp||0) - refund); cur.skillXp = Math.max(0, (cur.skillXp || 0) - refund); cur.partial = true; }
       save();
     }
     closeModal();
@@ -1044,13 +1053,18 @@ function activityCountForDate(key){
 }
 
 /* ═══ NAV ═══ */
-let tab = 'status', moreView = 'menu';
+let tab = 'status', moreView = 'menu', statusSub = null;
 function render(){
   if (!state.onboarded){ renderOnboarding(); return; }
   document.getElementById('nav').classList.remove('hide');
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const app = document.getElementById('app');
-  if (tab === 'status') app.innerHTML = viewStatus();
+  if (tab === 'status'){
+    if (statusSub === 'skills') app.innerHTML = viewStatusWrap(viewSkillsSub());
+    else if (statusSub === 'stats') app.innerHTML = viewStatusWrap(viewStatsSub());
+    else if (statusSub === 'log') app.innerHTML = viewStatusWrap(viewLogSub());
+    else app.innerHTML = viewStatus();
+  }
   if (tab === 'quests') app.innerHTML = viewQuests();
   if (tab === 'focus') app.innerHTML = viewFocus();
   if (tab === 'habits') app.innerHTML = viewHabits();
@@ -1060,7 +1074,10 @@ function render(){
   updateMiniTimer();
   updateTimerDisplay();
 }
-function navTo(t){ tab = t; moreView = 'menu'; render(); window.scrollTo(0, 0); }
+function viewStatusWrap(inner){
+  return `<button class="back-btn" onclick="statusSub=null;render()">‹ Back to Status</button>${inner}`;
+}
+function navTo(t){ tab = t; moreView = 'menu'; statusSub = null; render(); window.scrollTo(0, 0); }
 
 /* ═══ VIEW: STATUS ═══ */
 function viewStatus(){
@@ -1094,7 +1111,7 @@ function viewStatus(){
     </div>`;
   }).join('') || '<div class="dim small" style="padding:8px 0">No active skills yet.</div>';
   const titlesHtml = state.titles.length ? state.titles.map(t => `<span class="skill-title" style="margin:2px">${esc(t)}</span>`).join('') : '<span class="dim small">None yet.</span>';
-  const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in More.</div>` : '';
+  const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in Settings.</div>` : '';
   return `
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
@@ -1104,7 +1121,19 @@ function viewStatus(){
         <div style="text-align:right"><div class="small dim" style="letter-spacing:.15em">RANK</div><div class="big" style="color:var(--gold)">${rankOf(lvl)}</div></div>
       </div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="row between small dim mono" style="margin-top:6px"><span>Power ${power} / ${levelEnd}</span><span>${toNext} to next</span></div>
+      <div class="row between small dim mono" style="margin-top:6px">
+        <span>Lv ${lvl} · ${power} power</span>
+        <span>${toNext} to Lv ${lvl+1}</span>
+      </div>
+      <div class="row between small dim mono" style="margin-top:2px">
+        <span>${power - levelStart} / ${range} this level</span>
+        <span>${state.totalXP} total XP</span>
+      </div>
+    </div>
+    <div class="pill-row">
+      <div class="pill-btn" id="pill-skills"><span class="icon">📈</span>Skills</div>
+      <div class="pill-btn" id="pill-stats"><span class="icon">📊</span>Stats</div>
+      <div class="pill-btn" id="pill-log"><span class="icon">📜</span>Log</div>
     </div>
     <h2>Today</h2>
     <div class="card">
@@ -1161,8 +1190,8 @@ function viewQuests(){
     });
     body += `</div>`;
   });
-  if (!body) body = `<div class="notice">No quests today. Add a skill in More → Skills.</div>`;
-  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double.</p>${body}`;
+  if (!body) body = `<div class="notice">No quests today. Add a skill in the Skills page.</div>`;
+  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward.</p>${body}`;
 }
 
 /* ═══ VIEW: FOCUS ═══ */
@@ -1275,7 +1304,11 @@ function viewHabits(){
     <p class="small dim" style="margin-top:8px">66 days to automaticity. Miss a day = streak resets, but total progress is kept.</p>
     <button class="primary" style="width:100%;margin-bottom:12px" id="add-habit-btn">+ New habit</button>
     ${activeHtml}
-    ${formed.length ? `<h2>Formed &amp; archived</h2><div class="card">${formed.map(h => `<div class="skill-row" style="cursor:default"><div><div>${h.icon||'\u2728'} ${esc(h.name)}</div><div class="small dim">${habitTotal(h)} days</div></div></div>`).join('')}</div>` : ''}
+    ${formed.length ? `<h2>Formed &amp; archived</h2><div class="card">${formed.map(h => `
+      <div class="skill-row" style="cursor:default">
+        <div><div>${h.icon||'\u2728'} ${esc(h.name)}</div><div class="small dim">${habitTotal(h)} days${h.formedAt?` · formed ${fmtDate(h.formedAt)}`:''}${h.archived?' · archived':''}</div></div>
+        <button class="sm ghost danger" data-habit-delete="${h.id}">Delete</button>
+      </div>`).join('')}</div>` : ''}
   `;
 }
 
@@ -1320,22 +1353,19 @@ function viewReflect(){
   `;
 }
 
-/* ═══ VIEW: MORE ═══ */
+/* ═══ VIEW: SETTINGS (was More) ═══ */
 function viewMore(){
   if (moreView === 'menu'){
-    return `<h1>More</h1><div style="margin-top:16px">
-      <div class="menu-item" data-more="skills"><span>Skills &amp; Goals</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="stats"><span>Stats &amp; Tests</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="log"><span>Activity Log</span><span class="arr">›</span></div>
+    return `<h1>Settings</h1><div style="margin-top:16px">
       <div class="menu-item" data-more="equipment"><span>Equipment &amp; Time</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="small dim">Skills, Stats and Log are accessed from the <b>Status</b> tab.</div>
     </div>`;
   }
   const back = `<button class="back-btn" data-more="menu">‹ Back</button>`;
-  if (moreView === 'skills') return back + viewSkillsSub();
-  if (moreView === 'stats') return back + viewStatsSub();
-  if (moreView === 'log') return back + viewLogSub();
   if (moreView === 'equipment') return back + viewEquipmentSub();
   if (moreView === 'commitment') return back + viewCommitmentSub();
   if (moreView === 'settings') return back + viewSettingsSub();
@@ -1380,8 +1410,6 @@ function viewStatsSub(){
     const cur = state.stats[k];
     const days = daysSinceDate(state.statDates[k]);
     const stale = days === null || days > 30;
-    const nextRank = RANK_LEVELS.find(r => r.level > cur);
-    const gap = nextRank ? nextRank.level - cur : 0;
     const result = computeStatFromInputs(k, state.statTestValues[k] || {});
     const testRows = result.tests.map(t => `
       <div class="row between" style="padding:4px 0;font-size:12px">
@@ -1395,7 +1423,7 @@ function viewStatsSub(){
         <span class="mono big" style="font-size:26px">${cur}</span>
       </div>
       <div class="bar"><i style="width:${Math.min(100, cur)}%"></i></div>
-      ${nextRank ? `<div class="small" style="color:var(--gold);margin-top:6px">Next rank ${nextRank.rank} at ${nextRank.level} — <b>${gap}</b> more to go</div>` : '<div class="small" style="color:var(--gold);margin-top:6px">Rank S reached</div>'}
+      <div class="small dim" style="margin-top:6px">${cur} / 100 · avg of ${result.tests.length} test${result.tests.length===1?'':'s'}</div>
       <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${testRows}</div>
       <button class="sm ghost" style="width:100%;margin-top:10px" data-stat-test="${k}">Update ${k} tests</button>
     </div>`;
@@ -1403,12 +1431,14 @@ function viewStatsSub(){
   return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">Each stat = average of the individual tests you complete. Blank tests are skipped.</p>${cards}`;
 }
 
-/* ═══ LOG / EQUIPMENT / COMMITMENT / SETTINGS ═══ */
+/* ═══ LOG SUB ═══ */
 function viewLogSub(){
   const log = state.log.slice(0, 100);
   const rows = log.length ? log.map(e => `<div class="logrow"><div style="min-width:0;flex:1"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</div><div class="small dim mono">${e.date} ${e.time||''}</div></div><span class="xp">${e.xp>0?'+':''}${e.xp}</span></div>`).join('') : '<div class="dim small">No activity yet.</div>';
-  return `<h1>Log</h1><div class="card" style="margin-top:8px">${rows}</div>`;
+  return `<h1>Activity Log</h1><p class="small dim" style="margin-top:8px">Total XP: ${state.totalXP}</p><div class="card">${rows}</div>`;
 }
+
+/* ═══ SETTINGS SUB-VIEWS ═══ */
 function viewEquipmentSub(){
   const equip = state.equipment || [], weights = state.equipmentWeights || {};
   const opts = [
@@ -1435,7 +1465,7 @@ function viewEquipmentSub(){
     <div class="card">${html}</div>`;
 }
 function viewCommitmentSub(){
-  const active = commitmentActive(), locked = isLocked(), grace = commitUnlockedGrace();
+  const active = commitmentActive(), locked = isLocked();
   const remaining = commitRemainingDays();
   return `<h1>Commitment</h1>
     <div class="card">
@@ -1469,6 +1499,9 @@ function bind(){
   const qr = document.getElementById('quick-reflect'); if (qr) qr.onclick = () => navTo('reflect');
   const qq = document.getElementById('quick-quests'); if (qq) qq.onclick = () => navTo('quests');
   const qh = document.getElementById('quick-habits'); if (qh) qh.onclick = () => navTo('habits');
+  const ps = document.getElementById('pill-skills'); if (ps) ps.onclick = () => { statusSub='skills'; render(); window.scrollTo(0,0); };
+  const pst = document.getElementById('pill-stats'); if (pst) pst.onclick = () => { statusSub='stats'; render(); window.scrollTo(0,0); };
+  const pl = document.getElementById('pill-log'); if (pl) pl.onclick = () => { statusSub='log'; render(); window.scrollTo(0,0); };
   document.querySelectorAll('[data-basic]').forEach(el => {
     el.onchange = () => {
       const t = today();
@@ -1497,6 +1530,7 @@ function bind(){
   });
   document.querySelectorAll('[data-habit-check]').forEach(el => { el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitCheck); if (h) toggleHabit(h); }; });
   document.querySelectorAll('[data-habit-archive]').forEach(el => { el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitArchive); if (h && confirm(`Archive "${h.name}"?`)) { h.archived = true; save(); } }; });
+  document.querySelectorAll('[data-habit-delete]').forEach(el => { el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitDelete); if (!h) return; if (!confirm(`Delete "${h.name}"? This cannot be undone.`)) return; state.habits = state.habits.filter(x => x.id !== h.id); save(); }; });
   document.querySelectorAll('[data-mood]').forEach(el => { el.onclick = () => { document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active')); el.classList.add('active'); }; });
   const rs = document.getElementById('reflect-save'); if (rs) rs.onclick = () => {
     const mood = document.querySelector('[data-mood].active');
@@ -1524,7 +1558,6 @@ function bind(){
   const sp = document.getElementById('set-paused'); if (sp) sp.onchange = () => { state.paused = sp.checked; save(); };
   const be = document.getElementById('btn-export'); if (be) be.onclick = exportBackup;
   const bi = document.getElementById('btn-import'); if (bi) bi.onclick = importBackup;
-  // [RESET FIX] — clear every version key, not just the current one
   const br = document.getElementById('btn-reset');
   if (br) br.onclick = () => {
     if (!confirm('Reset everything? Unrecoverable.')) return;
@@ -1554,6 +1587,7 @@ function openStatTestModal(statKey){
     </div>`;
   }).join('');
   openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${statKey} · ${spec.label}</h2>
     <p class="small dim">${spec.note}</p>
     <div class="card" style="padding:10px">${testHtml}</div>
@@ -1591,6 +1625,7 @@ function openStatTestModal(statKey){
 /* ═══ SKILL MODALS ═══ */
 function openAddSkillModal(){
   openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>Add skill</h2>
     ${SKILL_SUGGESTIONS.map(sug => `<details><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-add-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
   `);
@@ -1655,8 +1690,9 @@ function openSkillConfigModal(sug, detail, onSave){
       </div>`;
   }
   openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>Configure "${esc(detail || sug.label)}"</h2>
-    ${body || '<p class="small dim">No extra setup needed. You can configure this later from More → Skills.</p>'}
+    ${body || '<p class="small dim">No extra setup needed. You can configure this later from Skills.</p>'}
     <div class="row" style="gap:8px;margin-top:16px">
       <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
       <button class="primary" style="flex:2" id="cfg-save">Add</button>
@@ -1734,6 +1770,7 @@ function openSkillDetailModal(skill){
     </div>`;
   }).join('');
   openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${esc(skill.name)}</h2>
     <div class="row between" style="margin-bottom:12px">
       <span class="small dim">${curRank} · Lv ${curLvl} · XP ${skill.xp}/${skillXpForLevel(skill.level)}</span>
@@ -1745,7 +1782,7 @@ function openSkillDetailModal(skill){
       ${nextRank?`<div class="small dim" style="margin-top:8px">Progress to Rank ${nextRank.rank}: ${curLvl}/${nextRank.level}</div>`:''}
       <div class="bar" style="margin-top:6px"><i style="width:${rankProgress}%"></i></div>
     </div>
-    <div style="margin-top:14px"><div class="small dim" style="margin-bottom:6px">Ladder (milestones with → Rank X will unlock a new rank on completion)</div></div>
+    <div style="margin-top:14px"><div class="small dim" style="margin-bottom:6px">Ladder — tap to tick/untick. Untick fully reverses XP and skill level.</div></div>
     <div class="card" style="padding:8px">${rows}</div>
     <div class="row" style="gap:8px;margin-top:12px">
       ${!isLocked() ? `<button class="sm ghost" style="flex:1" id="toggle-park">${skill.active?'Park':'Activate'}</button>
@@ -1758,15 +1795,42 @@ function openSkillDetailModal(skill){
       const sk = state.skills.find(x => x.id === sid);
       if (!sk) return;
       const idx = +i;
-      if ((sk.ladderDone||[]).includes(idx)) sk.ladderDone = sk.ladderDone.filter(x => x !== idx);
-      else {
+      sk.ladderLogIds = sk.ladderLogIds || {};
+      if ((sk.ladderDone||[]).includes(idx)){
+        // ═══ FULL REVERSAL ═══
+        const rec = sk.ladderLogIds[idx];
+        if (rec){
+          const ids = new Set();
+          if (rec.logId) ids.add(rec.logId);
+          if (rec.extraLogIds) rec.extraLogIds.forEach(x => { if (x) ids.add(x); });
+          if (ids.size > 0) state.log = state.log.filter(e => !ids.has(e.id));
+          state.totalXP = Math.max(0, state.totalXP - (rec.xp || 0));
+          subtractSkillXP(sk, rec.skillXp || 0);
+          delete sk.ladderLogIds[idx];
+        } else {
+          // Legacy best-effort: find by note and refund
+          const note = `${sk.name}: ${sk.ladder[idx]}`;
+          const entry = state.log.find(e => e.note === note && e.skillId === sk.id);
+          if (entry){
+            state.totalXP = Math.max(0, state.totalXP - entry.xp);
+            state.log = state.log.filter(e => e.id !== entry.id);
+            subtractSkillXP(sk, 100 + idx*idx*4);
+          }
+        }
+        sk.ladderDone = sk.ladderDone.filter(x => x !== idx);
+      } else {
+        // ═══ TICK ═══
         sk.ladderDone = sk.ladderDone || [];
         sk.ladderDone.push(idx);
         const xp = 50 + idx * 10, sxp = 100 + idx * idx * 4;
-        addXP(xp, `${sk.name}: ${sk.ladder[idx]}`, sk.id, { finished: true });
-        const old = rankOf(sk.level);
+        const logId = addXP(xp, `${sk.name}: ${sk.ladder[idx]}`, sk.id, { finished: true });
+        const oldRank = rankOf(sk.level);
         addSkillXP(sk, sxp);
-        if (rankOf(sk.level) !== old) addXP(0, `${sk.name} — Rank ${rankOf(sk.level)}`, sk.id, { skipStreak: true });
+        const extraLogIds = [];
+        if (rankOf(sk.level) !== oldRank){
+          extraLogIds.push(addXP(0, `${sk.name} — Rank ${rankOf(sk.level)}`, sk.id, { skipStreak: true }));
+        }
+        sk.ladderLogIds[idx] = { logId, extraLogIds, xp, skillXp: sxp };
       }
       save(); openSkillDetailModal(sk);
     };
@@ -1784,6 +1848,7 @@ function openSkillDetailModal(skill){
 }
 function openAddHabitModal(){
   openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>New habit</h2>
     <div class="field"><label>Name</label><input id="new-habit-name" placeholder="e.g. Read 10 pages" maxlength="60"></div>
     <div class="field"><label>Link to skill (optional)</label>
@@ -1829,7 +1894,7 @@ function importBackup(){
   input.click();
 }
 
-/* ═══ ONBOARDING — 6-step questionnaire ═══ */
+/* ═══ ONBOARDING ═══ */
 let onboardStep = 1;
 const onboardDraft = {
   name: '', timeBudget: 30,
@@ -1847,7 +1912,7 @@ function renderOnboarding(){
       <h1 style="margin-top:24px">Welcome to The System</h1>
       <p class="dim" style="margin-top:8px">A gamified tracker for real life. Skills, quests, focus sessions, habits, and reflection — all feeding one XP pool, all stored on this device.</p>
       <div class="card" style="margin-top:16px">
-        <p>In the next few screens we'll ask you some <b>honest questions</b> — physical tests, learning habits — and the System will assign your starting stats from your answers. No picking from a menu.</p>
+        <p>In the next few screens we'll ask you some <b>honest questions</b> — physical tests, learning habits — and the System will assign your starting stats from your answers.</p>
       </div>
       <div class="card">
         <div class="field"><label>Your name (optional)</label><input id="ob-name" maxlength="40"></div>
@@ -1899,7 +1964,7 @@ function renderOnboarding(){
     }).join('');
     app.innerHTML = `
       <h1 style="margin-top:24px">Physical tests</h1>
-      <p class="dim" style="margin-top:8px">Enter honest maxes. Leave blank anything you can't or won't test — blanks are skipped, not counted as zero. Your stat is the <b>average tier</b> across tests you fill in.</p>
+      <p class="dim" style="margin-top:8px">Enter honest maxes. Leave blank anything you can't or won't test — blanks are skipped. Your stat is the <b>average tier</b> across tests you fill in.</p>
       ${statHtml}
       <div class="row" style="gap:8px;margin-top:16px">
         <button class="ghost" style="flex:1" id="ob-back">Back</button>
@@ -2004,7 +2069,7 @@ function renderOnboarding(){
     const atCap = onboardDraft.skills.length >= MAX_ACTIVE_SKILLS;
     app.innerHTML = `
       <h1 style="margin-top:24px">Skills</h1>
-      <p class="dim" style="margin-top:8px">Up to five at once. Each skill gets its own ladder and daily quests. Each is configurable — weightlifting asks about equipment, running asks distance, etc.</p>
+      <p class="dim" style="margin-top:8px">Up to five at once. Each skill gets its own ladder and daily quests.</p>
       <div class="card">
         ${activeSkillList || '<div class="dim small">No skills yet.</div>'}
       </div>
@@ -2081,7 +2146,7 @@ function renderOnboarding(){
         <div class="row between" style="margin-top:6px"><span class="small dim">RANK</span><b style="color:var(--gold);font-size:20px">${rankOf(lvl)}</b></div>
       </div>
       <div class="card">${statHtml}</div>
-      <p class="small dim">Skills: ${onboardDraft.skills.length} · Habits: ${onboardDraft.habits.length}. You can retest any stat from More → Stats.</p>
+      <p class="small dim">Skills: ${onboardDraft.skills.length} · Habits: ${onboardDraft.habits.length}. You can retest any stat from Status → Stats.</p>
       <button class="primary" style="width:100%;margin-top:16px" id="ob-finish">Enter the System</button>
     `;
     document.getElementById('ob-finish').onclick = finalizeOnboarding;

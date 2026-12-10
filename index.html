@@ -29,7 +29,7 @@ button.danger{color:var(--danger)}
 button.sm{padding:6px 10px;min-height:34px;font-size:13px}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{font:inherit;color:var(--txt);background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px;font-family:inherit}
-/* ✅ THE FIX */
+/* ✅ THE FIX — checkbox width rule */
 input[type=checkbox],input[type=radio]{width:auto;min-height:auto;flex:0 0 auto;margin:0}
 textarea{resize:vertical;min-height:60px}
 .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1}
@@ -225,9 +225,8 @@ const HABIT_LIBRARY = [
 ];
 
 /* ═══ STAT TESTS ═══
-   Each test maps a raw value (reps, seconds, cm, or option) → a tier.
-   The stat = average of the tiers you actually filled in.
-   Blank = skipped (not counted). So no pullup bar ≠ a zero. */
+   Each test maps a raw value → a tier. Stat = average of filled tiers.
+   Blank = skipped (not counted as zero). */
 const STAT_TESTS = {
   STR: {
     label: 'Strength', floor: 5,
@@ -267,7 +266,6 @@ const STAT_TESTS = {
       { id:'burpees', label:'Burpees in 2 minutes (count)', unit:'reps', tiers:[[0,1],[10,5],[20,10],[30,20],[40,30],[50,40],[70,50]] }
     ]
   },
-  /* [CHANGE 1] INT tests — added documentaries & podcasts so non-readers get a fair score */
   INT: {
     label: 'Intelligence', floor: 5, routes: true,
     note: 'Pick the routes you actually use — books are one way to grow, documentaries are another, so are podcasts, courses and projects. The average of your active routes is your score. Skip anything that doesn\u2019t apply to you.',
@@ -1526,7 +1524,13 @@ function bind(){
   const sp = document.getElementById('set-paused'); if (sp) sp.onchange = () => { state.paused = sp.checked; save(); };
   const be = document.getElementById('btn-export'); if (be) be.onclick = exportBackup;
   const bi = document.getElementById('btn-import'); if (bi) bi.onclick = importBackup;
-  const br = document.getElementById('btn-reset'); if (br) br.onclick = () => { if (confirm('Reset everything? Unrecoverable.')){ localStorage.removeItem(KEY); location.reload(); } };
+  // [RESET FIX] — clear every version key, not just the current one
+  const br = document.getElementById('btn-reset');
+  if (br) br.onclick = () => {
+    if (!confirm('Reset everything? Unrecoverable.')) return;
+    ['the-system','the-system-v2','the-system-v3','the-system-v4','the-system-v5'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
 }
 
@@ -2120,8 +2124,6 @@ function finalizeOnboarding(){
 }
 
 /* ═══ INIT ═══ */
-// [CHANGE 2] Only run level-up/title checks when the user has actually onboarded.
-// Prevents the "Level 9" popup firing on a fresh install where defaultState has placeholder stats.
 if (state.onboarded) {
   checkTitles();
   checkLevelUp();

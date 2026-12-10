@@ -4,12 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e14">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>The System</title>
 <style>
 :root{--bg:#0a0e14;--panel:#111823;--line:#1d2836;--txt:#c8d4e4;--dim:#6b7c93;
-  --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff;--pink:#ff7eb6}
+  --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -29,15 +27,14 @@ button.primary{background:var(--accent);color:#06121f;border-color:var(--accent)
 button.ghost{background:transparent}
 button.danger{color:var(--danger)}
 button.sm{padding:6px 10px;min-height:34px;font-size:13px}
-button.tiny{padding:3px 8px;min-height:26px;font-size:11px;letter-spacing:.05em}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{font:inherit;color:var(--txt);background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px;font-family:inherit}
+/* ✅ THE FIX */
+input[type=checkbox],input[type=radio]{width:auto;min-height:auto;flex:0 0 auto;margin:0}
 textarea{resize:vertical;min-height:60px}
 .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.dim{color:var(--dim)}
-.small{font-size:12px}
-p{margin:0 0 10px 0}
-p:last-child{margin-bottom:0}
+.dim{color:var(--dim)}.small{font-size:12px}
+p{margin:0 0 10px 0}p:last-child{margin-bottom:0}
 .tag{font-size:11px;letter-spacing:.1em;padding:3px 8px;border-radius:4px;background:#1d2836;color:var(--dim)}
 .chk{width:24px;height:24px;border:2px solid var(--line);border-radius:6px;flex:0 0 auto;display:grid;place-items:center;font-size:14px;cursor:pointer}
 .chk.done{background:var(--accent);border-color:var(--accent);color:#06121f}
@@ -68,21 +65,20 @@ details[open]>summary::after{content:'−'}
 .tier-row:last-child{border-bottom:none}
 .tier-row.current{background:rgba(77,166,255,.08)}
 .tier-row.below{opacity:.55}
-.tier-desc{flex:1;font-size:13px;line-height:1.5}
+.tier-desc{flex:1;font-size:13px;line-height:1.5;min-width:0}
 .skill-title{display:inline-block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(255,200,87,.1)}
 .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
 .week-cell{text-align:center}
 .week-day{font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
 .week-box{height:36px;border-radius:6px;background:#0a0e14;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:13px;color:var(--dim)}
 .week-box.filled{background:rgba(77,166,255,.15);border-color:rgba(77,166,255,.5);color:var(--accent);font-weight:600}
-.skill-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.skill-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;gap:8px}
 .skill-row:last-child{border-bottom:none}
 .quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .quest:last-child{border-bottom:none}
 .basics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.basics label{display:flex;align-items:center;gap:6px;padding:8px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px}
+.basics label{display:flex;align-items:center;gap:6px;padding:8px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;min-width:0}
 .basics label.checked{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.35)}
-.basics input{width:auto;min-height:auto}
 .levelup-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 .levelup-overlay{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;cursor:pointer}
@@ -94,8 +90,7 @@ details[open]>summary::after{content:'−'}
 .levelup-card .rank{font-size:16px;color:rgba(255,255,255,.9);font-weight:600;letter-spacing:.2em;text-transform:uppercase}
 .levelup-card.rankup-card{background:linear-gradient(135deg,#ffc857 0%,#ff8f3f 100%);padding:50px 70px}
 .levelup-card.rankup-card .big.rank-big{font-size:170px;color:#fff;line-height:.85;text-shadow:0 6px 30px rgba(0,0,0,.3);margin:20px 0}
-
-/* ═══ FOCUS / TIMER ═══ */
+/* Focus */
 .timer-hero{background:radial-gradient(circle at top,rgba(77,166,255,.15),transparent 70%);border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:16px}
 .timer-ring{position:relative;width:230px;height:230px;margin:0 auto}
 .timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
@@ -121,8 +116,7 @@ details[open]>summary::after{content:'−'}
 .bar-chart .col{flex:1;background:#1d2836;border-radius:3px 3px 0 0;position:relative;transition:height .3s}
 .bar-chart .col.filled{background:linear-gradient(to top,var(--accent),rgba(77,166,255,.6))}
 .bar-chart .col .lbl{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--dim)}
-
-/* ═══ HABITS ═══ */
+/* Habits */
 .habit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .habit-card.formed{border-color:rgba(255,200,87,.5);background:linear-gradient(135deg,rgba(255,200,87,.05),transparent)}
 .habit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -140,10 +134,9 @@ details[open]>summary::after{content:'−'}
 .habit-check-btn.done{background:rgba(61,220,151,.15);border-color:rgba(61,220,151,.5);color:var(--ok)}
 .habit-stats{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
 .habit-stats b{color:var(--txt);font-family:ui-monospace,monospace}
-
-/* ═══ REFLECT ═══ */
+/* Reflect */
 .mood-row{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
-.mood-btn{flex:1;aspect-ratio:1;border-radius:10px;background:#0a0e14;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:24px;gap:2px;padding:6px;transition:all .2s}
+.mood-btn{flex:1;aspect-ratio:1;border-radius:10px;background:#0a0e14;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:24px;gap:2px;padding:6px;transition:all .2s;min-height:auto}
 .mood-btn .lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .mood-btn.active{background:rgba(77,166,255,.15);border-color:var(--accent);transform:scale(1.05)}
 .mood-btn.active .lbl{color:var(--accent)}
@@ -154,25 +147,36 @@ details[open]>summary::after{content:'−'}
 .reflection-entry{padding:12px 0;border-bottom:1px solid var(--line)}
 .reflection-entry:last-child{border-bottom:none}
 .reflection-mood{font-size:20px;margin-right:8px}
-
-/* ═══ MORE / SUBMENU ═══ */
+/* More */
 .menu-item{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:15px}
 .menu-item:active{background:#16202e}
 .menu-item .arr{color:var(--dim);font-size:18px}
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:14px;padding:8px 0;margin-bottom:8px;min-height:auto;cursor:pointer}
-
-/* ═══ COMMIT / ETC ═══ */
+/* Stat tests */
+.stat-test-row{display:grid;grid-template-columns:1fr 80px 50px;gap:8px;align-items:center;margin-bottom:8px}
+.stat-test-row label{font-size:13px}
+.stat-test-row input{min-height:38px;padding:6px 8px;font-size:14px;text-align:right}
+.stat-test-row .tier{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace;text-align:right}
+.stat-test-row .tier.pass{color:var(--ok)}
+.route-toggle{display:flex;align-items:center;gap:8px;padding:10px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.route-toggle.active{border-color:var(--accent);background:rgba(77,166,255,.08)}
+.route-toggle input{margin:0;flex:0 0 auto}
+.route-toggle .lbl{flex:1;font-size:13px}
+.rank-roadmap{display:flex;gap:6px;margin-top:10px}
+.rank-step{flex:1;text-align:center;padding:8px 4px;border-radius:6px;background:#0a0e14;border:1px solid var(--line);font-size:11px}
+.rank-step.done{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.4);color:var(--ok)}
+.rank-step.current{border-color:var(--gold);color:var(--gold);font-weight:700}
+.rank-step .r{font-size:16px;font-weight:700;display:block}
+.rank-step .l{font-size:9px;opacity:.8}
 .commit-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:3px 9px;border-radius:4px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.3);font-weight:600}
-.equip-weight{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-top:6px;padding-left:26px}
+.equip-weight{display:grid;grid-template-columns:1fr 80px 40px;gap:8px;align-items:center;margin-top:6px;padding-left:26px}
 .equip-weight input{min-height:36px;padding:6px 8px;font-size:13px}
 </style>
 </head>
 <body>
-
 <main id="app" class="wrap"></main>
 <div id="modal"></div>
 <div id="mini-timer" class="mini-timer hide"></div>
-
 <nav id="nav" class="hide">
   <button data-tab="status" class="active">Status</button>
   <button data-tab="quests">Quests</button>
@@ -181,210 +185,183 @@ details[open]>summary::after{content:'−'}
   <button data-tab="reflect">Reflect</button>
   <button data-tab="more">More</button>
 </nav>
-
 <script>
-/* ═══════════════════════════════════════════════════════════
-   CONSTANTS
-   ═══════════════════════════════════════════════════════════ */
-const MAX_ACTIVE_SKILLS = 5;
-const COMMIT_DAYS = 30;
-const HABIT_TARGET = 66;
-const STREAK_TITLES = [
-  { days: 7,   title: 'Initiate' },
-  { days: 30,  title: 'Dedicated' },
-  { days: 90,  title: 'Habit Maker' },
-  { days: 180, title: 'Disciplined' },
-  { days: 365, title: 'Year One' }
-];
+/* ═══ CONSTANTS ═══ */
+const MAX_ACTIVE_SKILLS = 5, COMMIT_DAYS = 30, HABIT_TARGET = 66;
 const RANK_TABLE = [[50,'S'],[40,'A'],[30,'B'],[20,'C'],[10,'D'],[1,'E']];
+const RANK_LEVELS = [{ rank:'D', level:10 },{ rank:'C', level:20 },{ rank:'B', level:30 },{ rank:'A', level:40 },{ rank:'S', level:50 }];
 const rankOf = lvl => RANK_TABLE.find(([m]) => lvl >= m)[1];
 const skillXpForLevel = L => 10 * L;
-
+const STREAK_TITLES = [
+  { days: 7, title: 'Initiate' },{ days: 30, title: 'Dedicated' },
+  { days: 90, title: 'Habit Maker' },{ days: 180, title: 'Disciplined' },{ days: 365, title: 'Year One' }
+];
 const REFLECT_PROMPTS = [
   'What did you do today that your future self will thank you for?',
-  'What would make tomorrow 1% better?',
-  'Where did you feel most alive today?',
-  'What did you avoid today, and why?',
-  'Who did you help today, and who helped you?',
-  'What did you learn that you didn\u2019t know yesterday?',
-  'What felt heavy today? What made it lighter?',
-  'What are you grateful for right now?',
-  'What is one small thing you can let go of?',
-  'What did you say yes to? What did you say no to?',
-  'Where did you spend energy that didn\u2019t matter?',
+  'What would make tomorrow 1% better?','Where did you feel most alive today?',
+  'What did you avoid today, and why?','Who did you help today, and who helped you?',
+  'What did you learn that you didn\u2019t know yesterday?','What felt heavy today? What made it lighter?',
+  'What are you grateful for right now?','What is one small thing you can let go of?',
+  'What did you say yes to? What did you say no to?','Where did you spend energy that didn\u2019t matter?',
   'What is one thing you\u2019re proud of this week?'
 ];
-
 const MOODS = [
-  { v: 1, emoji: '\u{1F61E}', lbl: 'Low' },
-  { v: 2, emoji: '\u{1F615}', lbl: 'Meh' },
-  { v: 3, emoji: '\u{1F610}', lbl: 'OK' },
-  { v: 4, emoji: '\u{1F642}', lbl: 'Good' },
-  { v: 5, emoji: '\u{1F929}', lbl: 'Great' }
+  { v:1, emoji:'\u{1F61E}', lbl:'Low' },{ v:2, emoji:'\u{1F615}', lbl:'Meh' },
+  { v:3, emoji:'\u{1F610}', lbl:'OK' },{ v:4, emoji:'\u{1F642}', lbl:'Good' },{ v:5, emoji:'\u{1F929}', lbl:'Great' }
 ];
-
 const HABIT_LIBRARY = [
-  { name: 'Read 10 pages', icon: '\u{1F4D6}', skill: 'reading' },
-  { name: '20-minute workout', icon: '\u{1F4AA}', skill: 'fitness' },
-  { name: '10 new words', icon: '\u{1F5E3}\uFE0F', skill: 'language' },
-  { name: '30 min deep work', icon: '\u{1F9E0}', skill: 'mind' },
-  { name: 'Write 200 words', icon: '\u270D\uFE0F', skill: 'writing' },
-  { name: 'Meditate 10 min', icon: '\u{1F9D8}', skill: 'mind' },
-  { name: 'Stretch 5 min', icon: '\u{1F938}', skill: null },
-  { name: 'No doom-scrolling before noon', icon: '\u{1F4F5}', skill: null },
-  { name: 'Practice instrument 15 min', icon: '\u{1F3B8}', skill: 'instrument' },
-  { name: 'Journal 5 min', icon: '\u{1F4DD}', skill: 'mind' },
-  { name: 'Drink 2L water', icon: '\u{1F4A7}', skill: null },
-  { name: 'Sleep by 11pm', icon: '\u{1F634}', skill: null },
-  { name: 'Sketch for 10 min', icon: '\u{1F3A8}', skill: 'art' },
-  { name: 'Ship one small thing', icon: '\u{1F680}', skill: 'coding' },
-  { name: 'Customer touchpoint', icon: '\u{1F4DE}', skill: 'business' }
+  { name:'Read 10 pages', icon:'\u{1F4D6}', skill:'reading' },
+  { name:'20-minute workout', icon:'\u{1F4AA}', skill:'fitness' },
+  { name:'10 new words', icon:'\u{1F5E3}\uFE0F', skill:'language' },
+  { name:'30 min deep work', icon:'\u{1F9E0}', skill:'mind' },
+  { name:'Write 200 words', icon:'\u270D\uFE0F', skill:'writing' },
+  { name:'Meditate 10 min', icon:'\u{1F9D8}', skill:'mind' },
+  { name:'Stretch 5 min', icon:'\u{1F938}', skill:null },
+  { name:'No doom-scrolling before noon', icon:'\u{1F4F5}', skill:null },
+  { name:'Practice instrument 15 min', icon:'\u{1F3B8}', skill:'instrument' },
+  { name:'Journal 5 min', icon:'\u{1F4DD}', skill:'mind' },
+  { name:'Drink 2L water', icon:'\u{1F4A7}', skill:null },
+  { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
-/* ═══════════════════════════════════════════════════════════
-   HELPERS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ STAT TESTS ═══
+   Each test maps a raw value (reps, seconds, cm, or option) → a tier.
+   The stat = average of the tiers you actually filled in.
+   Blank = skipped (not counted). So no pullup bar ≠ a zero. */
+const STAT_TESTS = {
+  STR: {
+    label: 'Strength', floor: 5,
+    note: 'Bodyweight strength. Enter your honest max for each. Leave blank any you can\u2019t or won\u2019t test — they\u2019re skipped, not zeroed.',
+    tests: [
+      { id:'pushups', label:'Pushups (max reps)', unit:'reps', tiers:[[0,1],[5,5],[15,10],[25,20],[35,30],[45,40],[50,50],[60,60],[75,70],[90,80],[100,90],[120,100]] },
+      { id:'squats', label:'Squats (max reps)', unit:'reps', tiers:[[0,1],[15,5],[25,10],[40,20],[50,30],[60,40],[80,50],[100,60],[120,70],[150,80],[200,90],[250,100]] },
+      { id:'plank', label:'Plank (max secs)', unit:'sec', tiers:[[0,1],[20,5],[45,10],[60,20],[90,30],[120,40],[180,50],[240,60],[300,70],[360,80],[420,90],[480,100]] },
+      { id:'pullups', label:'Pullups (max reps)', unit:'reps', tiers:[[0,1],[1,10],[3,20],[5,30],[8,40],[12,50],[15,60],[20,70],[25,80],[30,90],[35,100]] },
+      { id:'dips', label:'Dips (max reps)', unit:'reps', tiers:[[0,1],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[40,70],[50,80],[60,90],[70,100]] }
+    ]
+  },
+  AGI: {
+    label: 'Agility', floor: 5,
+    note: 'Flexibility, balance, mobility. Never bounce into a stretch. Leave blank tests you don\u2019t attempt.',
+    tests: [
+      { id:'sitreach', label:'Sit and reach (cm past toes)', unit:'cm', tiers:[[-20,1],[-10,1],[0,5],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[35,70],[40,80]] },
+      { id:'balance', label:'Single-leg balance, eyes open (secs)', unit:'sec', tiers:[[0,1],[5,5],[15,10],[30,20],[45,30],[60,40],[90,50],[120,60],[180,70]] },
+      { id:'squathold', label:'Deep squat hold (secs)', unit:'sec', tiers:[[0,1],[15,5],[30,10],[60,20],[90,30],[120,40],[180,50],[240,60],[300,70]] },
+      { id:'bridge', label:'Bridge hold (secs)', unit:'sec', tiers:[[0,1],[10,10],[20,20],[30,30],[45,40],[60,50],[90,60]] },
+      { id:'splits', label:'Front splits progression', unit:'level', options:[
+        { v:0, label:'None', tier:1 },
+        { v:1, label:'Halfway to floor', tier:20 },
+        { v:2, label:'Nearly full', tier:40 },
+        { v:3, label:'Full splits', tier:60 }
+      ]}
+    ]
+  },
+  VIT: {
+    label: 'Vitality', floor: 5,
+    note: 'Endurance — bodyweight only. Sustained effort over time.',
+    tests: [
+      { id:'squatsunbroken', label:'Squats unbroken (reps)', unit:'reps', tiers:[[0,1],[20,5],[30,10],[50,15],[75,20],[100,30],[150,40],[200,50],[300,60],[400,70]] },
+      { id:'wallsit', label:'Wall sit (secs)', unit:'sec', tiers:[[0,1],[30,5],[45,10],[60,15],[90,20],[120,30],[180,40],[240,50],[300,60],[360,70]] },
+      { id:'plank2', label:'Plank (secs)', unit:'sec', tiers:[[0,1],[30,5],[60,10],[90,15],[120,20],[150,30],[180,40],[240,50],[300,60]] },
+      { id:'stepups', label:'Step-ups in 2 minutes (count)', unit:'reps', tiers:[[0,1],[20,5],[30,10],[40,20],[50,30],[60,40],[80,50],[100,60]] },
+      { id:'burpees', label:'Burpees in 2 minutes (count)', unit:'reps', tiers:[[0,1],[10,5],[20,10],[30,20],[40,30],[50,40],[70,50]] }
+    ]
+  },
+  /* [CHANGE 1] INT tests — added documentaries & podcasts so non-readers get a fair score */
+  INT: {
+    label: 'Intelligence', floor: 5, routes: true,
+    note: 'Pick the routes you actually use — books are one way to grow, documentaries are another, so are podcasts, courses and projects. The average of your active routes is your score. Skip anything that doesn\u2019t apply to you.',
+    tests: [
+      { id:'books', label:'Books finished in last 12 months (with notes)', unit:'books', tiers:[[0,1],[1,5],[6,10],[12,20],[18,30],[24,40],[30,50],[50,60],[75,70],[100,80],[150,90],[200,100]] },
+      { id:'documentaries', label:'Documentaries or educational films watched (last 12 months)', unit:'films', tiers:[[0,1],[2,5],[6,10],[12,20],[24,30],[36,40],[52,50],[75,60],[100,70]] },
+      { id:'podcasts', label:'Educational podcasts or lectures (hours/week)', unit:'hrs', tiers:[[0,1],[1,5],[2,10],[4,20],[6,30],[10,40],[15,50]] },
+      { id:'courses', label:'Courses completed in last 12 months', unit:'courses', tiers:[[0,1],[1,10],[2,20],[4,30],[6,40],[10,50],[15,60],[20,70],[30,80]] },
+      { id:'projects', label:'Projects built with learned knowledge (last 12 months)', unit:'projects', tiers:[[0,1],[1,5],[2,10],[4,20],[8,30],[12,40],[20,50],[30,60],[50,70]] },
+      { id:'language', label:'Highest non-native language level', unit:'level', options:[
+        { v:0, label:'None', tier:1 },
+        { v:1, label:'A1 — 500 words', tier:5 },
+        { v:2, label:'A2 — conversational', tier:10 },
+        { v:3, label:'B1 — comfortable everyday', tier:20 },
+        { v:4, label:'B2 — fluent discussion', tier:30 },
+        { v:5, label:'C1 — professional', tier:40 },
+        { v:6, label:'C2 — native-adjacent', tier:50 }
+      ]},
+      { id:'publishing', label:'Writing / videos / talks published (last 12 months)', unit:'items', tiers:[[0,1],[1,5],[3,10],[6,20],[12,30],[24,40],[50,50]] },
+      { id:'learning', label:'Total hours/week of learning (any format)', unit:'hrs', tiers:[[0,1],[1,5],[3,10],[5,20],[10,30],[15,40],[20,50],[30,60]] }
+    ]
+  },
+  PER: {
+    label: 'Perception', floor: 1, routes: true,
+    note: 'Focus and attention. <b>Meditation means sitting quietly, watching your breath or body sensations without judging</b> — it\u2019s not relaxation, it\u2019s training the muscle that notices when your mind wanders and gently returns. 5 min/day is the floor. Pick the routes you actually do; the average is your score.',
+    tests: [
+      { id:'meditation', label:'Meditation (min/day)', unit:'min', tiers:[[0,1],[5,5],[10,10],[20,20],[30,30],[45,40],[60,50],[90,60]] },
+      { id:'reflection', label:'Written reflection / journaling (min/day)', unit:'min', tiers:[[0,1],[5,5],[10,10],[20,20],[30,30],[60,40],[90,50]] },
+      { id:'reading', label:'Undistracted reading, phone away (min/day)', unit:'min', tiers:[[0,1],[15,5],[25,10],[45,20],[60,30],[90,40]] },
+      { id:'deepwork', label:'Deep work blocks/week (45+ min, no interruptions)', unit:'blocks', tiers:[[0,1],[1,5],[2,10],[4,20],[8,30],[12,40],[20,50]] },
+      { id:'nodoomscroll', label:'Days/week with no doom-scrolling', unit:'days', tiers:[[0,1],[1,5],[3,10],[5,20],[7,30]] }
+    ]
+  }
+};
+
+/* ═══ HELPERS ═══ */
 const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const pad = n => String(n).padStart(2, '0');
-function today(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
-function yesterday(){ const d = new Date(); d.setDate(d.getDate()-1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
-function dateOffset(n){ const d = new Date(); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function today(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function yesterday(){ const d=new Date(); d.setDate(d.getDate()-1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 function dayShort(n){ return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]; }
-function dayName(n){ return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][n]; }
-function currentTime(){ const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function currentTime(){ const d=new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function daysSinceDate(dateStr){
-  if (!dateStr) return null;
-  const d = new Date(dateStr + 'T00:00:00');
-  if (isNaN(d.getTime())) return null;
-  return Math.floor((Date.now() - d.getTime()) / (1000*60*60*24));
-}
-function fmtDate(dateStr){
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
-}
-function fmtDateLong(dateStr){
-  const d = new Date(dateStr + 'T00:00:00');
-  return d.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'});
-}
+function daysSinceDate(ds){ if(!ds) return null; const d=new Date(ds+'T00:00:00'); if(isNaN(d.getTime())) return null; return Math.floor((Date.now()-d.getTime())/(1000*60*60*24)); }
+function fmtDate(ds){ const d=new Date(ds+'T00:00:00'); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
 
-/* ═══════════════════════════════════════════════════════════
-   STATE
-   ═══════════════════════════════════════════════════════════ */
-const KEY = 'the-system-v3';
-const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
-
-function defaultState(){
-  return {
-    v: 18, onboarded: false, name: '', totalXP: 0,
-    telos: '',
-    stats: { ...DEFAULT_STATS }, statDates: {},
-    skills: [], streak: 0, lastComplete: null,
-    quests: {}, log: [], titles: [],
-    equipment: [],
-    equipmentWeights: { dumbbell: 0, barbell: 0, barbellPlates: false, kettlebell: 0 },
-    equipmentConfigured: false,
-    timeBudget: 30,
-    startedAt: null, deloadEnabled: true,
-    paused: false,
-    committedUntil: '',
-    commitmentUnlockedDate: '',
-    lastOpenedDate: '',
-    dailyBasics: {},
-    firsts: [],
-    lastPlayerLevel: 1, lastPlayerRank: 'E',
-    // NEW: Focus
-    focusSessions: [],
-    focusSettings: { focus: 25, short: 5, long: 15, sessionsUntilLong: 4, autoStartBreaks: false, autoStartFocus: false, soundOn: true, vibrateOn: true },
-    // NEW: Habits
-    habits: [],
-    // NEW: Reflections
-    reflections: []
-  };
+/* ═══ STAT COMPUTATION ═══ */
+function valueToTier(value, tiers){
+  let best = 1;
+  for (const [v, t] of tiers){ if (value >= v) best = t; }
+  return best;
 }
-
-let state = load();
-
-function load(){
-  try {
-    const raw = localStorage.getItem(KEY) || localStorage.getItem('the-system-v2');
-    if (!raw) return defaultState();
-    const parsed = Object.assign(defaultState(), JSON.parse(raw));
-    // migration defaults
-    if (!Array.isArray(parsed.focusSessions)) parsed.focusSessions = [];
-    if (!parsed.focusSettings) parsed.focusSettings = { focus: 25, short: 5, long: 15, sessionsUntilLong: 4, autoStartBreaks: false, autoStartFocus: false, soundOn: true, vibrateOn: true };
-    if (!Array.isArray(parsed.habits)) parsed.habits = [];
-    if (!Array.isArray(parsed.reflections)) parsed.reflections = [];
-    if (!Array.isArray(parsed.equipment)) parsed.equipment = [];
-    if (!parsed.equipmentWeights) parsed.equipmentWeights = { dumbbell: 0, barbell: 0, barbellPlates: false, kettlebell: 0 };
-    if (!parsed.dailyBasics) parsed.dailyBasics = {};
-    if (!parsed.firsts) parsed.firsts = [];
-    if (!parsed.startedAt){
-      const dates = (parsed.log || []).map(e => e.date).filter(Boolean).sort();
-      parsed.startedAt = dates[0] || today();
+function computeStatFromInputs(statKey, values){
+  const spec = STAT_TESTS[statKey];
+  if (!spec) return { stat: 5, tests: [] };
+  const results = [];
+  spec.tests.forEach(t => {
+    const raw = values ? values[t.id] : undefined;
+    if (raw === undefined || raw === null || raw === '') return;
+    if (t.options){
+      const opt = t.options.find(o => String(o.v) === String(raw));
+      if (opt) results.push({ id: t.id, label: t.label, raw: opt.label, tier: opt.tier });
+    } else {
+      const val = parseFloat(raw);
+      if (isNaN(val)) return;
+      results.push({ id: t.id, label: t.label, raw: val, unit: t.unit, tier: valueToTier(val, t.tiers) });
     }
-    if (parsed.skills) parsed.skills.forEach(migrateSkill);
-    parsed.lastPlayerLevel = computeLevelFrom(parsed.stats, parsed.skills);
-    parsed.lastPlayerRank = rankOf(parsed.lastPlayerLevel);
-    return parsed;
-  } catch(e){ console.error(e); return defaultState(); }
+  });
+  if (!results.length) return { stat: spec.floor, tests: [] };
+  const avg = Math.round(results.reduce((a,b) => a + b.tier, 0) / results.length);
+  return { stat: avg, tests: results };
+}
+function computeStat(statKey){
+  return computeStatFromInputs(statKey, state.statTestValues[statKey] || {}).stat;
 }
 
-function migrateSkill(s){
-  if (!s.subtype){
-    const n = (s.name || '').toLowerCase();
-    if (n.includes('fitness')||n.includes('strength')||n.includes('calisthen')||n.includes('weight')) s.subtype = 'fitness';
-    else if (n.includes('langu')||n.includes('spanish')||n.includes('french')) s.subtype = 'language';
-    else if (n.includes('cod')) s.subtype = 'coding';
-    else if (n.includes('business')) s.subtype = 'business';
-    else if (n.includes('read')) s.subtype = 'reading';
-    else if (n.includes('writ')) s.subtype = 'writing';
-    else if (n.includes('engineer')) s.subtype = 'engineering';
-    else s.subtype = 'custom';
-    s.detail = s.detail || s.name || '';
-    s.status = s.status || '';
-    s.ladder = s.ladder || defaultLadderFor(s.subtype, s.detail) || [];
-    s.ladderDone = s.ladderDone || [];
-  }
-  s.ladderDone = s.ladderDone || [];
-  s.ladderEarned = s.ladderEarned || [];
-  s.ladderXpLogs = s.ladderXpLogs || {};
-  s.ladderPreticked = s.ladderPreticked || [...s.ladderDone];
-  s.milestoneQuests = s.milestoneQuests || {};
-  s.workoutsSinceAttempt = s.workoutsSinceAttempt || 0;
-  s.cardioEnabled = s.cardioEnabled !== false;
-  return s;
-}
-
-function save(){
-  localStorage.setItem(KEY, JSON.stringify(state));
-  checkTitles();
-  checkLevelUp();
-  render();
-}
-
-/* ═══════════════════════════════════════════════════════════
-   PLAYER LEVEL
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ PLAYER LEVEL ═══ */
 function computePowerFrom(stats, skills){
   const statSum = Object.values(stats || {}).reduce((a,b) => a + (b||0), 0);
   const skillSum = (skills || []).reduce((a,s) => a + Math.max(0, (s.level||1) - 1), 0);
   return statSum + skillSum * 3;
 }
 function computeLevelFrom(stats, skills){
-  const power = computePowerFrom(stats, skills);
-  if (power <= 0) return 1;
-  return Math.min(100, Math.max(1, Math.floor(Math.sqrt(power) * 2)));
+  const p = computePowerFrom(stats, skills);
+  if (p <= 0) return 1;
+  return Math.min(100, Math.max(1, Math.floor(Math.sqrt(p) * 2)));
 }
 function computePlayerLevel(){ return computeLevelFrom(state.stats, state.skills); }
 function powerForLevel(n){ return n <= 1 ? 0 : Math.ceil(Math.pow(n / 2, 2)); }
 
-/* ═══════════════════════════════════════════════════════════
-   SKILL XP
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SKILL XP ═══ */
 function addSkillXP(skill, amount){
-  skill.xp += amount;
-  let leveled = 0;
+  skill.xp += amount; let leveled = 0;
   while (skill.level < 50 && skill.xp >= skillXpForLevel(skill.level)){
     skill.xp -= skillXpForLevel(skill.level); skill.level++; leveled++;
   }
@@ -393,10 +370,7 @@ function addSkillXP(skill, amount){
 }
 function subtractSkillXP(skill, amount){
   skill.xp -= amount;
-  while (skill.xp < 0 && skill.level > 1){
-    skill.level--;
-    skill.xp += skillXpForLevel(skill.level);
-  }
+  while (skill.xp < 0 && skill.level > 1){ skill.level--; skill.xp += skillXpForLevel(skill.level); }
   if (skill.xp < 0) skill.xp = 0;
 }
 function activeSkills(){ return (state.skills || []).filter(s => s.active); }
@@ -406,191 +380,11 @@ function currentMilestoneIdx(skill){
   return -1;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   TITLES
-   ═══════════════════════════════════════════════════════════ */
-const SKILL_TITLES = {
-  language:       { D:'Tongue-Kin', C:'Wordspeaker', B:'Linguist', A:'Master of Tongues', S:'Living Lexicon' },
-  coding:         { D:'Tinkerer', C:'Coder', B:'Engineer', A:'Architect', S:'Systems Sage' },
-  business:       { D:'Venturer', C:'Founder', B:'Operator', A:'Magnate', S:'Sovereign' },
-  reading:        { D:'Bibliophile', C:'Scholar', B:'Sage', A:'Loremaster', S:'Oracle' },
-  writing:        { D:'Scribe', C:'Wordsmith', B:'Author', A:'Lorekeeper', S:'Laureate' },
-  engineering:    { D:'Gearhand', C:'Tinkerer', B:'Engineer', A:'Master Builder', S:'Artificer' },
-  instrument:     { D:'Apprentice', C:'Performer', B:'Musician', A:'Virtuoso', S:'Maestro' },
-  art:            { D:'Sketcher', C:'Illustrator', B:'Artist', A:'Master Painter', S:'Old Master' },
-  mind:           { D:'Wanderer', C:'Monk', B:'Zen Adept', A:'Sage', S:'Enlightened' },
-  publicspeaking: { D:'Novice Speaker', C:'Speaker', B:'Orator', A:'Silver-Tongue', S:'Golden-Tongue' },
-  cooking:        { D:'Line Cook', C:'Chef', B:'Master Chef', A:'Culinary Master', S:'Legend of the Table' },
-  custom:         { D:'Adept', C:'Skilled', B:'Proficient', A:'Expert', S:'Master' }
-};
-const FITNESS_TITLES = {
-  'Running':       { D:'Jogger', C:'Runner', B:'Distance Runner', A:'Marathoner', S:'Windwalker' },
-  'Yoga':          { D:'Yogi Initiate', C:'Yogi', B:'Yoga Adept', A:'Yoga Master', S:'Body Sage' },
-  'Pilates':       { D:'Pilates Beginner', C:'Pilates Student', B:'Pilates Adept', A:'Core Master', S:'Pilates Sage' },
-  'Weightlifting': { D:'Lifter', C:'Strongman', B:'Powerlifter', A:'Iron Master', S:'Titan' },
-  'Calisthenics':  { D:'Calisthene', C:'Barathlete', B:'Bodyweight Master', A:'Iron Body', S:'Living Statue' },
-  'Mixed fitness': { D:'Trainee', C:'Athlete', B:'Fighter', A:'Champion', S:'Legend' },
-  default:         { D:'Trainee', C:'Athlete', B:'Fighter', A:'Champion', S:'Legend' }
-};
-function titleForSkill(skill){
-  if (!skill) return null;
-  const rank = rankOf(skill.level);
-  if (rank === 'E') return null;
-  if (skill.subtype === 'fitness'){
-    const set = FITNESS_TITLES[skill.detail] || FITNESS_TITLES.default;
-    return set[rank];
-  }
-  const titles = SKILL_TITLES[skill.subtype] || SKILL_TITLES.custom;
-  return titles[rank];
-}
-function checkTitles(){
-  state.skills.forEach(s => {
-    const t = titleForSkill(s);
-    if (t && !state.titles.includes(t)) state.titles.push(t);
-  });
-  STREAK_TITLES.forEach(({days,title}) => {
-    if (state.streak >= days && !state.titles.includes(title)) state.titles.push(title);
-  });
-}
-function checkLevelUp(){
-  const current = computePlayerLevel();
-  const prev = state.lastPlayerLevel || 1;
-  if (current > prev){
-    const oldRank = rankOf(prev), newRank = rankOf(current);
-    state.lastPlayerLevel = current;
-    state.lastPlayerRank = newRank;
-    setTimeout(() => {
-      if (newRank !== oldRank) showRankUp(newRank, current);
-      else showLevelUp(current);
-    }, 120);
-  } else if (current < prev){
-    state.lastPlayerLevel = current;
-    state.lastPlayerRank = rankOf(current);
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   XP + LOG + STREAK
-   ═══════════════════════════════════════════════════════════ */
-function addXP(amount, note, skillId, opts){
-  opts = opts || {};
-  const entry = {
-    id: opts.id || newId(),
-    date: opts.date || today(),
-    time: opts.time || currentTime(),
-    xp: amount,
-    note, skillId: skillId || null,
-    finished: opts.finished,
-    firstTime: opts.firstTime
-  };
-  state.totalXP += amount;
-  state.log.unshift(entry);
-  state.log = state.log.slice(0, 1000);
-  if (amount > 0 && !opts.skipStreak && entry.date === today() && !state.paused){
-    markActivity();
-  }
-  return entry.id;
-}
-function markActivity(){
-  const t = today();
-  if (state.lastComplete === t) return;
-  if (state.paused) return;
-  state.streak = (state.lastComplete === yesterday()) ? state.streak + 1 : 1;
-  state.lastComplete = t;
-  if (state.streak % 7 === 0){
-    addXP(50, `7-day streak (day ${state.streak})`, null, { skipStreak: true });
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   BENCHMARKS (stats)
-   ═══════════════════════════════════════════════════════════ */
-const BENCHMARKS = {
-  STR: {
-    label: 'Strength',
-    note: 'Tests of raw bodyweight strength — no gym needed.',
-    tiers: [
-      [5,'5 pushups · 15 squats · 20s plank'],
-      [10,'15 pushups · 25 squats · 45s plank · 5 chair dips'],
-      [20,'25 pushups · 40 squats · 1 min plank · 10 chair dips'],
-      [30,'35 pushups · 50 squats · 90s plank · 15 chair dips'],
-      [40,'45 pushups · 60 squats · 2 min plank · 20 floor dips'],
-      [50,'50 pushups · 3 min plank · 25 dips · L-sit 20s'],
-      [60,'60 pushups · 8 pullups · handstand 30s'],
-      [70,'3 muscle-ups · one-arm pushup · tuck front lever 10s'],
-      [80,'5 muscle-ups · front lever 10s'],
-      [90,'One-arm pullup · full front lever'],
-      [100,'One-arm pullup ×3 · full planche']
-    ]
-  },
-  AGI: {
-    label: 'Agility',
-    note: 'Mobility, flexibility and balance.',
-    tiers: [
-      [5,'Touch knees · 10 comfortable-depth squats'],
-      [10,'Touch toes with straight legs · squat below parallel'],
-      [20,'Palms to floor · deep squat 2 min · 10s balance each side'],
-      [30,'Full squat heels down · 30s balance each side'],
-      [40,'Bridge · front splits halfway'],
-      [50,'Full bridge · full front splits · 60s balance'],
-      [60,'Side splits progression · handstand 10s'],
-      [70,'Full side splits · handstand 30s']
-    ]
-  },
-  VIT: {
-    label: 'Vitality',
-    note: 'Endurance — measured indoors, bodyweight only.',
-    tiers: [
-      [5,'20 squats unbroken · 30s wall sit'],
-      [10,'30 squats · 45s wall sit'],
-      [15,'50 squats · 60s wall sit · 1 min plank'],
-      [20,'75 squats · 90s wall sit · 30 step-ups'],
-      [30,'100 squats · 2 min wall sit · 2 min plank'],
-      [40,'150 squats · 3 min wall sit · 3 min plank'],
-      [50,'200 squats · 4 min wall sit · 4 min plank'],
-      [60,'300 squats · 5 min wall sit'],
-      [70,'400 squats · 6 min wall sit'],
-      [80,'Exceptional bodyweight endurance']
-    ]
-  },
-  INT: {
-    label: 'Intelligence',
-    note: 'Books, courses, applied learning — last 12 months only.',
-    tiers: [
-      [5,'1 book finished · keeping a journal'],
-      [10,'6 books/year with notes'],
-      [20,'12 books/year · 1 course done'],
-      [30,'18 books/year · built something'],
-      [40,'24 books/year · taught a concept publicly'],
-      [50,'30+ books/year · language B1'],
-      [60,'Language B2 · publishing regularly'],
-      [70,'Recognised competence · language C1']
-    ]
-  },
-  PER: {
-    label: 'Perception',
-    note: 'Focus and attention. Meditation, reflection, or undistracted reading.',
-    tiers: [
-      [1,'Floor — no practice'],
-      [5,'5 min meditation OR 10 min written reflection'],
-      [10,'10 min meditation OR 25-min undistracted block'],
-      [20,'20 min practice OR two 25-min blocks'],
-      [30,'45 min deep work · 15 min practice'],
-      [40,'90-min deep work · 3 days no doom-scrolling'],
-      [50,'2h deep work daily · 30 min practice'],
-      [60,'3h deep work · 45 min practice'],
-      [70,'4h+ sustained focus']
-    ]
-  }
-};
-
-/* ═══════════════════════════════════════════════════════════
-   LADDERS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ LADDERS ═══ */
 const LADDER_PRESETS = {
   language: ['A1 — 500 words, present tense','A1 — introduce yourself','A2 — 1,500 words, past tenses','A2 — 15-min conversation','B1 — 3,000 words, all major tenses','B1 — 30-min conversation','B1 — news article, learner podcasts','B2 — 5,000 words, subjunctive','B2 — 1-hour discussion, no subtitles','B2 — read a novel','C1 — professional fluency','C1 — watch any content','C1 — write formal documents','C2 — native-adjacent','C2 — literature, wordplay','C2 — teach the language to others'],
   coding: ['HTML + CSS — one static page live','Git + first GitHub repo','JS basics — variables, functions, loops','JS — objects, DOM, events','3 small projects built and deployed','Python — one working script','Read and fix someone else\u2019s code','One API + database, full CRUD','TypeScript','React or equivalent','Auth working on a real project','Ship something a stranger uses','Payments or email integration','Tests + deploy pipeline','Contribute to open source','A game or serious OSS work','Performance / architecture work','Mentor someone else','Ship a second major project','Something you built is used by many'],
-  business: ['Idea or niche written down in one sentence','10 customer conversations done','One-page proposition written','Company registered, bank open, domain secured','MVP live — public, usable','First customer enquiry','First paying customer','10 paying customers or £500 / 3 months','£1k / 3 months recurring','Repeatable acquisition channel','£2k / 3 months recurring','First hire or contractor','£5k / 3 months recurring','Documented systems for delivery','£10k / 3 months recurring','Team of 3+','£20k / 3 months recurring','£30k / 3 months','£50k / 3 months milestone','Market leader in niche'],
+  business: ['Idea or niche written down in one sentence','10 customer conversations done','One-page proposition written','Company registered, bank open, domain secured','MVP live — public, usable','First customer enquiry','First paying customer','10 paying customers or \u00A3500 / 3 months','\u00A31k / 3 months recurring','Repeatable acquisition channel','\u00A32k / 3 months recurring','First hire or contractor','\u00A35k / 3 months recurring','Documented systems for delivery','\u00A310k / 3 months recurring','Team of 3+','\u00A320k / 3 months recurring','\u00A330k / 3 months','\u00A350k / 3 months milestone','Market leader in niche'],
   reading: ['1 book finished this month','6 books/year with notes','12 books/year with applied ideas','18 books/year','24 books/year','30 books/year','Read a difficult book','One project built from books','50 books/year','Read across 5 different fields','Original synthesis published','100+ books/year or a book written'],
   writing: ['Premise + outline','First 1,000 words','First chapter','5 writing days/week for a month','10k words','15k words','30k words — Act 1 complete','40k words','Full first draft','First reread and revision','Beta readers engaged','Structural revision','Edited draft','Line edit','Query letter or pitch','Submission or self-pub ready','Published','10 reviews','100 copies sold','Second book started'],
   fitness: ['Complete first full workout','1 week of consistent workouts','4 weeks consistent','First PR (new max)','Noticeable strength gain','8 weeks consistent — habit locked','Complete a full program','Hit intermediate benchmarks (STR 30)','6 months consistent','Hit advanced benchmarks (STR 50)','Teach someone else a movement','Hit elite benchmarks (STR 70)','1 year consistent','Hit STR 85+','Maintain consistency for 2 years'],
@@ -602,19 +396,13 @@ const LADDER_PRESETS = {
   cooking: ['First meal cooked from scratch','10 recipes learned by heart','Cook a full meal for 4 people','Knife skills practiced','One consistent cuisine learned','Confident with any ingredient given','First dish you would serve a chef','Cookbook or blog started','Teach someone to cook','50 recipes learned','Host a dinner party','Master a difficult technique','Pop-up or catering gig','Write a cookbook','Recognised chef'],
   custom: ['Start','First 10 hours of practice','30 hours of practice','50 hours of practice','100 hours — measurable improvement','200 hours — solid foundation','500 hours — intermediate','1000 hours — advanced','Mastery']
 };
-
-function defaultLadderFor(subtype, detail){
-  if (subtype === 'engineering') return [...LADDER_PRESETS.engineering];
+function defaultLadderFor(subtype){
   return LADDER_PRESETS[subtype] ? [...LADDER_PRESETS[subtype]] : LADDER_PRESETS.custom;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MILESTONE QUESTS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ MILESTONE QUESTS ═══ */
 function generateMilestoneQuests(skill, milestoneText){
-  const name = skill.name;
-  const sub = skill.subtype || 'custom';
-  const ms = String(milestoneText || '').toLowerCase();
+  const name = skill.name, sub = skill.subtype || 'custom';
   if (sub === 'language') return [
     { text: `${name}: 10 new words + review yesterday\u2019s`, xp: 3 },
     { text: `${name}: 5 min listening`, xp: 2 },
@@ -653,7 +441,6 @@ function generateMilestoneQuests(skill, milestoneText){
   ];
   return [{ text: `${name}: ${milestoneText}`, xp: 5 }];
 }
-
 function ensureMilestoneQuests(skill){
   if (skill.type !== 'standard') return;
   if (!skill.milestoneQuests) skill.milestoneQuests = {};
@@ -664,120 +451,278 @@ function ensureMilestoneQuests(skill){
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   WORKOUT / EQUIPMENT (simplified)
-   ═══════════════════════════════════════════════════════════ */
-const EQUIPMENT_OPTIONS = [
-  { id: 'pullup_bar', label: 'Pullup bar' },
-  { id: 'dumbbells', label: 'Dumbbells', weight: 'dumbbell', weightLabel: 'Weight per dumbbell', weightUnit: 'kg' },
-  { id: 'barbell', label: 'Barbell + plates', weight: 'barbell', weightLabel: 'Total weight', weightUnit: 'kg' },
-  { id: 'kettlebell', label: 'Kettlebell', weight: 'kettlebell', weightLabel: 'Weight', weightUnit: 'kg' },
-  { id: 'bands', label: 'Resistance bands' },
-  { id: 'dip_bars', label: 'Dip bars' },
-  { id: 'mat', label: 'Exercise mat' }
-];
-
+/* ═══ EXERCISE DERIVATION ═══ */
 function strToMaxes(tier){
   const map = {
-    5:{pushups:5,pullups:0,dips:0,squats:15,plank:20},
-    10:{pushups:15,pullups:0,dips:5,squats:25,plank:45},
-    20:{pushups:25,pullups:0,dips:10,squats:40,plank:60},
-    30:{pushups:35,pullups:0,dips:15,squats:50,plank:90},
-    40:{pushups:45,pullups:4,dips:20,squats:60,plank:120},
-    50:{pushups:50,pullups:6,dips:25,squats:80,plank:180},
+    5:{pushups:5,pullups:0,dips:0,squats:15,plank:20},10:{pushups:15,pullups:0,dips:5,squats:25,plank:45},
+    20:{pushups:25,pullups:0,dips:10,squats:40,plank:60},30:{pushups:35,pullups:2,dips:15,squats:50,plank:90},
+    40:{pushups:45,pullups:4,dips:20,squats:60,plank:120},50:{pushups:50,pullups:6,dips:25,squats:80,plank:180},
     60:{pushups:60,pullups:8,dips:30,squats:100,plank:240}
   };
   return map[tier] || map[5];
 }
-function deriveExercisesFromStats(){
+function deriveCalisthenicsPlan(){
   const str = state.stats.STR || 5;
   const budget = state.timeBudget || 30;
   const hasBar = (state.equipment||[]).includes('pullup_bar');
   const hasDipBars = (state.equipment||[]).includes('dip_bars');
-  const w = state.equipmentWeights || {};
   const maxes = strToMaxes(str);
   const reps = max => Math.max(2, Math.round(max * 0.6));
   let sets = budget <= 15 ? 2 : budget <= 30 ? 3 : budget <= 45 ? 3 : 4;
   const all = [
     { name: 'Pushups', sets, reps: reps(maxes.pushups), unit: 'reps' },
-    { name: 'Squats',  sets, reps: reps(maxes.squats),  unit: 'reps' },
-    { name: 'Plank',   sets, reps: Math.round(maxes.plank * 0.7), unit: 'sec' }
+    { name: 'Squats', sets, reps: reps(maxes.squats), unit: 'reps' },
+    { name: 'Plank', sets, reps: Math.round(maxes.plank * 0.7), unit: 'sec' }
   ];
   if (maxes.dips > 0) all.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets, reps: reps(maxes.dips), unit: 'reps' });
   if (hasBar && maxes.pullups > 0) all.push({ name: 'Pullups', sets, reps: Math.max(2, Math.round(maxes.pullups * 0.6)), unit: 'reps' });
-  if (w.barbell >= 10) all.push({ name: `Barbell RDL (${w.barbell}kg)`, sets: 3, reps: Math.max(4, Math.min(15, Math.round(300 / w.barbell))), unit: 'reps' });
-  else if (w.dumbbell >= 4) all.push({ name: `Dumbbell rows (${w.dumbbell}kg)`, sets: 3, reps: Math.max(5, Math.min(20, Math.round(300 / w.dumbbell))), unit: 'reps' });
-  else if (w.kettlebell >= 4) all.push({ name: `Kettlebell swings (${w.kettlebell}kg)`, sets: 3, reps: Math.max(5, Math.min(20, Math.round(300 / w.kettlebell))), unit: 'reps' });
   return all;
 }
+function deriveWeightliftingPlan(skill){
+  const cfg = skill.config || {};
+  const lifts = cfg.lifts || ['Squat','Deadlift','Bench press'];
+  const weights = cfg.weights || {};
+  const budget = state.timeBudget || 30;
+  let sets = budget <= 15 ? 3 : 4;
+  let reps = 5;
+  const plan = [];
+  lifts.forEach(lift => {
+    const w = weights[lift.toLowerCase().replace(/\s+/g,'_')] || weights[lift] || 0;
+    if (w > 0){
+      const load = Math.round(w * 0.7 / 2.5) * 2.5;
+      plan.push({ name: `${lift} (${load}kg)`, sets, reps, unit: 'reps' });
+    } else {
+      plan.push({ name: lift, sets, reps, unit: 'reps' });
+    }
+  });
+  return plan;
+}
+function deriveRunningPlan(skill){
+  const cfg = skill.config || {};
+  const target = cfg.target || '5k';
+  const plan = [];
+  if (target === '5k') plan.push(
+    { name: 'Easy run 3 km', sets: 1, reps: 1, unit: 'run' },
+    { name: 'Intervals — 4 × 400m', sets: 1, reps: 1, unit: 'run' }
+  );
+  else if (target === '10k') plan.push(
+    { name: 'Easy run 5 km', sets: 1, reps: 1, unit: 'run' },
+    { name: 'Intervals — 6 × 800m', sets: 1, reps: 1, unit: 'run' }
+  );
+  else if (target === 'half') plan.push(
+    { name: 'Easy run 8 km', sets: 1, reps: 1, unit: 'run' },
+    { name: 'Long run 12 km', sets: 1, reps: 1, unit: 'run' }
+  );
+  else if (target === 'marathon') plan.push(
+    { name: 'Easy run 10 km', sets: 1, reps: 1, unit: 'run' },
+    { name: 'Long run 20 km', sets: 1, reps: 1, unit: 'run' }
+  );
+  else plan.push({ name: 'Easy run 3 km', sets: 1, reps: 1, unit: 'run' });
+  return plan;
+}
+function deriveExercisesForSkill(skill){
+  if (skill.subtype === 'fitness'){
+    if (skill.detail === 'Weightlifting') return deriveWeightliftingPlan(skill);
+    if (skill.detail === 'Running') return deriveRunningPlan(skill);
+  }
+  return deriveCalisthenicsPlan();
+}
 
-/* ═══════════════════════════════════════════════════════════
-   SKILL SUGGESTIONS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SKILL SUGGESTIONS ═══ */
 const SKILL_SUGGESTIONS = [
-  { id: 'fitness', label: 'Fitness & strength', options: ['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'], subtype: 'fitness' },
-  { id: 'language', label: 'Learn a language', options: ['Spanish','French','German','Italian','Japanese','Mandarin','Arabic','Portuguese','Dutch','Other'], subtype: 'language' },
-  { id: 'coding', label: 'Learn to code', options: ['Web development','Mobile apps','Game development','Data science','Automation','Full-stack'], subtype: 'coding' },
-  { id: 'business', label: 'Build a business', options: ['Freelancing','E-commerce','SaaS','Consulting','Local service','Content / creator'], subtype: 'business' },
-  { id: 'reading', label: 'Read more', options: ['Non-fiction','Fiction','Both','Business','Science','History','Philosophy'], subtype: 'reading' },
-  { id: 'writing', label: 'Write a book', options: ['Non-fiction','Fiction','Essays','Memoir','Technical'], subtype: 'writing' },
-  { id: 'instrument', label: 'Learn an instrument', options: ['Guitar','Piano','Drums','Bass','Violin','Ukulele'], subtype: 'instrument' },
-  { id: 'art', label: 'Art & drawing', options: ['Drawing','Painting','Digital art','Sculpture','Photography'], subtype: 'art' },
-  { id: 'mind', label: 'Mind & focus', options: ['Meditation','Journaling','Chess','Deep work'], subtype: 'mind' },
-  { id: 'publicspeaking', label: 'Public speaking', options: ['Work presentations','Debate','Teaching','Content creation'], subtype: 'publicspeaking' },
-  { id: 'engineering', label: 'Engineering / technical', options: ['Civil','Mechanical','Electrical','Software'], subtype: 'engineering' },
-  { id: 'cooking', label: 'Cooking', options: ['Everyday','Baking','Specific cuisine','Professional'], subtype: 'cooking' }
+  { id:'fitness', label:'Fitness & strength', options:['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'], subtype:'fitness' },
+  { id:'language', label:'Learn a language', options:['Spanish','French','German','Italian','Japanese','Mandarin','Arabic','Portuguese','Dutch','Other'], subtype:'language' },
+  { id:'coding', label:'Learn to code', options:['Web development','Mobile apps','Game development','Data science','Automation','Full-stack'], subtype:'coding' },
+  { id:'business', label:'Build a business', options:['Freelancing','E-commerce','SaaS','Consulting','Local service','Content / creator'], subtype:'business' },
+  { id:'reading', label:'Read more', options:['Non-fiction','Fiction','Both','Business','Science','History','Philosophy'], subtype:'reading' },
+  { id:'writing', label:'Write a book', options:['Non-fiction','Fiction','Essays','Memoir','Technical'], subtype:'writing' },
+  { id:'instrument', label:'Learn an instrument', options:['Guitar','Piano','Drums','Bass','Violin','Ukulele'], subtype:'instrument' },
+  { id:'art', label:'Art & drawing', options:['Drawing','Painting','Digital art','Sculpture','Photography'], subtype:'art' },
+  { id:'mind', label:'Mind & focus', options:['Meditation','Journaling','Chess','Deep work'], subtype:'mind' },
+  { id:'publicspeaking', label:'Public speaking', options:['Work presentations','Debate','Teaching','Content creation'], subtype:'publicspeaking' },
+  { id:'engineering', label:'Engineering / technical', options:['Civil','Mechanical','Electrical','Software'], subtype:'engineering' },
+  { id:'cooking', label:'Cooking', options:['Everyday','Baking','Specific cuisine','Professional'], subtype:'cooking' }
 ];
-
 function smartSkillName(sug, detail){
   if (!detail) return sug.label || 'New skill';
   const generic = ['not decided yet','not sure yet','other','new'];
   if (generic.includes(String(detail).toLowerCase().trim())) return sug.label || 'Skill';
   return detail;
 }
-
-function makeSkillFromTemplate(sug, detail){
+function makeSkillFromTemplate(sug, detail, config){
   const subtype = sug.subtype || 'custom';
   const name = smartSkillName(sug, detail);
-  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Mixed fitness'].includes(detail);
+  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Mixed fitness'].includes(detail);
   const skill = {
     id: newId(), name, subtype, detail: detail || '', status: '',
     active: true, level: 1, xp: 0,
-    ladder: defaultLadderFor(subtype, detail), ladderDone: [], ladderEarned: [],
+    ladder: defaultLadderFor(subtype), ladderDone: [], ladderEarned: [],
     ladderXpLogs: {}, ladderPreticked: [],
     workoutsSinceAttempt: 0, cardioEnabled: true,
-    milestoneQuests: {}, type: isWorkout ? 'workout' : 'standard'
+    milestoneQuests: {}, type: isWorkout ? 'workout' : 'standard',
+    config: config || {},
+    plan: isWorkout ? { workoutDays: [1,3,5], attemptDay: 0, exercises: [] } : null
   };
-  if (isWorkout) skill.plan = { exercises: deriveExercisesFromStats(), workoutDays: [1,3,5], attemptDay: 0 };
+  if (isWorkout) skill.plan.exercises = deriveExercisesForSkill(skill);
   else ensureMilestoneQuests(skill);
   return skill;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   FOCUS MODULE (Focus Hero)
-   ═══════════════════════════════════════════════════════════ */
-let focusTimer = {
-  mode: 'focus', // 'focus' | 'short' | 'long'
-  duration: 25 * 60,
-  remaining: 25 * 60,
-  running: false,
-  startedAt: null,
-  skillId: null,
-  intervalId: null
-};
-let sessionsToday = 0; // reset per day
-
-function focusDur(mode){
-  const s = state.focusSettings;
-  return (mode === 'focus' ? s.focus : mode === 'short' ? s.short : s.long) * 60;
+/* ═══ STATE ═══ */
+const KEY = 'the-system-v4';
+const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
+function defaultState(){
+  return {
+    v: 19, onboarded: false, name: '', totalXP: 0,
+    telos: '',
+    stats: { ...DEFAULT_STATS }, statDates: {},
+    statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
+    statActiveRoutes: { INT: {}, PER: {} },
+    skills: [], streak: 0, lastComplete: null,
+    quests: {}, log: [], titles: [],
+    equipment: [],
+    equipmentWeights: { dumbbell: 0, barbell: 0, kettlebell: 0 },
+    equipmentConfigured: false,
+    timeBudget: 30,
+    startedAt: null,
+    paused: false,
+    committedUntil: '', commitmentUnlockedDate: '',
+    lastOpenedDate: '',
+    dailyBasics: {},
+    firsts: [],
+    lastPlayerLevel: 1, lastPlayerRank: 'E',
+    focusSessions: [],
+    focusSettings: { focus: 25, short: 5, long: 15, sessionsUntilLong: 4, autoStartBreaks: false, autoStartFocus: false, soundOn: true, vibrateOn: true },
+    habits: [],
+    reflections: []
+  };
 }
-function setFocusMode(mode){
-  if (focusTimer.running) return;
-  focusTimer.mode = mode;
-  focusTimer.duration = focusDur(mode);
-  focusTimer.remaining = focusTimer.duration;
+let state = load();
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('the-system-v3') || localStorage.getItem('the-system-v2');
+    if (!raw) return defaultState();
+    const parsed = Object.assign(defaultState(), JSON.parse(raw));
+    if (!parsed.statTestValues) parsed.statTestValues = { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} };
+    if (!parsed.statActiveRoutes) parsed.statActiveRoutes = { INT: {}, PER: {} };
+    if (!Array.isArray(parsed.focusSessions)) parsed.focusSessions = [];
+    if (!parsed.focusSettings) parsed.focusSettings = { focus:25, short:5, long:15, sessionsUntilLong:4, autoStartBreaks:false, autoStartFocus:false, soundOn:true, vibrateOn:true };
+    if (!Array.isArray(parsed.habits)) parsed.habits = [];
+    if (!Array.isArray(parsed.reflections)) parsed.reflections = [];
+    if (!Array.isArray(parsed.equipment)) parsed.equipment = [];
+    if (!parsed.equipmentWeights) parsed.equipmentWeights = { dumbbell:0, barbell:0, kettlebell:0 };
+    if (!parsed.dailyBasics) parsed.dailyBasics = {};
+    if (!parsed.firsts) parsed.firsts = [];
+    if (!parsed.startedAt){
+      const dates = (parsed.log||[]).map(e=>e.date).filter(Boolean).sort();
+      parsed.startedAt = dates[0] || today();
+    }
+    if (parsed.skills) parsed.skills.forEach(migrateSkill);
+    parsed.lastPlayerLevel = computeLevelFrom(parsed.stats, parsed.skills);
+    parsed.lastPlayerRank = rankOf(parsed.lastPlayerLevel);
+    return parsed;
+  } catch(e){ console.error(e); return defaultState(); }
+}
+function migrateSkill(s){
+  if (!s.subtype){ s.subtype = 'custom'; s.detail = s.detail || s.name || ''; }
+  s.ladder = s.ladder || defaultLadderFor(s.subtype);
+  s.ladderDone = s.ladderDone || [];
+  s.ladderEarned = s.ladderEarned || [];
+  s.ladderXpLogs = s.ladderXpLogs || {};
+  s.ladderPreticked = s.ladderPreticked || [...s.ladderDone];
+  s.milestoneQuests = s.milestoneQuests || {};
+  s.workoutsSinceAttempt = s.workoutsSinceAttempt || 0;
+  s.cardioEnabled = s.cardioEnabled !== false;
+  s.config = s.config || {};
+  return s;
+}
+function save(){
+  localStorage.setItem(KEY, JSON.stringify(state));
+  checkTitles();
+  checkLevelUp();
   render();
 }
+
+/* ═══ XP/LOG/STREAK ═══ */
+function addXP(amount, note, skillId, opts){
+  opts = opts || {};
+  const entry = { id: opts.id || newId(), date: opts.date || today(), time: opts.time || currentTime(), xp: amount, note, skillId: skillId || null, finished: opts.finished, firstTime: opts.firstTime };
+  state.totalXP += amount;
+  state.log.unshift(entry);
+  state.log = state.log.slice(0, 1000);
+  if (amount > 0 && !opts.skipStreak && entry.date === today() && !state.paused) markActivity();
+  return entry.id;
+}
+function markActivity(){
+  const t = today();
+  if (state.lastComplete === t || state.paused) return;
+  state.streak = (state.lastComplete === yesterday()) ? state.streak + 1 : 1;
+  state.lastComplete = t;
+  if (state.streak % 7 === 0) addXP(50, `7-day streak (day ${state.streak})`, null, { skipStreak: true });
+}
+
+/* ═══ TITLES ═══ */
+const SKILL_TITLES = {
+  language:{D:'Tongue-Kin',C:'Wordspeaker',B:'Linguist',A:'Master of Tongues',S:'Living Lexicon'},
+  coding:{D:'Tinkerer',C:'Coder',B:'Engineer',A:'Architect',S:'Systems Sage'},
+  business:{D:'Venturer',C:'Founder',B:'Operator',A:'Magnate',S:'Sovereign'},
+  reading:{D:'Bibliophile',C:'Scholar',B:'Sage',A:'Loremaster',S:'Oracle'},
+  writing:{D:'Scribe',C:'Wordsmith',B:'Author',A:'Lorekeeper',S:'Laureate'},
+  engineering:{D:'Gearhand',C:'Tinkerer',B:'Engineer',A:'Master Builder',S:'Artificer'},
+  instrument:{D:'Apprentice',C:'Performer',B:'Musician',A:'Virtuoso',S:'Maestro'},
+  art:{D:'Sketcher',C:'Illustrator',B:'Artist',A:'Master Painter',S:'Old Master'},
+  mind:{D:'Wanderer',C:'Monk',B:'Zen Adept',A:'Sage',S:'Enlightened'},
+  publicspeaking:{D:'Novice Speaker',C:'Speaker',B:'Orator',A:'Silver-Tongue',S:'Golden-Tongue'},
+  cooking:{D:'Line Cook',C:'Chef',B:'Master Chef',A:'Culinary Master',S:'Legend of the Table'},
+  custom:{D:'Adept',C:'Skilled',B:'Proficient',A:'Expert',S:'Master'}
+};
+const FITNESS_TITLES = {
+  'Running':{D:'Jogger',C:'Runner',B:'Distance Runner',A:'Marathoner',S:'Windwalker'},
+  'Yoga':{D:'Yogi Initiate',C:'Yogi',B:'Yoga Adept',A:'Yoga Master',S:'Body Sage'},
+  'Pilates':{D:'Pilates Beginner',C:'Pilates Student',B:'Pilates Adept',A:'Core Master',S:'Pilates Sage'},
+  'Weightlifting':{D:'Lifter',C:'Strongman',B:'Powerlifter',A:'Iron Master',S:'Titan'},
+  'Calisthenics':{D:'Calisthene',C:'Barathlete',B:'Bodyweight Master',A:'Iron Body',S:'Living Statue'},
+  'Mixed fitness':{D:'Trainee',C:'Athlete',B:'Fighter',A:'Champion',S:'Legend'},
+  default:{D:'Trainee',C:'Athlete',B:'Fighter',A:'Champion',S:'Legend'}
+};
+function titleForSkill(skill){
+  if (!skill) return null;
+  const rank = rankOf(skill.level);
+  if (rank === 'E') return null;
+  if (skill.subtype === 'fitness'){
+    const set = FITNESS_TITLES[skill.detail] || FITNESS_TITLES.default;
+    return set[rank];
+  }
+  const titles = SKILL_TITLES[skill.subtype] || SKILL_TITLES.custom;
+  return titles[rank];
+}
+function checkTitles(){
+  state.skills.forEach(s => {
+    const t = titleForSkill(s);
+    if (t && !state.titles.includes(t)) state.titles.push(t);
+  });
+  STREAK_TITLES.forEach(({days,title}) => {
+    if (state.streak >= days && !state.titles.includes(title)) state.titles.push(title);
+  });
+}
+function checkLevelUp(){
+  const current = computePlayerLevel();
+  const prev = state.lastPlayerLevel || 1;
+  if (current > prev){
+    const oldRank = rankOf(prev), newRank = rankOf(current);
+    state.lastPlayerLevel = current;
+    state.lastPlayerRank = newRank;
+    setTimeout(() => { if (newRank !== oldRank) showRankUp(newRank, current); else showLevelUp(current); }, 120);
+  } else if (current < prev){
+    state.lastPlayerLevel = current;
+    state.lastPlayerRank = rankOf(current);
+  }
+}
+
+/* ═══ FOCUS MODULE ═══ */
+let focusTimer = { mode:'focus', duration:25*60, remaining:25*60, running:false, startedAt:null, skillId:null, intervalId:null };
+function focusDur(mode){ const s = state.focusSettings; return (mode==='focus'?s.focus:mode==='short'?s.short:s.long)*60; }
+function setFocusMode(mode){ if (focusTimer.running) return; focusTimer.mode = mode; focusTimer.duration = focusDur(mode); focusTimer.remaining = focusTimer.duration; render(); }
 function startTimer(){
   if (focusTimer.running) return;
   if (!focusTimer.startedAt) focusTimer.startedAt = Date.now();
@@ -785,29 +730,14 @@ function startTimer(){
   focusTimer.intervalId = setInterval(tickTimer, 250);
   render();
 }
-function pauseTimer(){
-  if (!focusTimer.running) return;
-  focusTimer.running = false;
-  if (focusTimer.intervalId) clearInterval(focusTimer.intervalId);
-  focusTimer.intervalId = null;
-  render();
-}
-function resetTimer(){
-  if (focusTimer.intervalId) clearInterval(focusTimer.intervalId);
-  focusTimer.intervalId = null;
-  focusTimer.running = false;
-  focusTimer.startedAt = null;
-  focusTimer.remaining = focusTimer.duration;
-  render();
-}
+function pauseTimer(){ if (!focusTimer.running) return; focusTimer.running = false; if (focusTimer.intervalId) clearInterval(focusTimer.intervalId); focusTimer.intervalId = null; render(); }
+function resetTimer(){ if (focusTimer.intervalId) clearInterval(focusTimer.intervalId); focusTimer.intervalId = null; focusTimer.running = false; focusTimer.startedAt = null; focusTimer.remaining = focusTimer.duration; render(); }
 function tickTimer(){
   if (!focusTimer.running) return;
   const elapsed = Math.floor((Date.now() - focusTimer.startedAt) / 1000);
   focusTimer.remaining = Math.max(0, focusTimer.duration - elapsed);
   updateTimerDisplay();
-  if (focusTimer.remaining <= 0){
-    completeFocusSession();
-  }
+  if (focusTimer.remaining <= 0) completeFocusSession();
 }
 function updateTimerDisplay(){
   const el = document.getElementById('timer-time');
@@ -820,99 +750,61 @@ function updateTimerDisplay(){
   }
   updateMiniTimer();
 }
-function fmtTime(sec){
-  const m = Math.floor(sec / 60), s = sec % 60;
-  return `${pad(m)}:${pad(s)}`;
-}
+function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return `${pad(m)}:${pad(s)}`; }
 function updateMiniTimer(){
   const el = document.getElementById('mini-timer');
   if (!el) return;
   if (focusTimer.running){
     el.classList.remove('hide');
     el.classList.toggle('break', focusTimer.mode !== 'focus');
-    el.innerHTML = `<span class="dot"></span>${focusTimer.mode === 'focus' ? 'Focus' : focusTimer.mode === 'short' ? 'Break' : 'Long break'} · ${fmtTime(focusTimer.remaining)}`;
-  } else {
-    el.classList.add('hide');
-  }
+    el.innerHTML = `<span class="dot"></span>${focusTimer.mode==='focus'?'Focus':focusTimer.mode==='short'?'Break':'Long break'} · ${fmtTime(focusTimer.remaining)}`;
+  } else el.classList.add('hide');
 }
 function beep(){
   if (!state.focusSettings.soundOn) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     [880, 660, 880].forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.connect(g); g.connect(ctx.destination);
-      osc.frequency.value = f;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination); osc.frequency.value = f;
       const t0 = ctx.currentTime + i * 0.25;
-      g.gain.setValueAtTime(0.25, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+      g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
       osc.start(t0); osc.stop(t0 + 0.3);
     });
   } catch(e){}
 }
-function vibrate(){
-  if (!state.focusSettings.vibrateOn) return;
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){}
-}
+function vibrate(){ if (!state.focusSettings.vibrateOn) return; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){} }
 function completeFocusSession(){
   if (focusTimer.intervalId) clearInterval(focusTimer.intervalId);
   focusTimer.intervalId = null;
   focusTimer.running = false;
-  const mode = focusTimer.mode;
-  const minutes = Math.round(focusTimer.duration / 60);
+  const mode = focusTimer.mode, minutes = Math.round(focusTimer.duration / 60);
   beep(); vibrate();
   if (mode === 'focus'){
     const xp = Math.max(3, Math.round(minutes * 0.7));
     const skill = focusTimer.skillId ? state.skills.find(s => s.id === focusTimer.skillId) : null;
     const note = skill ? `Focus: ${minutes} min · ${skill.name}` : `Focus: ${minutes} min`;
     addXP(xp, note, skill ? skill.id : null, { finished: true });
-    if (skill){
-      const old = rankOf(skill.level);
-      addSkillXP(skill, xp);
-      if (rankOf(skill.level) !== old){
-        addXP(0, `${skill.name} — Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true });
-      }
-    }
+    if (skill){ const old = rankOf(skill.level); addSkillXP(skill, xp); if (rankOf(skill.level) !== old) addXP(0, `${skill.name} — Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true }); }
     state.focusSessions.unshift({ id: newId(), date: today(), time: currentTime(), minutes, mode: 'focus', skillId: focusTimer.skillId || null });
     state.focusSessions = state.focusSessions.slice(0, 1000);
-    sessionsToday++;
-    // suggest break
-    const untilLong = state.focusSettings.sessionsUntilLong;
     const done = focusSessionsToday().length;
-    const nextMode = (done % untilLong === 0) ? 'long' : 'short';
-    setTimeout(() => {
-      showFocusComplete(minutes, xp, nextMode);
-    }, 100);
-    focusTimer.mode = nextMode;
-    focusTimer.duration = focusDur(nextMode);
-    focusTimer.remaining = focusTimer.duration;
-    focusTimer.startedAt = null;
+    const nextMode = (done % state.focusSettings.sessionsUntilLong === 0) ? 'long' : 'short';
+    setTimeout(() => showFocusComplete(minutes, xp, nextMode), 100);
+    focusTimer.mode = nextMode; focusTimer.duration = focusDur(nextMode); focusTimer.remaining = focusTimer.duration; focusTimer.startedAt = null;
     save();
   } else {
-    // break finished
-    setTimeout(() => {
-      showFocusComplete(minutes, 0, 'focus', true);
-    }, 100);
-    focusTimer.mode = 'focus';
-    focusTimer.duration = focusDur('focus');
-    focusTimer.remaining = focusTimer.duration;
-    focusTimer.startedAt = null;
+    setTimeout(() => showFocusComplete(minutes, 0, 'focus', true), 100);
+    focusTimer.mode = 'focus'; focusTimer.duration = focusDur('focus'); focusTimer.remaining = focusTimer.duration; focusTimer.startedAt = null;
     save();
   }
 }
-function focusSessionsToday(){
-  return state.focusSessions.filter(s => s.date === today() && s.mode === 'focus');
-}
+function focusSessionsToday(){ return state.focusSessions.filter(s => s.date === today() && s.mode === 'focus'); }
 function showFocusComplete(minutes, xp, nextMode, wasBreak){
   const nextLabel = nextMode === 'long' ? 'Long break' : nextMode === 'short' ? 'Short break' : 'Focus';
-  const title = wasBreak ? 'Break complete' : 'Focus complete';
-  const body = wasBreak
-    ? `<p class="small dim">Ready to get back in? Start a focus session when you are.</p>`
-    : `<p class="small dim">${minutes} minutes focused. <b style="color:var(--gold)">+${xp} XP</b> earned. Take a ${nextMode === 'long' ? 'longer' : 'short'} break next.</p>`;
   openModal(`
-    <h2>${title}</h2>
-    ${body}
+    <h2>${wasBreak ? 'Break complete' : 'Focus complete'}</h2>
+    <p class="small dim">${wasBreak ? 'Ready to get back in?' : `${minutes} min focused. <b style="color:var(--gold)">+${xp} XP</b>.`}</p>
     <div class="row" style="gap:8px;margin-top:16px">
       <button class="ghost" style="flex:1" onclick="closeModal()">Done</button>
       <button class="primary" style="flex:2" onclick="closeModal();startTimer()">Start ${nextLabel}</button>
@@ -920,112 +812,71 @@ function showFocusComplete(minutes, xp, nextMode, wasBreak){
   `);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   HABITS MODULE (Life Reset — 66 Day)
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ HABITS MODULE ═══ */
 function habitStreak(h){
-  let streak = 0;
-  let d = today();
-  // walk back from today
+  let streak = 0, d = today();
   while (true){
-    if (h.checks[d]) { streak++; }
-    else if (d === today()) { /* today unchecked, but streak continues from yesterday */ }
-    else { break; }
-    const dt = new Date(d + 'T00:00:00');
-    dt.setDate(dt.getDate() - 1);
+    if (h.checks[d]) streak++;
+    else if (d !== today()) break;
+    const dt = new Date(d + 'T00:00:00'); dt.setDate(dt.getDate() - 1);
     d = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
     if (streak > 500) break;
   }
   return streak;
 }
 function habitBest(h){
-  const dates = Object.keys(h.checks || {}).filter(d => h.checks[d]).sort();
+  const dates = Object.keys(h.checks||{}).filter(d => h.checks[d]).sort();
   let best = 0, cur = 0, last = null;
   dates.forEach(d => {
     if (last){
-      const prev = new Date(last + 'T00:00:00');
-      prev.setDate(prev.getDate() + 1);
+      const prev = new Date(last+'T00:00:00'); prev.setDate(prev.getDate()+1);
       const expected = `${prev.getFullYear()}-${pad(prev.getMonth()+1)}-${pad(prev.getDate())}`;
       cur = (d === expected) ? cur + 1 : 1;
     } else cur = 1;
-    best = Math.max(best, cur);
-    last = d;
+    best = Math.max(best, cur); last = d;
   });
   return best;
 }
-function habitTotal(h){ return Object.keys(h.checks || {}).filter(d => h.checks[d]).length; }
-function habitIsFormed(h){ return h.formedAt || habitStreak(h) >= HABIT_TARGET; }
+function habitTotal(h){ return Object.keys(h.checks||{}).filter(d => h.checks[d]).length; }
 function toggleHabit(h){
   const t = today();
   h.checks = h.checks || {};
   if (h.checks[t]){
-    // uncheck
     delete h.checks[t];
-    // remove linked log
     if (h.lastLogId){
       state.log = state.log.filter(e => e.id !== h.lastLogId);
       state.totalXP = Math.max(0, state.totalXP - (h.lastLogXp || 0));
-      h.lastLogId = null;
-      h.lastLogXp = 0;
+      h.lastLogId = null; h.lastLogXp = 0;
     }
   } else {
     h.checks[t] = true;
     const xp = h.linkedSkillId ? 5 : 3;
-    const note = `Habit: ${h.name}`;
-    const logId = addXP(xp, note, h.linkedSkillId || null, { finished: true });
-    if (h.linkedSkillId){
-      const s = state.skills.find(x => x.id === h.linkedSkillId);
-      if (s) addSkillXP(s, xp);
-    }
-    h.lastLogId = logId;
-    h.lastLogXp = xp;
-    // streak milestones
+    const logId = addXP(xp, `Habit: ${h.name}`, h.linkedSkillId || null, { finished: true });
+    if (h.linkedSkillId){ const s = state.skills.find(x => x.id === h.linkedSkillId); if (s) addSkillXP(s, xp); }
+    h.lastLogId = logId; h.lastLogXp = xp;
     const streak = habitStreak(h);
     if (streak === 7) addXP(15, `Habit "${h.name}" — 7-day streak`, null, { skipStreak: true });
     if (streak === 30) addXP(40, `Habit "${h.name}" — 30-day streak`, null, { skipStreak: true });
     if (streak >= HABIT_TARGET && !h.formedAt){
       h.formedAt = t;
       addXP(200, `Habit formed: "${h.name}" (66 days)`, null, { skipStreak: true });
-      setTimeout(() => showHabitFormed(h.name), 300);
+      setTimeout(() => openModal(`
+        <h2 style="color:var(--gold)">Habit formed</h2>
+        <p><b>${esc(h.name)}</b> reached 66 days. That\u2019s the research number. From here it carries itself.</p>
+        <p class="small dim">+200 XP awarded.</p>
+        <button class="primary" style="width:100%;margin-top:16px" onclick="closeModal()">Nice</button>
+      `), 300);
     }
   }
   save();
 }
-function showHabitFormed(name){
-  openModal(`
-    <h2 style="color:var(--gold)">Habit formed</h2>
-    <p><b>${esc(name)}</b> reached 66 days. That's the research number. From here it carries itself.</p>
-    <p class="small dim">+200 XP awarded. You can archive it in Habits, or keep tracking it for maintenance.</p>
-    <button class="primary" style="width:100%;margin-top:16px" onclick="closeModal()">Nice</button>
-  `);
-}
 function addHabit(name, icon, linkedSkillId){
-  state.habits.push({
-    id: newId(), name, icon: icon || '\u2728',
-    linkedSkillId: linkedSkillId || null,
-    checks: {}, createdAt: today(),
-    formedAt: null, archived: false,
-    lastLogId: null, lastLogXp: 0
-  });
-  save();
-}
-function archiveHabit(h){
-  if (!confirm(`Archive "${h.name}"? It stops showing but keeps its history.`)) return;
-  h.archived = true;
-  save();
-}
-function deleteHabit(h){
-  if (!confirm(`Delete "${h.name}" forever? This cannot be undone.`)) return;
-  state.habits = state.habits.filter(x => x.id !== h.id);
+  state.habits.push({ id: newId(), name, icon: icon || '\u2728', linkedSkillId: linkedSkillId || null, checks: {}, createdAt: today(), formedAt: null, archived: false, lastLogId: null, lastLogXp: 0 });
   save();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   REFLECT MODULE (ReSelf)
-   ═══════════════════════════════════════════════════════════ */
-function todaysReflection(){
-  return state.reflections.find(r => r.date === today());
-}
+/* ═══ REFLECT MODULE ═══ */
+function todaysReflection(){ return state.reflections.find(r => r.date === today()); }
 function dailyPrompt(){
   const d = new Date();
   const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / (1000*60*60*24));
@@ -1038,9 +889,7 @@ function saveReflection(data){
     state.reflections.unshift(r);
     state.reflections = state.reflections.slice(0, 500);
     addXP(5, 'Daily reflection', null, { finished: true });
-  } else {
-    r.time = currentTime();
-  }
+  } else r.time = currentTime();
   r.mood = data.mood || r.mood;
   r.energy = data.energy || r.energy;
   r.gratitude = data.gratitude || r.gratitude || [];
@@ -1049,9 +898,7 @@ function saveReflection(data){
   showToast('Reflection saved · +5 XP', 'var(--ok)');
 }
 
-/* ═══════════════════════════════════════════════════════════
-   QUESTS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ QUESTS ═══ */
 function questsForToday(){
   const day = new Date().getDay();
   const list = [];
@@ -1063,7 +910,7 @@ function questsForToday(){
         const summary = skill.plan.exercises.map(e => `${e.sets}×${e.reps} ${e.name}`).join(' · ');
         list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: ${summary}`, xp: 15 });
       } else if (skill.cardioEnabled !== false){
-        list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio (VIT): 20 min brisk walk or housework`, xp: 8 });
+        list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
       }
     } else {
       ensureMilestoneQuests(skill);
@@ -1081,11 +928,10 @@ function toggleQuest(quest){
   const skill = state.skills.find(s => s.id === quest.skillId);
   const current = state.quests[t][quest.id];
   if (current){
-    const data = current;
-    if (data.logId){
-      state.log = state.log.filter(e => e.id !== data.logId);
-      state.totalXP = Math.max(0, state.totalXP - (data.xp || 0));
-      if (skill && data.skillXp !== undefined) subtractSkillXP(skill, data.skillXp);
+    if (current.logId){
+      state.log = state.log.filter(e => e.id !== current.logId);
+      state.totalXP = Math.max(0, state.totalXP - (current.xp || 0));
+      if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
     }
     if (quest.kind === 'workout' && skill) skill.workoutsSinceAttempt = Math.max(0, (skill.workoutsSinceAttempt || 0) - 1);
     delete state.quests[t][quest.id];
@@ -1093,8 +939,7 @@ function toggleQuest(quest){
     return;
   }
   const isFirst = !state.firsts.includes(quest.id);
-  const mult = isFirst ? 2 : 1;
-  const awardedXp = quest.xp * mult;
+  const awardedXp = quest.xp * (isFirst ? 2 : 1);
   const logId = addXP(awardedXp, quest.text, quest.skillId, { finished: true, firstTime: isFirst });
   if (isFirst) state.firsts.push(quest.id);
   let skillXp = 0;
@@ -1107,9 +952,9 @@ function toggleQuest(quest){
   }
   state.quests[t][quest.id] = { logId, xp: awardedXp, skillXp, isFirst };
   save();
-  showObjectiveModal(quest, logId, skill, skillXp, isFirst);
+  showObjectiveModal(quest, logId, skill, isFirst);
 }
-function showObjectiveModal(quest, logId, skill, skillXp, isFirst){
+function showObjectiveModal(quest, logId, skill, isFirst){
   const firstBanner = isFirst ? `<div class="notice gold"><b>First time.</b> 2× XP awarded.</div>` : '';
   openModal(`
     <h2>${esc(quest.text)}</h2>
@@ -1125,8 +970,7 @@ function showObjectiveModal(quest, logId, skill, skillXp, isFirst){
     const entry = state.log.find(e => e.id === logId);
     if (entry){
       const refund = Math.round(entry.xp / 2);
-      entry.xp -= refund;
-      entry.finished = false;
+      entry.xp -= refund; entry.finished = false;
       state.totalXP = Math.max(0, state.totalXP - refund);
       if (skill) subtractSkillXP(skill, refund);
       const cur = state.quests[today()][quest.id];
@@ -1137,12 +981,9 @@ function showObjectiveModal(quest, logId, skill, skillXp, isFirst){
   };
 }
 
-/* ═══════════════════════════════════════════════════════════
-   COMMITMENT
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ COMMITMENT ═══ */
 function commitmentActive(){
-  if (!state.committedUntil) return false;
-  if (state.committedUntil < today()) return false;
+  if (!state.committedUntil || state.committedUntil < today()) return false;
   if (state.commitmentUnlockedDate){
     const d = daysSinceDate(state.commitmentUnlockedDate);
     if (d !== null && d >= 1) return false;
@@ -1151,8 +992,7 @@ function commitmentActive(){
 }
 function isLocked(){ return commitmentActive() && !state.commitmentUnlockedDate; }
 function commitUnlockedGrace(){
-  if (!state.committedUntil || state.committedUntil < today()) return false;
-  if (!state.commitmentUnlockedDate) return false;
+  if (!state.committedUntil || state.committedUntil < today() || !state.commitmentUnlockedDate) return false;
   const d = daysSinceDate(state.commitmentUnlockedDate);
   return d !== null && d < 1;
 }
@@ -1162,19 +1002,13 @@ function commitRemainingDays(){
   return d === null ? 0 : Math.max(0, -d);
 }
 function doCommit(){
-  if (commitmentActive() && state.commitmentUnlockedDate){ state.commitmentUnlockedDate = ''; }
+  if (commitmentActive() && state.commitmentUnlockedDate) state.commitmentUnlockedDate = '';
   else { state.committedUntil = dateOffset(COMMIT_DAYS); state.commitmentUnlockedDate = ''; }
   save();
 }
-function doUnlock(){ state.commitmentUnlockedDate = today(); save(); }
-function doEndCommitment(){ state.committedUntil = ''; state.commitmentUnlockedDate = ''; save(); }
 
-/* ═══════════════════════════════════════════════════════════
-   UI UTIL
-   ═══════════════════════════════════════════════════════════ */
-function openModal(html){
-  document.getElementById('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
-}
+/* ═══ UI UTIL ═══ */
+function openModal(html){ document.getElementById('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
 function closeModal(){ document.getElementById('modal').innerHTML = ''; }
 function showToast(msg, color){
   document.querySelectorAll('.levelup-toast').forEach(e => e.remove());
@@ -1211,12 +1045,8 @@ function activityCountForDate(key){
   return Math.max(Object.keys(q).length, logForDate.length);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   NAV / TAB STATE
-   ═══════════════════════════════════════════════════════════ */
-let tab = 'status';
-let moreView = 'menu';
-
+/* ═══ NAV ═══ */
+let tab = 'status', moreView = 'menu';
 function render(){
   if (!state.onboarded){ renderOnboarding(); return; }
   document.getElementById('nav').classList.remove('hide');
@@ -1234,9 +1064,7 @@ function render(){
 }
 function navTo(t){ tab = t; moreView = 'menu'; render(); window.scrollTo(0, 0); }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: STATUS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: STATUS ═══ */
 function viewStatus(){
   const lvl = computePlayerLevel();
   const power = computePowerFrom(state.stats, state.skills);
@@ -1244,51 +1072,31 @@ function viewStatus(){
   const range = Math.max(1, levelEnd - levelStart);
   const pct = Math.min(100, Math.max(0, ((power - levelStart) / range) * 100));
   const toNext = Math.max(0, levelEnd - power);
-
-  // 7-day strip
   const week = [];
   for (let i = 6; i >= 0; i--){
     const key = dateOffset(-i);
-    const d = new Date(key + 'T00:00:00');
-    week.push({ key, day: dayShort(d.getDay()).slice(0,1), count: activityCountForDate(key) });
+    week.push({ key, day: dayShort(new Date(key+'T00:00:00').getDay()).slice(0,1), count: activityCountForDate(key) });
   }
   const weekHtml = week.map(d => `<div class="week-cell"><div class="week-day">${d.day}</div><div class="week-box ${d.count>0?'filled':''}">${d.count>0?d.count:''}</div></div>`).join('');
-
-  // Today snapshot
   const todaysQuests = questsForToday();
   const questsDone = todaysQuests.filter(q => state.quests[today()] && state.quests[today()][q.id]).length;
-  const habitsToday = state.habits.filter(h => !h.archived).length;
+  const habitsTotal = state.habits.filter(h => !h.archived).length;
   const habitsDone = state.habits.filter(h => !h.archived && h.checks[today()]).length;
   const focusMins = state.focusSessions.filter(s => s.date === today()).reduce((a,b) => a+b.minutes, 0);
   const reflected = !!todaysReflection();
-
-  // Basics
   const basics = state.dailyBasics[today()] || {};
-  const basicsHtml = `
-    <div class="basics">
-      <label class="${basics.slept?'checked':''}"><input type="checkbox" data-basic="slept" ${basics.slept?'checked':''}><span>Sleep 7h</span></label>
-      <label class="${basics.water?'checked':''}"><input type="checkbox" data-basic="water" ${basics.water?'checked':''}><span>2L water</span></label>
-      <label class="${basics.meals?'checked':''}"><input type="checkbox" data-basic="meals" ${basics.meals?'checked':''}><span>3 meals</span></label>
-    </div>`;
-
-  // Active skills mini
   const skillList = activeSkills().slice(0, 5).map(s => {
     const idx = currentMilestoneIdx(s);
     const m = (idx >= 0 && s.ladder) ? s.ladder[idx] : '';
     const t = titleForSkill(s);
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px">
       <div style="min-width:0;flex:1"><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)} ${t?`<span class="skill-title">${esc(t)}</span>`:''}</div>
       ${m?`<div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">→ ${esc(m)}</div>`:''}</div>
       <span class="small mono dim" style="white-space:nowrap;margin-left:8px">${rankOf(s.level)} · Lv ${s.level}</span>
     </div>`;
   }).join('') || '<div class="dim small" style="padding:8px 0">No active skills yet.</div>';
-
-  // Titles
-  const titlesHtml = state.titles.length ? state.titles.map(t => `<span class="skill-title" style="margin:2px">${esc(t)}</span>`).join('') : '<span class="dim small">None yet — earn one by ranking up a skill or hitting a streak milestone.</span>';
-
-  // Paused
-  const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in More when ready.</div>` : '';
-
+  const titlesHtml = state.titles.length ? state.titles.map(t => `<span class="skill-title" style="margin:2px">${esc(t)}</span>`).join('') : '<span class="dim small">None yet.</span>';
+  const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in More.</div>` : '';
   return `
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
@@ -1300,23 +1108,13 @@ function viewStatus(){
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="row between small dim mono" style="margin-top:6px"><span>Power ${power} / ${levelEnd}</span><span>${toNext} to next</span></div>
     </div>
-
     <h2>Today</h2>
     <div class="card">
-      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
-        <span>Quests</span><b class="mono">${questsDone}/${todaysQuests.length}</b>
-      </div>
-      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
-        <span>Habits</span><b class="mono">${habitsDone}/${habitsToday}</b>
-      </div>
-      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
-        <span>Focus</span><b class="mono">${focusMins} min</b>
-      </div>
-      <div class="row between" style="padding:6px 0">
-        <span>Reflection</span><b class="mono" style="color:${reflected?'var(--ok)':'var(--dim)'}">${reflected?'\u2713 done':'not yet'}</b>
-      </div>
+      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Quests</span><b class="mono">${questsDone}/${todaysQuests.length}</b></div>
+      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Habits</span><b class="mono">${habitsDone}/${habitsTotal}</b></div>
+      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Focus</span><b class="mono">${focusMins} min</b></div>
+      <div class="row between" style="padding:6px 0"><span>Reflection</span><b class="mono" style="color:${reflected?'var(--ok)':'var(--dim)'}">${reflected?'\u2713 done':'not yet'}</b></div>
     </div>
-
     <div class="row" style="gap:8px;margin-bottom:12px">
       <button class="primary" style="flex:1" id="quick-focus">${focusTimer.running?'Return to focus':'Start focus'}</button>
       <button style="flex:1" id="quick-reflect">Reflect</button>
@@ -1325,45 +1123,38 @@ function viewStatus(){
       <button style="flex:1" id="quick-quests">View quests</button>
       <button style="flex:1" id="quick-habits">View habits</button>
     </div>
-
     <h2>Streak &middot; ${state.streak} day${state.streak===1?'':'s'}</h2>
     <div class="card">
       <div class="week-strip">${weekHtml}</div>
-      <div class="small dim" style="margin-top:12px">Any activity keeps the streak. One quest, one habit, one focus session, one reflection — all count.</div>
+      <div class="small dim" style="margin-top:12px">Any activity keeps the streak.</div>
     </div>
-
     <h2>Daily basics</h2>
-    <div class="card">${basicsHtml}</div>
-
+    <div class="card">
+      <div class="basics">
+        <label class="${basics.slept?'checked':''}"><input type="checkbox" data-basic="slept" ${basics.slept?'checked':''}><span>Sleep 7h</span></label>
+        <label class="${basics.water?'checked':''}"><input type="checkbox" data-basic="water" ${basics.water?'checked':''}><span>2L water</span></label>
+        <label class="${basics.meals?'checked':''}"><input type="checkbox" data-basic="meals" ${basics.meals?'checked':''}><span>3 meals</span></label>
+      </div>
+    </div>
     <h2>Active skills</h2>
     <div class="card">${skillList}</div>
-
     <h2>Titles</h2>
     <div class="card">${titlesHtml}</div>
   `;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: QUESTS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: QUESTS ═══ */
 function viewQuests(){
   const qs = questsForToday();
-  const t = today();
   const grouped = {};
-  qs.forEach(q => {
-    if (!grouped[q.skillId]) grouped[q.skillId] = [];
-    grouped[q.skillId].push(q);
-  });
-  const skillById = {};
-  state.skills.forEach(s => skillById[s.id] = s);
-
+  qs.forEach(q => { (grouped[q.skillId] = grouped[q.skillId] || []).push(q); });
+  const skillById = {}; state.skills.forEach(s => skillById[s.id] = s);
   let body = '';
   Object.keys(grouped).forEach(sid => {
-    const skill = skillById[sid];
-    if (!skill) return;
+    const skill = skillById[sid]; if (!skill) return;
     body += `<h2>${esc(skill.name)}</h2><div class="card">`;
     grouped[sid].forEach(q => {
-      const done = state.quests[t] && state.quests[t][q.id];
+      const done = state.quests[today()] && state.quests[today()][q.id];
       body += `<div class="quest">
         <div class="chk ${done?'done':''}" data-quest='${JSON.stringify({id:q.id, skillId:q.skillId, kind:q.kind, text:q.text, xp:q.xp})}'>${done?'\u2713':''}</div>
         <div style="flex:1;min-width:0"><div style="font-size:14px">${esc(q.text)}</div></div>
@@ -1372,33 +1163,19 @@ function viewQuests(){
     });
     body += `</div>`;
   });
-  if (!body){
-    body = `<div class="notice">No quests today. Add a skill or set up a workout plan in More → Skills.</div>`;
-  }
-
-  return `
-    <h1>Quests</h1>
-    <p class="small dim" style="margin-top:8px">Small, specific, do-them-today actions. Ticking one earns XP. First-time ticks pay double.</p>
-    ${body}
-  `;
+  if (!body) body = `<div class="notice">No quests today. Add a skill in More → Skills.</div>`;
+  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double.</p>${body}`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: FOCUS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: FOCUS ═══ */
 function viewFocus(){
-  const s = state.focusSettings;
-  const mode = focusTimer.mode;
-  const rem = focusTimer.remaining;
+  const s = state.focusSettings, mode = focusTimer.mode, rem = focusTimer.remaining;
   const pct = focusTimer.duration > 0 ? rem / focusTimer.duration : 0;
   const C = 2 * Math.PI * 108;
   const offset = C * (1 - pct);
   const todaySessions = focusSessionsToday();
   const todayMins = todaySessions.reduce((a,b) => a+b.minutes, 0);
   const totalMins = state.focusSessions.reduce((a,b) => a+b.minutes, 0);
-  const totalSessions = state.focusSessions.length;
-
-  // 7-day bar chart
   const days = [];
   for (let i = 6; i >= 0; i--){
     const key = dateOffset(-i);
@@ -1407,25 +1184,16 @@ function viewFocus(){
   }
   const maxMins = Math.max(1, ...days.map(d => d.mins));
   const chart = days.map(d => `<div class="col ${d.mins>0?'filled':''}" style="height:${Math.max(3, (d.mins/maxMins)*60)}px"><span class="lbl">${d.day.slice(0,1)}</span></div>`).join('');
-
-  // Today's session log
-  const logHtml = todaySessions.length
-    ? todaySessions.map(s => `<div class="session-row"><span class="dim">${s.time}</span><span>${s.minutes} min${s.skillId?` · ${esc(state.skills.find(x=>x.id===s.skillId)?.name||'')}`:''}</span></div>`).join('')
-    : `<div class="dim small" style="padding:8px 0">No focus sessions yet today.</div>`;
-
-  const skillOptions = `<option value="">No skill linked</option>` + state.skills.filter(x=>x.active).map(sk => `<option value="${sk.id}" ${focusTimer.skillId===sk.id?'selected':''}>${esc(sk.name)}</option>`).join('');
-
+  const logHtml = todaySessions.length ? todaySessions.map(s => `<div class="session-row"><span class="dim">${s.time}</span><span>${s.minutes} min</span></div>`).join('') : '<div class="dim small" style="padding:8px 0">No sessions yet today.</div>';
   const running = focusTimer.running;
-
   return `
     <h1>Focus</h1>
-    <p class="small dim" style="margin-top:8px">One task. No phone. When the timer ends, so does the session. Focus XP is ~0.7 per minute — 25 min focus = ~18 XP.</p>
-
+    <p class="small dim" style="margin-top:8px">One task, no phone. ~0.7 XP per minute.</p>
     <div class="timer-hero" style="margin-top:16px">
       <div class="mode-tabs">
         <button class="${mode==='focus'?'active':''}" data-fmode="focus" ${running?'disabled':''}>Focus</button>
-        <button class="${mode==='short'?'active':''}" data-fmode="short" ${running?'disabled':''}>Short break</button>
-        <button class="${mode==='long'?'active':''}" data-fmode="long" ${running?'disabled':''}>Long break</button>
+        <button class="${mode==='short'?'active':''}" data-fmode="short" ${running?'disabled':''}>Short</button>
+        <button class="${mode==='long'?'active':''}" data-fmode="long" ${running?'disabled':''}>Long</button>
       </div>
       <div class="timer-ring ${mode==='short'?'break':mode==='long'?'long':''}">
         <svg viewBox="0 0 240 240">
@@ -1438,76 +1206,47 @@ function viewFocus(){
         </div>
       </div>
       <div class="timer-actions">
-        ${running
-          ? `<button id="timer-pause" class="ghost">Pause</button><button id="timer-reset" class="ghost">Reset</button>`
-          : `<button id="timer-start" class="primary">${focusTimer.startedAt?'Resume':'Start'}</button><button id="timer-reset" class="ghost">Reset</button>`}
-      </div>
-      <div style="margin-top:16px">
-        <label class="small dim" style="display:block;margin-bottom:6px">Link focus to skill (optional)</label>
-        <select id="focus-skill" ${running?'disabled':''}>${skillOptions}</select>
+        ${running ? `<button id="timer-pause" class="ghost">Pause</button>` : `<button id="timer-start" class="primary">${focusTimer.startedAt?'Resume':'Start'}</button>`}
+        <button id="timer-reset" class="ghost">Reset</button>
       </div>
     </div>
-
-    <h2>Today</h2>
-    <div class="card">
-      <div class="row between" style="margin-bottom:12px">
-        <span>${todaySessions.length} session${todaySessions.length===1?'':'s'}</span>
-        <b class="mono">${todayMins} min</b>
-      </div>
-      ${logHtml}
-    </div>
-
+    <h2>Today &middot; ${todayMins} min</h2>
+    <div class="card">${logHtml}</div>
     <h2>Last 7 days</h2>
-    <div class="card">
-      <div class="bar-chart">${chart}</div>
-      <div style="height:20px"></div>
-    </div>
-
+    <div class="card"><div class="bar-chart">${chart}</div><div style="height:20px"></div></div>
     <h2>All time</h2>
     <div class="card">
-      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Total sessions</span><b class="mono">${totalSessions}</b></div>
-      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Total focus</span><b class="mono">${Math.floor(totalMins/60)}h ${totalMins%60}m</b></div>
-      <div class="row between" style="padding:6px 0"><span>Avg session</span><b class="mono">${totalSessions?Math.round(totalMins/totalSessions):0} min</b></div>
+      <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Total sessions</span><b class="mono">${state.focusSessions.length}</b></div>
+      <div class="row between" style="padding:6px 0"><span>Total focus</span><b class="mono">${Math.floor(totalMins/60)}h ${totalMins%60}m</b></div>
     </div>
-
     <h2>Settings</h2>
     <div class="card">
       <div class="field"><label>Focus length (min)</label><input type="number" id="fs-focus" min="5" max="90" value="${s.focus}"></div>
       <div class="field"><label>Short break (min)</label><input type="number" id="fs-short" min="1" max="30" value="${s.short}"></div>
       <div class="field"><label>Long break (min)</label><input type="number" id="fs-long" min="5" max="60" value="${s.long}"></div>
-      <div class="field"><label>Focus sessions before long break</label><input type="number" id="fs-until" min="2" max="8" value="${s.sessionsUntilLong}"></div>
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><input type="checkbox" id="fs-sound" ${s.soundOn?'checked':''}> Sound at session end</label>
-      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fs-vibe" ${s.vibrateOn?'checked':''}> Vibrate at session end</label>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="fs-sound" ${s.soundOn?'checked':''}> Sound on end</label>
     </div>
   `;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: HABITS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: HABITS ═══ */
 function viewHabits(){
-  const activeHabits = state.habits.filter(h => !h.archived);
-  const formedHabits = state.habits.filter(h => h.archived || h.formedAt);
-
-  const renderHabit = (h) => {
-    const streak = habitStreak(h);
-    const best = habitBest(h);
-    const total = habitTotal(h);
-    const formed = !!h.formedAt;
+  const active = state.habits.filter(h => !h.archived);
+  const formed = state.habits.filter(h => h.archived || h.formedAt);
+  const renderHabit = h => {
+    const streak = habitStreak(h), best = habitBest(h), total = habitTotal(h);
+    const isFormed = !!h.formedAt;
     const pct = Math.min(100, (total / HABIT_TARGET) * 100);
     const checkedToday = !!h.checks[today()];
-    // 7-day view
     const week = [];
     for (let i = 6; i >= 0; i--){
       const key = dateOffset(-i);
-      const d = new Date(key+'T00:00:00');
-      week.push({ key, day: dayShort(d.getDay()).slice(0,1), done: !!h.checks[key], isToday: key===today() });
+      week.push({ key, day: dayShort(new Date(key+'T00:00:00').getDay()).slice(0,1), done: !!h.checks[key], isToday: key===today() });
     }
     const weekHtml = week.map(d => `<div class="habit-day ${d.done?'done':''} ${d.isToday?'today':''}">${d.day}</div>`).join('');
     const linked = h.linkedSkillId ? state.skills.find(s => s.id === h.linkedSkillId) : null;
-
     return `
-      <div class="habit-card ${formed?'formed':''}">
+      <div class="habit-card ${isFormed?'formed':''}">
         <div class="habit-head">
           <div class="row" style="flex:1;min-width:0">
             <div class="habit-icon">${h.icon || '\u2728'}</div>
@@ -1516,315 +1255,222 @@ function viewHabits(){
               ${linked?`<div class="small dim">Linked: ${esc(linked.name)}</div>`:''}
             </div>
           </div>
-          ${formed?`<span class="skill-title">\u2605 Formed</span>`:''}
+          ${isFormed?`<span class="skill-title">\u2605 Formed</span>`:''}
         </div>
         <div class="small mono dim">${total} / ${HABIT_TARGET} days</div>
-        <div class="habit-progress ${formed?'formed':''}"><i style="width:${pct}%"></i></div>
+        <div class="habit-progress ${isFormed?'formed':''}"><i style="width:${pct}%"></i></div>
         <div class="habit-week">${weekHtml}</div>
-        <div class="habit-stats">
-          <span>Streak <b>${streak}</b></span>
-          <span>Best <b>${best}</b></span>
-          <span>Total <b>${total}</b></span>
-        </div>
+        <div class="habit-stats"><span>Streak <b>${streak}</b></span><span>Best <b>${best}</b></span><span>Total <b>${total}</b></span></div>
         <div class="habit-actions">
           <button class="habit-check-btn ${checkedToday?'done primary':''}" data-habit-check="${h.id}">${checkedToday?'\u2713 Done today':'Check in'}</button>
-          <button class="sm ghost" data-habit-edit="${h.id}">Edit</button>
           <button class="sm ghost danger" data-habit-archive="${h.id}">Archive</button>
         </div>
-      </div>
-    `;
+      </div>`;
   };
-
-  const activeHtml = activeHabits.length ? activeHabits.map(renderHabit).join('') : `
-    <div class="notice">No habits yet. A habit is a small daily action — 5 minutes, no more — that you can do even on your worst day. Pick a starter below.</div>
+  const activeHtml = active.length ? active.map(renderHabit).join('') : `
+    <div class="notice">No habits yet. Pick a starter below — 5 minutes, doable even on your worst day.</div>
     <div class="card">
-      <div class="small dim" style="margin-bottom:12px;letter-spacing:.1em;text-transform:uppercase">Suggested starters</div>
       ${HABIT_LIBRARY.slice(0, 8).map((s, i) => `<div class="tier-row" data-habit-add-lib="${i}"><div class="habit-icon" style="width:28px;height:28px;font-size:14px">${s.icon}</div><div class="tier-desc">${esc(s.name)}</div></div>`).join('')}
-    </div>
-  `;
-
+    </div>`;
   return `
     <h1>Habits</h1>
-    <p class="small dim" style="margin-top:8px">66 days to automaticity. Check in daily — miss a day and the streak resets, but total progress is kept. Hit 66 consecutive days and the habit is officially formed.</p>
+    <p class="small dim" style="margin-top:8px">66 days to automaticity. Miss a day = streak resets, but total progress is kept.</p>
     <button class="primary" style="width:100%;margin-bottom:12px" id="add-habit-btn">+ New habit</button>
     ${activeHtml}
-    ${formedHabits.length ? `<h2>Formed &amp; archived</h2><div class="card">${formedHabits.map(h => `<div class="skill-row" style="cursor:default"><div><div>${h.icon||'\u2728'} ${esc(h.name)}</div><div class="small dim">${habitTotal(h)} days · ${h.formedAt?'formed '+fmtDate(h.formedAt):'archived'}</div></div><button class="sm ghost danger" data-habit-delete="${h.id}">Delete</button></div>`).join('')}</div>` : ''}
+    ${formed.length ? `<h2>Formed &amp; archived</h2><div class="card">${formed.map(h => `<div class="skill-row" style="cursor:default"><div><div>${h.icon||'\u2728'} ${esc(h.name)}</div><div class="small dim">${habitTotal(h)} days</div></div></div>`).join('')}</div>` : ''}
   `;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: REFLECT
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: REFLECT ═══ */
 function viewReflect(){
   const r = todaysReflection() || {};
   const prompt = r.prompt || dailyPrompt();
   const gratitude = Array.isArray(r.gratitude) ? r.gratitude : ['', '', ''];
   while (gratitude.length < 3) gratitude.push('');
   const recent = state.reflections.slice(0, 10);
-
   const moodHtml = MOODS.map(m => `<button class="mood-btn ${r.mood===m.v?'active':''}" data-mood="${m.v}"><span>${m.emoji}</span><span class="lbl">${m.lbl}</span></button>`).join('');
-  const energyHtml = [1,2,3,4,5].map(v => `<button class="mood-btn ${r.energy===v?'active':''}" data-energy="${v}" style="font-size:16px">${v}</button>`).join('');
-
   const recentHtml = recent.length ? recent.map(entry => `
     <div class="reflection-entry">
       <div class="row between" style="margin-bottom:4px">
-        <div><span class="reflection-mood">${(MOODS.find(m=>m.v===entry.mood)||MOODS[2]).emoji}</span><b>${fmtDateLong(entry.date)}</b></div>
+        <div><span class="reflection-mood">${(MOODS.find(m=>m.v===entry.mood)||MOODS[2]).emoji}</span><b>${fmtDate(entry.date)}</b></div>
         <span class="small dim mono">${entry.time || ''}</span>
       </div>
-      ${entry.text ? `<div class="small" style="color:var(--txt);margin-top:6px">${esc(entry.text).slice(0, 200)}${entry.text.length>200?'…':''}</div>` : ''}
-      ${entry.gratitude && entry.gratitude.some(g=>g) ? `<div class="small dim" style="margin-top:6px">Grateful for: ${entry.gratitude.filter(g=>g).map(esc).join(', ')}</div>` : ''}
-    </div>
-  `).join('') : `<div class="dim small" style="padding:8px 0">No reflections yet. Your first saves 5 XP.</div>`;
-
+      ${entry.text ? `<div class="small" style="color:var(--txt);margin-top:6px">${esc(entry.text).slice(0,200)}${entry.text.length>200?'…':''}</div>` : ''}
+    </div>`).join('') : '<div class="dim small" style="padding:8px 0">No reflections yet.</div>';
   return `
     <h1>Reflect</h1>
-    <p class="small dim" style="margin-top:8px">A 2-minute check-in. Mood, gratitude, and the prompt. This is how perception (PER) starts — first you notice, then you track.</p>
-
+    <p class="small dim" style="margin-top:8px">A 2-minute daily check-in. +5 XP for the first save of the day.</p>
     <div class="prompt-card">
-      <div class="prompt-label">Today's prompt</div>
+      <div class="prompt-label">Today\u2019s prompt</div>
       <div class="prompt-text">${esc(prompt)}</div>
     </div>
-
     <h2>How do you feel?</h2>
-    <div class="card">
-      <div class="mood-row">${moodHtml}</div>
-      <div class="small dim" style="margin-top:14px;margin-bottom:6px">Energy</div>
-      <div class="mood-row">${energyHtml}</div>
-    </div>
-
-    <h2>Three things you're grateful for</h2>
+    <div class="card"><div class="mood-row">${moodHtml}</div></div>
+    <h2>Gratitude</h2>
     <div class="card">
       <input class="gratitude-input" data-grat="0" placeholder="1." value="${esc(gratitude[0]||'')}">
       <input class="gratitude-input" data-grat="1" placeholder="2." value="${esc(gratitude[1]||'')}">
       <input class="gratitude-input" data-grat="2" placeholder="3." value="${esc(gratitude[2]||'')}">
     </div>
-
     <h2>Journal</h2>
     <div class="card">
-      <textarea id="reflect-text" rows="5" placeholder="What happened today? What's on your mind?">${esc(r.text||'')}</textarea>
-      <button class="primary" style="width:100%;margin-top:12px" id="reflect-save">${todaysReflection()?'Update reflection':'Save reflection (+5 XP)'}</button>
+      <textarea id="reflect-text" rows="5">${esc(r.text||'')}</textarea>
+      <button class="primary" style="width:100%;margin-top:12px" id="reflect-save">${todaysReflection()?'Update':'Save (+5 XP)'}</button>
     </div>
-
-    <h2>Recent reflections</h2>
+    <h2>Recent</h2>
     <div class="card">${recentHtml}</div>
   `;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VIEW: MORE (sub-views: menu, skills, stats, log, reviews, equipment, settings)
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VIEW: MORE ═══ */
 function viewMore(){
   if (moreView === 'menu'){
-    return `
-      <h1>More</h1>
-      <div style="margin-top:16px">
-        <div class="menu-item" data-more="skills"><span>Skills &amp; Ladders</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="stats"><span>Stats &amp; Benchmarks</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="log"><span>Activity Log</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="reviews"><span>Weekly Reviews</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="equipment"><span>Equipment &amp; Time</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
-        <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
-      </div>
-    `;
+    return `<h1>More</h1><div style="margin-top:16px">
+      <div class="menu-item" data-more="skills"><span>Skills &amp; Goals</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="stats"><span>Stats &amp; Tests</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="log"><span>Activity Log</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="equipment"><span>Equipment &amp; Time</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
+    </div>`;
   }
   const back = `<button class="back-btn" data-more="menu">‹ Back</button>`;
   if (moreView === 'skills') return back + viewSkillsSub();
   if (moreView === 'stats') return back + viewStatsSub();
   if (moreView === 'log') return back + viewLogSub();
-  if (moreView === 'reviews') return back + viewReviewsSub();
   if (moreView === 'equipment') return back + viewEquipmentSub();
   if (moreView === 'commitment') return back + viewCommitmentSub();
   if (moreView === 'settings') return back + viewSettingsSub();
   return '';
 }
 
+/* ═══ SKILLS SUB ═══ */
 function viewSkillsSub(){
   const all = state.skills;
   const active = all.filter(s => s.active);
   const parked = all.filter(s => !s.active);
   const locked = isLocked();
-  const canAdd = active.length < MAX_ACTIVE_SKILLS;
-
-  const rowHtml = (s) => {
+  const rowHtml = s => {
     const t = titleForSkill(s);
     const idx = currentMilestoneIdx(s);
     const m = idx >= 0 ? s.ladder[idx] : null;
-    return `<div class="skill-row" data-skill-card="${s.id}" style="cursor:pointer">
+    const rank = rankOf(s.level);
+    const nextRank = RANK_LEVELS.find(r => r.level > s.level);
+    const gap = nextRank ? nextRank.level - s.level : 0;
+    return `<div class="skill-row" data-skill-card="${s.id}">
       <div style="min-width:0;flex:1">
         <div><b>${esc(s.name)}</b> ${t?`<span class="skill-title">${esc(t)}</span>`:''}</div>
-        <div class="small dim">${rankOf(s.level)} · Lv ${s.level} · ${s.ladderDone.length}/${s.ladder.length}</div>
+        <div class="small dim">${rank} · Lv ${s.level} · ${s.ladderDone.length}/${s.ladder.length} milestones${nextRank?` · ${gap} lvl to ${nextRank.rank}`:''}</div>
         ${m?`<div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">→ ${esc(m)}</div>`:''}
       </div>
       <span class="small mono dim">${s.active?'Active':'Parked'}</span>
     </div>`;
   };
-
   return `
-    <h1>Skills</h1>
-    <p class="small dim" style="margin-top:8px">${active.length} / ${MAX_ACTIVE_SKILLS} active${locked?' · <b style="color:var(--gold)">locked by commitment</b>':''}</p>
+    <h1>Skills &amp; Goals</h1>
+    <p class="small dim" style="margin-top:8px">${active.length} / ${MAX_ACTIVE_SKILLS} active${locked?' · <b style="color:var(--gold)">locked</b>':''}</p>
     <div class="card">${active.map(rowHtml).join('') || '<div class="dim small" style="padding:8px 0">No active skills.</div>'}</div>
-    ${!locked ? `<button class="primary" style="width:100%;margin-bottom:12px" id="add-skill-btn" ${canAdd?'':'disabled'}>${canAdd?'+ Add skill':`At cap (${MAX_ACTIVE_SKILLS})`}</button>` : ''}
+    ${!locked && active.length < MAX_ACTIVE_SKILLS ? `<button class="primary" style="width:100%;margin-bottom:12px" id="add-skill-btn">+ Add skill</button>` : ''}
     ${parked.length ? `<h2>Parked</h2><div class="card">${parked.map(rowHtml).join('')}</div>` : ''}
   `;
 }
 
+/* ═══ STATS SUB ═══ */
 function viewStatsSub(){
-  const rows = ['STR','AGI','VIT','INT','PER'].map(k => {
-    const b = BENCHMARKS[k];
+  const cards = ['STR','AGI','VIT','INT','PER'].map(k => {
+    const spec = STAT_TESTS[k];
     const cur = state.stats[k];
     const days = daysSinceDate(state.statDates[k]);
     const stale = days === null || days > 30;
-    const tierIdx = b.tiers.findIndex(([v]) => v >= cur);
-    const tier = tierIdx >= 0 ? b.tiers[tierIdx] : b.tiers[b.tiers.length-1];
-    const next = b.tiers[Math.min(b.tiers.length-1, tierIdx + 1)];
+    const nextRank = RANK_LEVELS.find(r => r.level > cur);
+    const gap = nextRank ? nextRank.level - cur : 0;
+    const result = computeStatFromInputs(k, state.statTestValues[k] || {});
+    const testRows = result.tests.map(t => `
+      <div class="row between" style="padding:4px 0;font-size:12px">
+        <span>${esc(t.label.replace(/\s*\(.*\)/,''))}</span>
+        <span class="mono dim">${t.raw}${t.unit?` ${t.unit}`:''} → <span style="color:var(--accent)">T${t.tier}</span></span>
+      </div>
+    `).join('') || '<div class="small dim" style="padding:4px 0">No tests entered.</div>';
     return `<div class="card">
       <div class="row between" style="margin-bottom:8px">
-        <div><b>${k} · ${b.label}</b><div class="small dim ${stale?'stat-label-stale':''}">${days===null?'Untested':days===0?'Tested today':`${days}d ago`}</div></div>
+        <div><b>${k} · ${spec.label}</b><div class="small ${stale?'':'dim'}">${days===null?'Untested':days===0?'Tested today':`${days}d ago`}</div></div>
         <span class="mono big" style="font-size:26px">${cur}</span>
       </div>
-      <div class="small dim" style="margin-bottom:6px">Current: ${esc(tier[1])}</div>
-      ${next && next[0] > cur ? `<div class="small" style="color:var(--gold);margin-bottom:8px">Next (${next[0]}): ${esc(next[1])}</div>` : ''}
-      <button class="sm ghost" data-stat-test="${k}">Update ${k}</button>
+      <div class="bar"><i style="width:${Math.min(100, cur)}%"></i></div>
+      ${nextRank ? `<div class="small" style="color:var(--gold);margin-top:6px">Next rank ${nextRank.rank} at ${nextRank.level} — <b>${gap}</b> more to go</div>` : '<div class="small" style="color:var(--gold);margin-top:6px">Rank S reached</div>'}
+      <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${testRows}</div>
+      <button class="sm ghost" style="width:100%;margin-top:10px" data-stat-test="${k}">Update ${k} tests</button>
     </div>`;
   }).join('');
-  return `<h1>Stats</h1><p class="small dim" style="margin-top:8px">A stat only moves when you honestly pass a tier's test. Untested = unknown.</p>${rows}`;
+  return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">Each stat = average of the individual tests you complete. Blank tests are skipped.</p>${cards}`;
 }
 
+/* ═══ LOG / EQUIPMENT / COMMITMENT / SETTINGS ═══ */
 function viewLogSub(){
   const log = state.log.slice(0, 100);
-  const rows = log.length ? log.map(e => `
-    <div class="logrow">
-      <div style="min-width:0;flex:1">
-        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</div>
-        <div class="small dim mono">${e.date} ${e.time||''}</div>
-      </div>
-      <span class="xp">${e.xp>0?'+':''}${e.xp}</span>
-    </div>
-  `).join('') : '<div class="dim small">No activity logged yet.</div>';
-  return `<h1>Log</h1><p class="small dim" style="margin-top:8px">Last ${Math.min(100, log.length)} entries.</p><div class="card">${rows}</div>`;
+  const rows = log.length ? log.map(e => `<div class="logrow"><div style="min-width:0;flex:1"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</div><div class="small dim mono">${e.date} ${e.time||''}</div></div><span class="xp">${e.xp>0?'+':''}${e.xp}</span></div>`).join('') : '<div class="dim small">No activity yet.</div>';
+  return `<h1>Log</h1><div class="card" style="margin-top:8px">${rows}</div>`;
 }
-
-function viewReviewsSub(){
-  if (!state.startedAt) return `<h1>Weekly reviews</h1><p class="small dim">No data yet.</p>`;
-  const daysIn = daysSinceDate(state.startedAt);
-  if (daysIn === null || daysIn < 6) return `<h1>Weekly reviews</h1><div class="notice">Your first review unlocks after 7 days of use.</div>`;
-
-  const weekNum = Math.floor(daysIn / 7);
-  const weeks = [];
-  for (let n = weekNum; n >= 1 && weeks.length < 8; n--) weeks.push(n);
-
-  const cards = weeks.map(n => {
-    const start = new Date(state.startedAt + 'T00:00:00');
-    start.setDate(start.getDate() + (n-1)*7);
-    const end = new Date(start); end.setDate(end.getDate() + 6);
-    const startStr = `${start.getFullYear()}-${pad(start.getMonth()+1)}-${pad(start.getDate())}`;
-    const endStr = `${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}`;
-    let totalXp = 0, activities = 0, activeDays = 0;
-    for (let i = 0; i < 7; i++){
-      const d = new Date(start); d.setDate(d.getDate() + i);
-      const ds = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-      const log = state.log.filter(e => e.date === ds && e.xp > 0);
-      if (log.length) activeDays++;
-      totalXp += log.reduce((s,e)=>s+e.xp, 0);
-      activities += log.length;
-    }
-    return `<div class="card">
-      <div class="row between"><b>Week ${n}</b><span class="small dim">${fmtDate(startStr)} – ${fmtDate(endStr)}</span></div>
-      <div class="row between" style="margin-top:10px"><span class="small dim">Active days</span><b class="mono">${activeDays}/7</b></div>
-      <div class="row between" style="margin-top:4px"><span class="small dim">Activities</span><b class="mono">${activities}</b></div>
-      <div class="row between" style="margin-top:4px"><span class="small dim">XP earned</span><b class="mono" style="color:var(--accent)">+${totalXp}</b></div>
-    </div>`;
-  }).join('');
-
-  return `<h1>Weekly reviews</h1><p class="small dim" style="margin-top:8px">A week-by-week snapshot.</p>${cards}`;
-}
-
 function viewEquipmentSub(){
-  const equip = state.equipment || [];
-  const weights = state.equipmentWeights || {};
-  const options = EQUIPMENT_OPTIONS.map(eq => {
+  const equip = state.equipment || [], weights = state.equipmentWeights || {};
+  const opts = [
+    { id:'pullup_bar', label:'Pullup bar' },
+    { id:'dumbbells', label:'Dumbbells', w:'dumbbell' },
+    { id:'barbell', label:'Barbell + plates', w:'barbell' },
+    { id:'kettlebell', label:'Kettlebell', w:'kettlebell' },
+    { id:'dip_bars', label:'Dip bars' },
+    { id:'bands', label:'Resistance bands' },
+    { id:'mat', label:'Mat' }
+  ];
+  const html = opts.map(eq => {
     const checked = equip.includes(eq.id);
-    let extra = '';
-    if (eq.weight && checked){
-      const w = weights[eq.weight] || 0;
-      extra = `<div class="equip-weight"><input type="number" min="0" step="0.5" data-eqw="${eq.weight}" value="${w}" placeholder="${eq.weightLabel}"><span class="small dim">${eq.weightUnit}</span></div>`;
-    }
+    const extra = (eq.w && checked) ? `<div class="equip-weight"><input type="number" min="0" step="0.5" data-eqw="${eq.w}" value="${weights[eq.w]||0}"><span class="small dim">kg</span></div>` : '';
     return `<label style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" data-eq="${eq.id}" ${checked?'checked':''}><span>${esc(eq.label)}</span></label>${extra}`;
   }).join('');
-
-  return `
-    <h1>Equipment &amp; Time</h1>
-    <p class="small dim" style="margin-top:8px">Workout plans use only what you have.</p>
-    <div class="card">
-      <div class="field"><label>Daily time budget</label><select data-obtb>
-        <option value="15" ${state.timeBudget===15?'selected':''}>15 min</option>
-        <option value="30" ${state.timeBudget===30?'selected':''}>30 min</option>
-        <option value="45" ${state.timeBudget===45?'selected':''}>45 min</option>
-        <option value="60" ${state.timeBudget===60?'selected':''}>60+ min</option>
-      </select></div>
-    </div>
-    <div class="card">${options}</div>
-  `;
+  return `<h1>Equipment &amp; Time</h1>
+    <div class="card"><div class="field"><label>Daily time budget</label><select data-obtb>
+      <option value="15" ${state.timeBudget===15?'selected':''}>15 min</option>
+      <option value="30" ${state.timeBudget===30?'selected':''}>30 min</option>
+      <option value="45" ${state.timeBudget===45?'selected':''}>45 min</option>
+      <option value="60" ${state.timeBudget===60?'selected':''}>60+ min</option>
+    </select></div></div>
+    <div class="card">${html}</div>`;
 }
-
 function viewCommitmentSub(){
-  const active = commitmentActive();
-  const locked = isLocked();
-  const grace = commitUnlockedGrace();
+  const active = commitmentActive(), locked = isLocked(), grace = commitUnlockedGrace();
   const remaining = commitRemainingDays();
-  return `
-    <h1>Commitment</h1>
-    <p class="small dim" style="margin-top:8px">Lock your skills for 30 days so you stop fiddling with the System. Unlock gives a 24h grace window — re-lock within 24h and the timer keeps going.</p>
+  return `<h1>Commitment</h1>
     <div class="card">
       ${active
-        ? `<div class="row between"><span class="commit-tag">${locked?'🔒 Locked':'🔓 Unlocked (grace)'}</span><b class="mono">${remaining} days left</b></div>
+        ? `<div class="row between"><span class="commit-tag">${locked?'🔒 Locked':'🔓 Grace'}</span><b class="mono">${remaining} days</b></div>
            ${locked
-             ? `<button class="danger sm ghost" style="width:100%;margin-top:12px" id="commit-unlock">Unlock (24h grace)</button>`
-             : `<button class="primary" style="width:100%;margin-top:12px" id="commit-relock">Re-lock</button>`}
-           <button class="sm ghost danger" style="width:100%;margin-top:8px" id="commit-end">End commitment</button>`
-        : `<p>No active commitment.</p>
-           <button class="primary" style="width:100%" id="commit-start">Start 30-day commitment</button>`}
-    </div>
-  `;
+             ? `<button class="danger sm ghost" style="width:100%;margin-top:12px" onclick="state.commitmentUnlockedDate=today();save()">Unlock (24h grace)</button>`
+             : `<button class="primary" style="width:100%;margin-top:12px" onclick="doCommit()">Re-lock</button>`}
+           <button class="sm ghost" style="width:100%;margin-top:8px" onclick="state.committedUntil='';state.commitmentUnlockedDate='';save()">End commitment</button>`
+        : `<p>No active commitment.</p><button class="primary" style="width:100%" onclick="doCommit()">Start 30-day commitment</button>`}
+    </div>`;
 }
-
 function viewSettingsSub(){
-  return `
-    <h1>Settings</h1>
+  return `<h1>Settings</h1>
     <div class="card">
       <div class="field"><label>Your name</label><input id="set-name" value="${esc(state.name)}" maxlength="40"></div>
-      <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2" placeholder="Why does all this matter?">${esc(state.telos||'')}</textarea></div>
+      <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
     <div class="card">
-      <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak (no penalty)</label>
-    </div>
-    <div class="card">
-      <h3 style="margin-bottom:12px">Backup &amp; data</h3>
-      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup (JSON)</button>
+      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
       <button class="danger ghost" style="width:100%" id="btn-reset">Reset everything</button>
-    </div>
-    <div class="card">
-      <div class="small dim">The System · v3 · all data on this device</div>
-    </div>
-  `;
+    </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   EVENT BINDINGS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ EVENT BINDINGS ═══ */
 function bind(){
-  // nav
   document.querySelectorAll('#nav button').forEach(b => b.onclick = () => navTo(b.dataset.tab));
-
-  // status quick actions
   const qf = document.getElementById('quick-focus'); if (qf) qf.onclick = () => { navTo('focus'); if (!focusTimer.running) startTimer(); };
   const qr = document.getElementById('quick-reflect'); if (qr) qr.onclick = () => navTo('reflect');
   const qq = document.getElementById('quick-quests'); if (qq) qq.onclick = () => navTo('quests');
   const qh = document.getElementById('quick-habits'); if (qh) qh.onclick = () => navTo('habits');
-
-  // basics
   document.querySelectorAll('[data-basic]').forEach(el => {
     el.onchange = () => {
       const t = today();
@@ -1833,93 +1479,37 @@ function bind(){
       save();
     };
   });
-
-  // quest ticks
-  document.querySelectorAll('[data-quest]').forEach(el => {
-    el.onclick = () => {
-      const q = JSON.parse(el.dataset.quest);
-      toggleQuest(q);
-    };
-  });
-
-  // Focus controls
+  document.querySelectorAll('[data-quest]').forEach(el => { el.onclick = () => toggleQuest(JSON.parse(el.dataset.quest)); });
   document.querySelectorAll('[data-fmode]').forEach(b => b.onclick = () => setFocusMode(b.dataset.fmode));
   const tstart = document.getElementById('timer-start'); if (tstart) tstart.onclick = startTimer;
   const tpause = document.getElementById('timer-pause'); if (tpause) tpause.onclick = pauseTimer;
   const treset = document.getElementById('timer-reset'); if (treset) treset.onclick = resetTimer;
-  const fskill = document.getElementById('focus-skill'); if (fskill) fskill.onchange = () => { focusTimer.skillId = fskill.value || null; };
-
-  // Focus settings
   const fs = (id, key, parse) => { const el = document.getElementById(id); if (!el) return; el.onchange = () => { state.focusSettings[key] = parse(el.value); focusTimer.duration = focusDur(focusTimer.mode); if (!focusTimer.startedAt) focusTimer.remaining = focusTimer.duration; save(); }; };
   fs('fs-focus', 'focus', v => Math.max(5, Math.min(90, parseInt(v,10)||25)));
   fs('fs-short', 'short', v => Math.max(1, Math.min(30, parseInt(v,10)||5)));
   fs('fs-long', 'long', v => Math.max(5, Math.min(60, parseInt(v,10)||15)));
-  fs('fs-until', 'sessionsUntilLong', v => Math.max(2, Math.min(8, parseInt(v,10)||4)));
-  const soundEl = document.getElementById('fs-sound'); if (soundEl) soundEl.onchange = () => { state.focusSettings.soundOn = soundEl.checked; save(); };
-  const vibeEl = document.getElementById('fs-vibe'); if (vibeEl) vibeEl.onchange = () => { state.focusSettings.vibrateOn = vibeEl.checked; save(); };
-
-  // Habits
-  const addHB = document.getElementById('add-habit-btn'); if (addHB) addHB.onclick = openAddHabitModal;
+  const snd = document.getElementById('fs-sound'); if (snd) snd.onchange = () => { state.focusSettings.soundOn = snd.checked; save(); };
+  const ahb = document.getElementById('add-habit-btn'); if (ahb) ahb.onclick = openAddHabitModal;
   document.querySelectorAll('[data-habit-add-lib]').forEach(el => {
     el.onclick = () => {
-      const lib = HABIT_LIBRARY[+el.dataset.habitAddLib];
-      if (!lib) return;
-      const linked = lib.skill ? (state.skills.find(s => s.subtype === lib.skill && s.active) || {}).id : null;
+      const lib = HABIT_LIBRARY[+el.dataset.habitAddLib]; if (!lib) return;
+      const linked = lib.skill ? (state.skills.find(s => s.subtype === lib.skill && s.active) || {}).id || null : null;
       addHabit(lib.name, lib.icon, linked);
     };
   });
-  document.querySelectorAll('[data-habit-check]').forEach(el => {
-    el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitCheck); if (h) toggleHabit(h); };
-  });
-  document.querySelectorAll('[data-habit-archive]').forEach(el => {
-    el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitArchive); if (h) archiveHabit(h); };
-  });
-  document.querySelectorAll('[data-habit-delete]').forEach(el => {
-    el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitDelete); if (h) deleteHabit(h); };
-  });
-  document.querySelectorAll('[data-habit-edit]').forEach(el => {
-    el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitEdit); if (h) openEditHabitModal(h); };
-  });
-
-  // Reflect
-  document.querySelectorAll('[data-mood]').forEach(el => {
-    el.onclick = () => { document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active')); el.classList.add('active'); };
-  });
-  document.querySelectorAll('[data-energy]').forEach(el => {
-    el.onclick = () => { document.querySelectorAll('[data-energy]').forEach(b => b.classList.remove('active')); el.classList.add('active'); };
-  });
+  document.querySelectorAll('[data-habit-check]').forEach(el => { el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitCheck); if (h) toggleHabit(h); }; });
+  document.querySelectorAll('[data-habit-archive]').forEach(el => { el.onclick = () => { const h = state.habits.find(x => x.id === el.dataset.habitArchive); if (h && confirm(`Archive "${h.name}"?`)) { h.archived = true; save(); } }; });
+  document.querySelectorAll('[data-mood]').forEach(el => { el.onclick = () => { document.querySelectorAll('[data-mood]').forEach(b => b.classList.remove('active')); el.classList.add('active'); }; });
   const rs = document.getElementById('reflect-save'); if (rs) rs.onclick = () => {
     const mood = document.querySelector('[data-mood].active');
-    const energy = document.querySelector('[data-energy].active');
     const grat = Array.from(document.querySelectorAll('[data-grat]')).map(el => el.value.trim());
     const text = document.getElementById('reflect-text').value;
-    saveReflection({
-      mood: mood ? +mood.dataset.mood : undefined,
-      energy: energy ? +energy.dataset.energy : undefined,
-      gratitude: grat,
-      text
-    });
+    saveReflection({ mood: mood ? +mood.dataset.mood : undefined, gratitude: grat, text });
   };
-
-  // More submenu
-  document.querySelectorAll('[data-more]').forEach(el => {
-    el.onclick = () => { moreView = el.dataset.more; render(); window.scrollTo(0, 0); };
-  });
-
-  // Stats test
-  document.querySelectorAll('[data-stat-test]').forEach(el => {
-    el.onclick = () => openStatTestModal(el.dataset.statTest);
-  });
-
-  // Skill add
-  const addSB = document.getElementById('add-skill-btn'); if (addSB) addSB.onclick = openAddSkillModal;
-
-  // Skill cards
-  document.querySelectorAll('[data-skill-card]').forEach(el => {
-    el.onclick = () => { const s = state.skills.find(x => x.id === el.dataset.skillCard); if (s) openSkillDetailModal(s); };
-  });
-
-  // Equipment
+  document.querySelectorAll('[data-more]').forEach(el => { el.onclick = () => { moreView = el.dataset.more; render(); window.scrollTo(0, 0); }; });
+  document.querySelectorAll('[data-stat-test]').forEach(el => { el.onclick = () => openStatTestModal(el.dataset.statTest); });
+  const asb = document.getElementById('add-skill-btn'); if (asb) asb.onclick = openAddSkillModal;
+  document.querySelectorAll('[data-skill-card]').forEach(el => { el.onclick = () => { const s = state.skills.find(x => x.id === el.dataset.skillCard); if (s) openSkillDetailModal(s); }; });
   document.querySelectorAll('[data-eq]').forEach(el => {
     el.onchange = () => {
       state.equipment = state.equipment || [];
@@ -1929,226 +1519,320 @@ function bind(){
       save();
     };
   });
-  document.querySelectorAll('[data-eqw]').forEach(el => {
-    el.onchange = () => { state.equipmentWeights = state.equipmentWeights || {}; state.equipmentWeights[el.dataset.eqw] = parseFloat(el.value) || 0; save(); };
-  });
+  document.querySelectorAll('[data-eqw]').forEach(el => { el.onchange = () => { state.equipmentWeights[el.dataset.eqw] = parseFloat(el.value) || 0; save(); }; });
   const tbSel = document.querySelector('[data-obtb]'); if (tbSel) tbSel.onchange = () => { state.timeBudget = parseInt(tbSel.value, 10); save(); };
-
-  // Commitment
-  const cStart = document.getElementById('commit-start'); if (cStart) cStart.onclick = () => doCommit();
-  const cUnlock = document.getElementById('commit-unlock'); if (cUnlock) cUnlock.onclick = () => doUnlock();
-  const cRelock = document.getElementById('commit-relock'); if (cRelock) cRelock.onclick = () => doCommit();
-  const cEnd = document.getElementById('commit-end'); if (cEnd) cEnd.onclick = () => doEndCommitment();
-
-  // Settings
   const sn = document.getElementById('set-name'); if (sn) sn.onchange = () => { state.name = sn.value.trim(); save(); };
   const st = document.getElementById('set-telos'); if (st) st.onchange = () => { state.telos = st.value.trim(); save(); };
   const sp = document.getElementById('set-paused'); if (sp) sp.onchange = () => { state.paused = sp.checked; save(); };
   const be = document.getElementById('btn-export'); if (be) be.onclick = exportBackup;
   const bi = document.getElementById('btn-import'); if (bi) bi.onclick = importBackup;
-  const br = document.getElementById('btn-reset'); if (br) br.onclick = () => {
-    if (!confirm('Reset everything? This deletes all data and cannot be undone.')) return;
-    localStorage.removeItem(KEY);
-    localStorage.removeItem('the-system-v2');
-    location.reload();
-  };
-
-  // Mini timer click → focus tab
+  const br = document.getElementById('btn-reset'); if (br) br.onclick = () => { if (confirm('Reset everything? Unrecoverable.')){ localStorage.removeItem(KEY); location.reload(); } };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MODALS: add habit, edit habit, add skill, skill detail, stat test
-   ═══════════════════════════════════════════════════════════ */
-function openAddHabitModal(){
+/* ═══ STAT TEST MODAL ═══ */
+function openStatTestModal(statKey){
+  const spec = STAT_TESTS[statKey];
+  const values = state.statTestValues[statKey] || {};
+  const initial = computeStatFromInputs(statKey, values);
+  const testHtml = spec.tests.map(t => {
+    if (t.options){
+      return `<div class="field"><label>${esc(t.label)}</label>
+        <select data-stat-input="${t.id}">
+          <option value="">— Not tested —</option>
+          ${t.options.map(o => `<option value="${o.v}" ${String(values[t.id])===String(o.v)?'selected':''}>${esc(o.label)}</option>`).join('')}
+        </select></div>`;
+    }
+    return `<div class="stat-test-row">
+      <label>${esc(t.label)}</label>
+      <input type="number" step="0.1" data-stat-input="${t.id}" value="${values[t.id] ?? ''}" placeholder="${t.unit}">
+      <span class="tier" data-tier-for="${t.id}">${values[t.id] !== undefined && values[t.id] !== '' ? '→T'+valueToTier(parseFloat(values[t.id]), t.tiers) : ''}</span>
+    </div>`;
+  }).join('');
   openModal(`
-    <h2>New habit</h2>
-    <div class="field"><label>Name</label><input id="new-habit-name" placeholder="e.g. Read 10 pages" maxlength="60"></div>
-    <div class="field"><label>Link to skill (optional)</label>
-      <select id="new-habit-skill">
-        <option value="">None</option>
-        ${state.skills.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}
-      </select>
+    <h2>${statKey} · ${spec.label}</h2>
+    <p class="small dim">${spec.note}</p>
+    <div class="card" style="padding:10px">${testHtml}</div>
+    <div class="notice ok" style="margin-top:12px">
+      <div class="row between"><span>Computed ${statKey}</span><b class="mono" style="font-size:20px" id="live-stat">${initial.stat}</b></div>
+      <div class="small dim" style="margin-top:4px">${initial.tests.length} test${initial.tests.length===1?'':'s'} counted. Blank fields are skipped.</div>
     </div>
     <div class="row" style="gap:8px;margin-top:16px">
       <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
-      <button class="primary" style="flex:2" id="new-habit-add">Add habit</button>
+      <button class="primary" style="flex:2" id="save-stat">Save</button>
     </div>
   `);
-  document.getElementById('new-habit-add').onclick = () => {
-    const name = document.getElementById('new-habit-name').value.trim();
-    const sid = document.getElementById('new-habit-skill').value || null;
-    if (!name) return;
-    addHabit(name, '\u2728', sid);
-    closeModal();
-  };
-}
-function openEditHabitModal(h){
-  openModal(`
-    <h2>Edit habit</h2>
-    <div class="field"><label>Name</label><input id="edit-habit-name" value="${esc(h.name)}" maxlength="60"></div>
-    <div class="field"><label>Link to skill</label>
-      <select id="edit-habit-skill">
-        <option value="">None</option>
-        ${state.skills.filter(s => s.active).map(s => `<option value="${s.id}" ${h.linkedSkillId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
-      </select>
-    </div>
-    <div class="row" style="gap:8px;margin-top:16px">
-      <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
-      <button class="primary" style="flex:2" id="edit-habit-save">Save</button>
-    </div>
-  `);
-  document.getElementById('edit-habit-save').onclick = () => {
-    h.name = document.getElementById('edit-habit-name').value.trim() || h.name;
-    h.linkedSkillId = document.getElementById('edit-habit-skill').value || null;
+  document.querySelectorAll('[data-stat-input]').forEach(el => {
+    el.oninput = el.onchange = () => {
+      const id = el.dataset.statInput;
+      const raw = el.value;
+      values[id] = raw === '' ? '' : (isNaN(parseFloat(raw)) ? raw : parseFloat(raw));
+      const t = spec.tests.find(x => x.id === id);
+      const tierEl = document.querySelector(`[data-tier-for="${id}"]`);
+      if (tierEl && t && t.tiers && raw !== '' && !isNaN(parseFloat(raw))){
+        tierEl.textContent = '→T' + valueToTier(parseFloat(raw), t.tiers);
+      } else if (tierEl) tierEl.textContent = '';
+      document.getElementById('live-stat').textContent = computeStatFromInputs(statKey, values).stat;
+    };
+  });
+  document.getElementById('save-stat').onclick = () => {
+    state.statTestValues[statKey] = values;
+    state.stats[statKey] = computeStat(statKey);
+    state.statDates[statKey] = today();
     closeModal();
     save();
   };
 }
+
+/* ═══ SKILL MODALS ═══ */
 function openAddSkillModal(){
   openModal(`
     <h2>Add skill</h2>
     ${SKILL_SUGGESTIONS.map(sug => `<details><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-add-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
-    <details><summary>Custom skill</summary><div style="padding:10px"><input id="custom-skill-name" placeholder="Skill name"><button class="sm primary" id="custom-skill-add" style="margin-top:8px">Add</button></div></details>
   `);
   document.querySelectorAll('[data-add-sug]').forEach(el => {
     el.onclick = () => {
       const [sugId, opt] = el.dataset.addSug.split('|');
       const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
       if (!sug) return;
-      if (activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS} active skills.`);
-      const s = makeSkillFromTemplate(sug, opt);
-      state.skills.push(s);
-      closeModal(); save();
+      if (activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
+      openSkillConfigModal(sug, opt, (config) => {
+        const s = makeSkillFromTemplate(sug, opt, config);
+        state.skills.push(s);
+        closeModal(); save();
+      });
     };
   });
-  const addCustom = document.getElementById('custom-skill-add');
-  if (addCustom) addCustom.onclick = () => {
-    const n = document.getElementById('custom-skill-name').value.trim();
-    if (!n) return;
-    if (activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS} active skills.`);
-    const s = makeSkillFromTemplate({ subtype: 'custom', label: n }, n);
-    state.skills.push(s);
-    closeModal(); save();
+}
+function openSkillConfigModal(sug, detail, onSave){
+  const sub = sug.subtype;
+  let body = '';
+  const config = {};
+  if (sub === 'fitness' && detail === 'Weightlifting'){
+    body = `
+      <div class="field"><label>Equipment you have</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="barbell"> Barbell + plates</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="dumbbells"> Dumbbells</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="kettlebell"> Kettlebell</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="bench"> Bench</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="rack"> Squat rack</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="pullup_bar"> Pullup bar</label>
+      </div>
+      <div class="field"><label>Preferred lifts (comma separated)</label>
+        <input id="cfg-lifts" value="Squat, Deadlift, Bench press" placeholder="Squat, Deadlift, Bench press"></div>
+      <div class="field"><label>Working weights for each lift (kg)</label>
+        <p class="small dim" style="margin-bottom:8px">Enter the weight you can do 5 clean reps with. Leave blank to leave weight out.</p>
+        <div id="cfg-weight-rows"></div>
+      </div>`;
+  } else if (sub === 'fitness' && detail === 'Running'){
+    body = `
+      <div class="field"><label>Target</label>
+        <select id="cfg-target">
+          <option value="5k">5K</option><option value="10k">10K</option>
+          <option value="half">Half marathon</option><option value="marathon">Marathon</option>
+          <option value="fitness">General fitness</option>
+        </select></div>
+      <div class="field"><label>Current longest run</label>
+        <select id="cfg-current">
+          <option>Under 1K</option><option>1–3K</option><option>3–5K</option><option>5–10K</option><option>10K+</option>
+        </select></div>
+      <div class="field"><label>Current easy pace (per km)</label>
+        <select id="cfg-pace">
+          <option>7+ min</option><option>6–7 min</option><option>5–6 min</option><option>Under 5 min</option>
+        </select></div>`;
+  } else if (sub === 'fitness'){
+    body = `
+      <div class="field"><label>Equipment you have</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="pullup_bar"> Pullup bar</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="dip_bars"> Dip bars</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="rings"> Rings</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="bands"> Resistance bands</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="mat"> Mat</label>
+      </div>`;
+  }
+  openModal(`
+    <h2>Configure "${esc(detail || sug.label)}"</h2>
+    ${body || '<p class="small dim">No extra setup needed. You can configure this later from More → Skills.</p>'}
+    <div class="row" style="gap:8px;margin-top:16px">
+      <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+      <button class="primary" style="flex:2" id="cfg-save">Add</button>
+    </div>
+  `);
+  const updateWeightRows = () => {
+    const liftsInput = document.getElementById('cfg-lifts');
+    if (!liftsInput) return;
+    const lifts = liftsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+    const container = document.getElementById('cfg-weight-rows');
+    if (!container) return;
+    container.innerHTML = lifts.map(l => `
+      <div class="row" style="margin-bottom:6px;gap:8px">
+        <span style="flex:1;font-size:13px">${esc(l)}</span>
+        <input type="number" step="2.5" min="0" data-cfg-lift="${esc(l)}" placeholder="kg" style="width:80px;min-height:34px;padding:4px 8px;font-size:13px">
+      </div>`).join('');
+  };
+  const liftsInput = document.getElementById('cfg-lifts');
+  if (liftsInput) liftsInput.oninput = updateWeightRows;
+  updateWeightRows();
+  document.getElementById('cfg-save').onclick = () => {
+    const equipChecks = {};
+    document.querySelectorAll('[data-eq-check]').forEach(el => { if (el.checked) equipChecks[el.dataset.eqCheck] = true; });
+    if (Object.keys(equipChecks).length) config.equipment = Object.keys(equipChecks);
+    const liftsVal = document.getElementById('cfg-lifts');
+    if (liftsVal){
+      const lifts = liftsVal.value.split(',').map(s => s.trim()).filter(Boolean);
+      config.lifts = lifts;
+      config.weights = {};
+      document.querySelectorAll('[data-cfg-lift]').forEach(el => {
+        const w = parseFloat(el.value);
+        if (!isNaN(w) && w > 0) config.weights[el.dataset.cfgLift.toLowerCase().replace(/\s+/g,'_')] = w;
+      });
+    }
+    const tgt = document.getElementById('cfg-target'); if (tgt) config.target = tgt.value;
+    const cur = document.getElementById('cfg-current'); if (cur) config.current = cur.value;
+    const pace = document.getElementById('cfg-pace'); if (pace) config.pace = pace.value;
+    if (config.equipment){
+      state.equipment = state.equipment || [];
+      config.equipment.forEach(id => { if (!state.equipment.includes(id)) state.equipment.push(id); });
+    }
+    onSave(config);
   };
 }
 function openSkillDetailModal(skill){
   const done = skill.ladderDone || [];
+  const curLvl = skill.level;
+  const curRank = rankOf(curLvl);
+  const rankRows = RANK_LEVELS.map(r => {
+    const reached = curLvl >= r.level;
+    const isCurrent = curRank === r.rank;
+    return `<div class="rank-step ${reached?'done':''} ${isCurrent?'current':''}"><span class="r">${r.rank}</span><span class="l">Lv ${r.level}</span></div>`;
+  }).join('');
+  const nextRank = RANK_LEVELS.find(r => r.level > curLvl);
+  const rankProgress = nextRank ? Math.round((curLvl / nextRank.level) * 100) : 100;
+  const levelAfter = [];
+  let cumXp = 0;
+  for (let i = 0; i < skill.ladder.length; i++){
+    cumXp += 100 + i*i*4;
+    let lv = 1, xp = cumXp;
+    while (lv < 50 && xp >= skillXpForLevel(lv)){ xp -= skillXpForLevel(lv); lv++; }
+    levelAfter.push(lv);
+  }
   const rows = skill.ladder.map((m, i) => {
     const isDone = done.includes(i);
-    const isCurrent = !isDone && (i === currentMilestoneIdx(skill));
-    const cls = isDone ? 'below' : isCurrent ? 'current' : '';
+    const isCur = !isDone && i === currentMilestoneIdx(skill);
+    const cls = isDone ? 'below' : isCur ? 'current' : '';
+    const prevLv = i === 0 ? 1 : levelAfter[i-1];
+    const thisLv = levelAfter[i];
+    const prevRank = rankOf(prevLv), thisRank = rankOf(thisLv);
+    const crosses = thisRank !== prevRank;
     return `<div class="tier-row ${cls}" data-ms="${skill.id}|${i}">
       <div class="chk ${isDone?'done':''}" style="width:20px;height:20px;font-size:12px">${isDone?'\u2713':''}</div>
-      <div class="tier-desc">${esc(m)}</div>
+      <div class="tier-desc">${esc(m)} ${crosses?`<span class="skill-title" style="margin-left:6px">→ Rank ${thisRank}</span>`:''}</div>
     </div>`;
   }).join('');
-
   openModal(`
     <h2>${esc(skill.name)}</h2>
     <div class="row between" style="margin-bottom:12px">
-      <span class="small dim">${rankOf(skill.level)} · Lv ${skill.level} · XP ${skill.xp}/${skillXpForLevel(skill.level)}</span>
+      <span class="small dim">${curRank} · Lv ${curLvl} · XP ${skill.xp}/${skillXpForLevel(skill.level)}</span>
       <span class="small dim">${done.length}/${skill.ladder.length}</span>
     </div>
+    <div style="margin-bottom:10px">
+      <div class="small dim" style="margin-bottom:6px">Rank roadmap</div>
+      <div class="rank-roadmap">${rankRows}</div>
+      ${nextRank?`<div class="small dim" style="margin-top:8px">Progress to Rank ${nextRank.rank}: ${curLvl}/${nextRank.level}</div>`:''}
+      <div class="bar" style="margin-top:6px"><i style="width:${rankProgress}%"></i></div>
+    </div>
+    <div style="margin-top:14px"><div class="small dim" style="margin-bottom:6px">Ladder (milestones with → Rank X will unlock a new rank on completion)</div></div>
     <div class="card" style="padding:8px">${rows}</div>
     <div class="row" style="gap:8px;margin-top:12px">
       ${!isLocked() ? `<button class="sm ghost" style="flex:1" id="toggle-park">${skill.active?'Park':'Activate'}</button>
-      <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Skills locked by commitment.</span>`}
+      <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Locked by commitment.</span>`}
     </div>
   `);
-
   document.querySelectorAll('[data-ms]').forEach(el => {
     el.onclick = () => {
       const [sid, i] = el.dataset.ms.split('|');
       const sk = state.skills.find(x => x.id === sid);
       if (!sk) return;
       const idx = +i;
-      if ((sk.ladderDone||[]).includes(idx)){
-        // untick — no XP removal for simplicity in v3
-        sk.ladderDone = sk.ladderDone.filter(x => x !== idx);
-        save(); openSkillDetailModal(sk);
-      } else {
+      if ((sk.ladderDone||[]).includes(idx)) sk.ladderDone = sk.ladderDone.filter(x => x !== idx);
+      else {
         sk.ladderDone = sk.ladderDone || [];
         sk.ladderDone.push(idx);
-        const xp = 50 + idx * 10;
-        const skillXp = 100 + idx * idx * 4;
+        const xp = 50 + idx * 10, sxp = 100 + idx * idx * 4;
         addXP(xp, `${sk.name}: ${sk.ladder[idx]}`, sk.id, { finished: true });
-        addSkillXP(sk, skillXp);
-        save(); openSkillDetailModal(sk);
+        const old = rankOf(sk.level);
+        addSkillXP(sk, sxp);
+        if (rankOf(sk.level) !== old) addXP(0, `${sk.name} — Rank ${rankOf(sk.level)}`, sk.id, { skipStreak: true });
       }
+      save(); openSkillDetailModal(sk);
     };
   });
   const tp = document.getElementById('toggle-park'); if (tp) tp.onclick = () => {
-    if (skill.active && activeSkills().length <= 1) return alert('Cannot park your only active skill.');
-    if (!skill.active && activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS} active skills.`);
-    skill.active = !skill.active;
-    closeModal(); save();
+    if (skill.active && activeSkills().length <= 1) return alert('Cannot park only active skill.');
+    if (!skill.active && activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
+    skill.active = !skill.active; closeModal(); save();
   };
   const ds = document.getElementById('delete-skill'); if (ds) ds.onclick = () => {
-    if (!confirm(`Delete "${skill.name}"? This removes all its progress.`)) return;
+    if (!confirm(`Delete "${skill.name}"?`)) return;
     state.skills = state.skills.filter(s => s.id !== skill.id);
     closeModal(); save();
   };
 }
-function openStatTestModal(statKey){
-  const b = BENCHMARKS[statKey];
-  const cur = state.stats[statKey];
-  const rows = b.tiers.map(([v, desc]) => `<div class="tier-row ${v===cur?'current':''}" data-stat-tier="${statKey}|${v}"><div class="tier-desc">${v} — ${esc(desc)}</div></div>`).join('');
+function openAddHabitModal(){
   openModal(`
-    <h2>${statKey} · ${b.label}</h2>
-    <p class="small dim">${esc(b.note)}</p>
-    <div class="card" style="padding:8px">${rows}</div>
-    <button class="primary" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>
+    <h2>New habit</h2>
+    <div class="field"><label>Name</label><input id="new-habit-name" placeholder="e.g. Read 10 pages" maxlength="60"></div>
+    <div class="field"><label>Link to skill (optional)</label>
+      <select id="new-habit-skill"><option value="">None</option>${state.skills.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+    </div>
+    <div class="row" style="gap:8px;margin-top:16px">
+      <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+      <button class="primary" style="flex:2" id="new-habit-add">Add</button>
+    </div>
   `);
-  document.querySelectorAll('[data-stat-tier]').forEach(el => {
-    el.onclick = () => {
-      const [k, v] = el.dataset.statTier.split('|');
-      state.stats[k] = parseInt(v, 10);
-      state.statDates[k] = today();
-      save(); closeModal();
-    };
-  });
+  document.getElementById('new-habit-add').onclick = () => {
+    const n = document.getElementById('new-habit-name').value.trim();
+    if (!n) return;
+    addHabit(n, '\u2728', document.getElementById('new-habit-skill').value || null);
+    closeModal();
+  };
 }
 
-/* ═══════════════════════════════════════════════════════════
-   BACKUP
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ BACKUP ═══ */
 function exportBackup(){
   const data = JSON.stringify(state, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `the-system-backup-${today()}.json`;
-  a.click();
+  const a = document.createElement('a'); a.href = url; a.download = `the-system-${today()}.json`; a.click();
   URL.revokeObjectURL(url);
 }
 function importBackup(){
   const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'application/json';
-  input.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  input.type = 'file'; input.accept = 'application/json';
+  input.onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
-        if (!confirm('Import this backup? Current data will be replaced.')) return;
+        if (!confirm('Replace current data?')) return;
         localStorage.setItem(KEY, JSON.stringify(data));
         location.reload();
-      } catch(err){ alert('Invalid backup file: ' + err.message); }
+      } catch(err){ alert('Invalid file.'); }
     };
-    reader.readAsText(file);
+    reader.readAsText(f);
   };
   input.click();
 }
 
-/* ═══════════════════════════════════════════════════════════
-   ONBOARDING (condensed — 4 steps)
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ ONBOARDING — 6-step questionnaire ═══ */
 let onboardStep = 1;
-const onboardDraft = { name: '', stats: { ...DEFAULT_STATS }, timeBudget: 30, skills: [], habits: [] };
+const onboardDraft = {
+  name: '', timeBudget: 30,
+  statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
+  statActiveRoutes: { INT: {}, PER: {} },
+  skills: [], habits: []
+};
 
 function renderOnboarding(){
   document.getElementById('nav').classList.add('hide');
@@ -2156,121 +1840,273 @@ function renderOnboarding(){
 
   if (onboardStep === 1){
     app.innerHTML = `
-      <h1 style="margin-top:24px">The System</h1>
-      <p class="dim" style="margin-top:8px">A gamified tracker that turns your goals into daily actions. Skills, stats, quests, focus sessions, habits, and reflection — all feeding one XP pool, all stored on this device.</p>
+      <h1 style="margin-top:24px">Welcome to The System</h1>
+      <p class="dim" style="margin-top:8px">A gamified tracker for real life. Skills, quests, focus sessions, habits, and reflection — all feeding one XP pool, all stored on this device.</p>
       <div class="card" style="margin-top:16px">
-        <p><b>Focus</b> — Pomodoro-style sessions. 25 min in, XP out.</p>
-        <p><b>Habits</b> — 66-day cycles. Hit the streak, form the habit.</p>
-        <p><b>Reflect</b> — a 2-minute daily check-in. Mood, gratitude, journal.</p>
-        <p><b>Skills</b> — ladders from beginner to mastery. Each rung earns real XP.</p>
+        <p>In the next few screens we'll ask you some <b>honest questions</b> — physical tests, learning habits — and the System will assign your starting stats from your answers. No picking from a menu.</p>
       </div>
       <div class="card">
-        <p class="small dim"><b>No XP for plans.</b> You earn when you do, not when you intend. Stats only move when you honestly pass a test. The streak resets on a miss — no penalty spiral.</p>
-      </div>
-      <button class="primary" style="width:100%;margin-top:16px" id="ob-next">Begin setup</button>
-    `;
-    document.getElementById('ob-next').onclick = () => { onboardStep = 2; render(); };
-    return;
-  }
-
-  if (onboardStep === 2){
-    app.innerHTML = `
-      <h1 style="margin-top:24px">Your starting stats</h1>
-      <p class="dim" style="margin-top:8px">Pick the highest tier you can honestly pass. A lower start costs nothing.</p>
-      <div class="card" style="margin-top:16px">
-        <div class="field"><label>Name (optional)</label><input id="ob-name" value="${esc(onboardDraft.name)}" maxlength="40"></div>
-      </div>
-      <div class="card">
-        ${['STR','AGI','VIT','INT','PER'].map(k => {
-          const b = BENCHMARKS[k];
-          return `<div class="field"><label>${k} · ${b.label}</label><select data-obstat="${k}">${b.tiers.map(([v, d]) => `<option value="${v}" ${v===onboardDraft.stats[k]?'selected':''}>${v} — ${esc(d)}</option>`).join('')}</select></div>`;
-        }).join('')}
-      </div>
-      <div class="card">
+        <div class="field"><label>Your name (optional)</label><input id="ob-name" maxlength="40"></div>
         <div class="field"><label>Daily time budget</label><select data-obtb>
-          <option value="15">15 min</option>
-          <option value="30" selected>30 min</option>
-          <option value="45">45 min</option>
-          <option value="60">60+ min</option>
+          <option value="15">15 min — one small thing</option>
+          <option value="30" selected>30 min — a solid daily practice</option>
+          <option value="45">45 min — a full session</option>
+          <option value="60">60+ min — intense</option>
         </select></div>
       </div>
-      <div class="row" style="gap:8px"><button class="ghost" style="flex:1" id="ob-back">Back</button><button class="primary" style="flex:2" id="ob-next">Continue</button></div>
+      <button class="primary" style="width:100%;margin-top:8px" id="ob-next">Begin</button>
     `;
-    document.querySelectorAll('[data-obstat]').forEach(sel => {
-      sel.onchange = () => { onboardDraft.stats[sel.dataset.obstat] = parseInt(sel.value, 10); };
-    });
-    const tb = document.querySelector('[data-obtb]'); if (tb) tb.onchange = () => { onboardDraft.timeBudget = parseInt(tb.value, 10); };
-    document.getElementById('ob-back').onclick = () => { onboardStep = 1; render(); };
     document.getElementById('ob-next').onclick = () => {
       onboardDraft.name = document.getElementById('ob-name').value.trim();
-      onboardStep = 3; render();
+      const tb = document.querySelector('[data-obtb]');
+      onboardDraft.timeBudget = parseInt(tb.value, 10);
+      onboardStep = 2; render();
     };
     return;
   }
 
-  if (onboardStep === 3){
-    const count = onboardDraft.skills.length;
-    const atCap = count >= MAX_ACTIVE_SKILLS;
+  if (onboardStep === 2){
+    const statHtml = ['STR','AGI','VIT'].map(k => {
+      const spec = STAT_TESTS[k];
+      const vals = onboardDraft.statTestValues[k];
+      const live = computeStatFromInputs(k, vals);
+      const rows = spec.tests.map(t => {
+        if (t.options){
+          return `<div class="field"><label>${esc(t.label)}</label>
+            <select data-ob-stat="${k}|${t.id}">
+              <option value="">— Not tested —</option>
+              ${t.options.map(o => `<option value="${o.v}" ${String(vals[t.id])===String(o.v)?'selected':''}>${esc(o.label)}</option>`).join('')}
+            </select></div>`;
+        }
+        return `<div class="stat-test-row">
+          <label>${esc(t.label)}</label>
+          <input type="number" step="0.1" data-ob-stat="${k}|${t.id}" value="${vals[t.id] ?? ''}" placeholder="${t.unit}">
+          <span class="tier" id="ob-tier-${k}-${t.id}">${vals[t.id] !== undefined && vals[t.id] !== '' ? '→T'+valueToTier(parseFloat(vals[t.id]), t.tiers) : ''}</span>
+        </div>`;
+      }).join('');
+      return `<div class="card">
+        <div class="row between" style="margin-bottom:8px">
+          <b>${k} · ${spec.label}</b>
+          <span class="mono" style="color:var(--accent);font-size:18px" id="ob-live-${k}">${live.stat}</span>
+        </div>
+        <p class="small dim" style="margin-bottom:12px">${spec.note}</p>
+        ${rows}
+      </div>`;
+    }).join('');
     app.innerHTML = `
-      <h1 style="margin-top:24px">Your skills</h1>
-      <p class="dim" style="margin-top:8px">Choose up to five skills. Each gets its own ladder and daily quests.</p>
-      <div class="card" style="padding:10px 14px"><div class="row between"><span class="small dim">Active skills</span><b class="mono">${count}/${MAX_ACTIVE_SKILLS}</b></div></div>
-      ${count ? `<div class="card">${onboardDraft.skills.map((s, i) => `<div class="skill-row" style="cursor:default"><span>${esc(s.name)}</span><button class="sm ghost danger" data-obrm="${i}">Remove</button></div>`).join('')}</div>` : ''}
-      ${!atCap ? `<h2>Add</h2>${SKILL_SUGGESTIONS.map(sug => `<details><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-obadd="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}` : ''}
+      <h1 style="margin-top:24px">Physical tests</h1>
+      <p class="dim" style="margin-top:8px">Enter honest maxes. Leave blank anything you can't or won't test — blanks are skipped, not counted as zero. Your stat is the <b>average tier</b> across tests you fill in.</p>
+      ${statHtml}
       <div class="row" style="gap:8px;margin-top:16px">
         <button class="ghost" style="flex:1" id="ob-back">Back</button>
-        <button class="primary" style="flex:2" id="ob-next">${count?'Continue':'Skip'}</button>
+        <button class="primary" style="flex:2" id="ob-next">Continue</button>
       </div>
     `;
-    document.querySelectorAll('[data-obadd]').forEach(el => {
+    document.querySelectorAll('[data-ob-stat]').forEach(el => {
+      el.oninput = el.onchange = () => {
+        const [k, id] = el.dataset.obStat.split('|');
+        onboardDraft.statTestValues[k][id] = el.value === '' ? '' : (isNaN(parseFloat(el.value)) ? el.value : parseFloat(el.value));
+        const spec = STAT_TESTS[k];
+        const t = spec.tests.find(x => x.id === id);
+        if (t && t.tiers && el.value !== '' && !isNaN(parseFloat(el.value))){
+          const tierEl = document.getElementById(`ob-tier-${k}-${id}`);
+          if (tierEl) tierEl.textContent = '→T' + valueToTier(parseFloat(el.value), t.tiers);
+        } else {
+          const tierEl = document.getElementById(`ob-tier-${k}-${id}`);
+          if (tierEl) tierEl.textContent = '';
+        }
+        document.getElementById(`ob-live-${k}`).textContent = computeStatFromInputs(k, onboardDraft.statTestValues[k]).stat;
+      };
+    });
+    document.getElementById('ob-back').onclick = () => { onboardStep = 1; render(); };
+    document.getElementById('ob-next').onclick = () => { onboardStep = 3; render(); };
+    return;
+  }
+
+  if (onboardStep === 3){
+    const statHtml = ['INT','PER'].map(k => {
+      const spec = STAT_TESTS[k];
+      const vals = onboardDraft.statTestValues[k];
+      const active = onboardDraft.statActiveRoutes[k];
+      const live = computeStatFromInputs(k, vals);
+      const rows = spec.tests.map(t => {
+        const isActive = !!active[t.id];
+        const inputHtml = t.options
+          ? `<div class="field" style="margin:6px 0 0 0"><select data-ob-route-input="${k}|${t.id}">
+              <option value="">— Not tested —</option>
+              ${t.options.map(o => `<option value="${o.v}" ${String(vals[t.id])===String(o.v)?'selected':''}>${esc(o.label)}</option>`).join('')}
+            </select></div>`
+          : `<div class="stat-test-row" style="margin-top:6px">
+              <label class="small">${esc(t.label)}</label>
+              <input type="number" step="0.1" data-ob-route-input="${k}|${t.id}" value="${vals[t.id] ?? ''}" placeholder="${t.unit}">
+              <span class="tier" id="ob-rtier-${k}-${t.id}">${vals[t.id] !== undefined && vals[t.id] !== '' ? '→T'+valueToTier(parseFloat(vals[t.id]), t.tiers) : ''}</span>
+            </div>`;
+        return `<div class="route-toggle ${isActive?'active':''}" data-ob-route-toggle="${k}|${t.id}">
+          <input type="checkbox" ${isActive?'checked':''} style="pointer-events:none">
+          <div class="lbl"><b>${esc(t.label)}</b></div>
+        </div>
+        ${isActive?inputHtml:''}`;
+      }).join('');
+      return `<div class="card">
+        <div class="row between" style="margin-bottom:8px">
+          <b>${k} · ${spec.label}</b>
+          <span class="mono" style="color:var(--accent);font-size:18px" id="ob-live-${k}">${live.stat}</span>
+        </div>
+        <p class="small dim" style="margin-bottom:12px">${spec.note}</p>
+        <p class="small dim" style="margin-bottom:8px"><b>Tap to enable</b> the routes you actually use. Average of active routes = your stat.</p>
+        ${rows}
+      </div>`;
+    }).join('');
+    app.innerHTML = `
+      <h1 style="margin-top:24px">Mind &amp; attention</h1>
+      <p class="dim" style="margin-top:8px">Both stats below are computed from the <b>routes</b> you toggle on. Books, documentaries, podcasts, courses, language, meditation, journaling — pick what applies to you.</p>
+      ${statHtml}
+      <div class="row" style="gap:8px;margin-top:16px">
+        <button class="ghost" style="flex:1" id="ob-back">Back</button>
+        <button class="primary" style="flex:2" id="ob-next">Continue</button>
+      </div>
+    `;
+    document.querySelectorAll('[data-ob-route-toggle]').forEach(el => {
       el.onclick = () => {
-        if (onboardDraft.skills.length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
-        const [sugId, opt] = el.dataset.obadd.split('|');
-        const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
-        if (!sug) return;
-        onboardDraft.skills.push(makeSkillFromTemplate(sug, opt));
+        const [k, id] = el.dataset.obRouteToggle.split('|');
+        onboardDraft.statActiveRoutes[k][id] = !onboardDraft.statActiveRoutes[k][id];
+        if (!onboardDraft.statActiveRoutes[k][id]) onboardDraft.statTestValues[k][id] = '';
         render();
       };
     });
-    document.querySelectorAll('[data-obrm]').forEach(b => { b.onclick = () => { onboardDraft.skills.splice(+b.dataset.obrm, 1); render(); }; });
+    document.querySelectorAll('[data-ob-route-input]').forEach(el => {
+      el.oninput = el.onchange = () => {
+        const [k, id] = el.dataset.obRouteInput.split('|');
+        onboardDraft.statTestValues[k][id] = el.value === '' ? '' : (isNaN(parseFloat(el.value)) ? el.value : parseFloat(el.value));
+        document.getElementById(`ob-live-${k}`).textContent = computeStatFromInputs(k, onboardDraft.statTestValues[k]).stat;
+        const t = STAT_TESTS[k].tests.find(x => x.id === id);
+        if (t && t.tiers && el.value !== '' && !isNaN(parseFloat(el.value))){
+          const tierEl = document.getElementById(`ob-rtier-${k}-${id}`);
+          if (tierEl) tierEl.textContent = '→T' + valueToTier(parseFloat(el.value), t.tiers);
+        }
+      };
+    });
     document.getElementById('ob-back').onclick = () => { onboardStep = 2; render(); };
     document.getElementById('ob-next').onclick = () => { onboardStep = 4; render(); };
     return;
   }
 
   if (onboardStep === 4){
+    const activeSkillList = onboardDraft.skills.map((s, i) => `
+      <div class="skill-row" style="cursor:default">
+        <div><b>${esc(s.name)}</b><div class="small dim">${s.subtype}${s.detail?` · ${s.detail}`:''}</div></div>
+        <button class="sm ghost danger" data-obrm="${i}">Remove</button>
+      </div>`).join('');
+    const atCap = onboardDraft.skills.length >= MAX_ACTIVE_SKILLS;
     app.innerHTML = `
-      <h1 style="margin-top:24px">Your habits</h1>
-      <p class="dim" style="margin-top:8px">Pick 1–3 daily habits to start. 66 days to form each. You can add more any time.</p>
+      <h1 style="margin-top:24px">Skills</h1>
+      <p class="dim" style="margin-top:8px">Up to five at once. Each skill gets its own ladder and daily quests. Each is configurable — weightlifting asks about equipment, running asks distance, etc.</p>
       <div class="card">
-        ${HABIT_LIBRARY.slice(0, 10).map((s, i) => `<label style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" data-obhabit="${i}"><span>${s.icon} ${esc(s.name)}</span></label>`).join('')}
+        ${activeSkillList || '<div class="dim small">No skills yet.</div>'}
+      </div>
+      ${atCap ? `<div class="notice" style="margin-top:12px">At cap (${MAX_ACTIVE_SKILLS}). Remove one to add another.</div>` : `
+        <details><summary>Add a skill</summary>
+          <div style="padding:10px">
+            ${SKILL_SUGGESTIONS.map(sug => `<details style="margin-bottom:8px"><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-ob-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
+          </div>
+        </details>
+      `}
+      <div class="row" style="gap:8px;margin-top:16px">
+        <button class="ghost" style="flex:1" id="ob-back">Back</button>
+        <button class="primary" style="flex:2" id="ob-next">${onboardDraft.skills.length?'Continue':'Skip'}</button>
+      </div>
+    `;
+    document.querySelectorAll('[data-ob-sug]').forEach(el => {
+      el.onclick = () => {
+        const [sugId, opt] = el.dataset.obSug.split('|');
+        const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
+        if (!sug) return;
+        if (onboardDraft.skills.length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
+        openSkillConfigModal(sug, opt, (config) => {
+          onboardDraft.skills.push(makeSkillFromTemplate(sug, opt, config));
+          closeModal(); render();
+        });
+      };
+    });
+    document.querySelectorAll('[data-obrm]').forEach(b => { b.onclick = () => { onboardDraft.skills.splice(+b.dataset.obrm, 1); render(); }; });
+    document.getElementById('ob-back').onclick = () => { onboardStep = 3; render(); };
+    document.getElementById('ob-next').onclick = () => { onboardStep = 5; render(); };
+    return;
+  }
+
+  if (onboardStep === 5){
+    app.innerHTML = `
+      <h1 style="margin-top:24px">Habits</h1>
+      <p class="dim" style="margin-top:8px">Pick 1–3 daily habits. Small, doable, 5 minutes or less. 66 days to form.</p>
+      <div class="card">
+        ${HABIT_LIBRARY.slice(0, 12).map((s, i) => `
+          <label style="display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer;border-bottom:1px solid var(--line)">
+            <input type="checkbox" data-ob-habit="${i}">
+            <span style="font-size:13px">${s.icon} ${esc(s.name)}</span>
+          </label>
+        `).join('')}
       </div>
       <div class="row" style="gap:8px;margin-top:16px">
         <button class="ghost" style="flex:1" id="ob-back">Back</button>
-        <button class="primary" style="flex:2" id="ob-next">Finish setup</button>
+        <button class="primary" style="flex:2" id="ob-next">Finish</button>
       </div>
     `;
-    document.getElementById('ob-back').onclick = () => { onboardStep = 3; render(); };
+    document.getElementById('ob-back').onclick = () => { onboardStep = 4; render(); };
     document.getElementById('ob-next').onclick = () => {
-      document.querySelectorAll('[data-obhabit]:checked').forEach(el => {
-        const lib = HABIT_LIBRARY[+el.dataset.obhabit];
+      document.querySelectorAll('[data-ob-habit]:checked').forEach(el => {
+        const lib = HABIT_LIBRARY[+el.dataset.obHabit];
         if (lib) onboardDraft.habits.push(lib);
       });
       finishOnboarding();
     };
     return;
   }
+
+  if (onboardStep === 6){
+    const statHtml = ['STR','AGI','VIT','INT','PER'].map(k => {
+      const result = computeStatFromInputs(k, onboardDraft.statTestValues[k]);
+      return `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${k} · ${STAT_TESTS[k].label}</span><b class="mono">${result.stat}</b></div>`;
+    }).join('');
+    const tempStats = {}; ['STR','AGI','VIT','INT','PER'].forEach(k => tempStats[k] = computeStatFromInputs(k, onboardDraft.statTestValues[k]).stat);
+    const lvl = computeLevelFrom(tempStats, onboardDraft.skills);
+    app.innerHTML = `
+      <h1 style="margin-top:24px">Setup complete</h1>
+      <p class="dim" style="margin-top:8px">Here's what the System has assigned from your answers.</p>
+      <div class="card" style="margin-top:16px">
+        <div class="row between"><span class="small dim">PLAYER LEVEL</span><b class="big" style="font-size:32px">${lvl}</b></div>
+        <div class="row between" style="margin-top:6px"><span class="small dim">RANK</span><b style="color:var(--gold);font-size:20px">${rankOf(lvl)}</b></div>
+      </div>
+      <div class="card">${statHtml}</div>
+      <p class="small dim">Skills: ${onboardDraft.skills.length} · Habits: ${onboardDraft.habits.length}. You can retest any stat from More → Stats.</p>
+      <button class="primary" style="width:100%;margin-top:16px" id="ob-finish">Enter the System</button>
+    `;
+    document.getElementById('ob-finish').onclick = finalizeOnboarding;
+    return;
+  }
 }
 
 function finishOnboarding(){
-  state.name = onboardDraft.name;
-  state.stats = { ...onboardDraft.stats };
+  onboardStep = 6;
+  render();
+}
+function finalizeOnboarding(){
+  state.name = onboardDraft.name || '';
   state.timeBudget = onboardDraft.timeBudget;
+  state.statTestValues = onboardDraft.statTestValues;
+  state.statActiveRoutes = onboardDraft.statActiveRoutes;
+  ['STR','AGI','VIT','INT','PER'].forEach(k => {
+    state.stats[k] = computeStatFromInputs(k, onboardDraft.statTestValues[k]).stat;
+    if (Object.keys(onboardDraft.statTestValues[k]).length) state.statDates[k] = today();
+  });
   state.skills = onboardDraft.skills;
   state.skills.forEach(s => ensureMilestoneQuests(s));
   onboardDraft.habits.forEach(lib => {
     const linked = lib.skill ? (state.skills.find(s => s.subtype === lib.skill) || {}).id || null : null;
-    addHabit(lib.name, lib.icon, linked);
+    state.habits.push({
+      id: newId(), name: lib.name, icon: lib.icon,
+      linkedSkillId: linked, checks: {}, createdAt: today(),
+      formedAt: null, archived: false, lastLogId: null, lastLogXp: 0
+    });
   });
   state.totalXP = 0;
   state.startedAt = today();
@@ -2278,14 +2114,18 @@ function finishOnboarding(){
   state.onboarded = true;
   state.lastPlayerLevel = computePlayerLevel();
   state.lastPlayerRank = rankOf(state.lastPlayerLevel);
-  save(); tab = 'status'; onboardStep = 1;
+  checkTitles();
+  save();
+  tab = 'status'; onboardStep = 1;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   INIT
-   ═══════════════════════════════════════════════════════════ */
-checkTitles();
-checkLevelUp();
+/* ═══ INIT ═══ */
+// [CHANGE 2] Only run level-up/title checks when the user has actually onboarded.
+// Prevents the "Level 9" popup firing on a fresh install where defaultState has placeholder stats.
+if (state.onboarded) {
+  checkTitles();
+  checkLevelUp();
+}
 render();
 </script>
 </body>

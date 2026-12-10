@@ -89,7 +89,6 @@ details[open]>summary::after{content:'−'}
 .levelup-card .rank{font-size:16px;color:rgba(255,255,255,.9);font-weight:600;letter-spacing:.2em;text-transform:uppercase}
 .levelup-card.rankup-card{background:linear-gradient(135deg,#ffc857 0%,#ff8f3f 100%);padding:50px 70px}
 .levelup-card.rankup-card .big.rank-big{font-size:170px;color:#fff;line-height:.85;text-shadow:0 6px 30px rgba(0,0,0,.3);margin:20px 0}
-/* Focus */
 .timer-hero{background:radial-gradient(circle at top,rgba(77,166,255,.15),transparent 70%);border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:16px}
 .timer-ring{position:relative;width:230px;height:230px;margin:0 auto}
 .timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
@@ -115,7 +114,6 @@ details[open]>summary::after{content:'−'}
 .bar-chart .col{flex:1;background:#1d2836;border-radius:3px 3px 0 0;position:relative;transition:height .3s}
 .bar-chart .col.filled{background:linear-gradient(to top,var(--accent),rgba(77,166,255,.6))}
 .bar-chart .col .lbl{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--dim)}
-/* Habits */
 .habit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .habit-card.formed{border-color:rgba(255,200,87,.5);background:linear-gradient(135deg,rgba(255,200,87,.05),transparent)}
 .habit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -133,7 +131,6 @@ details[open]>summary::after{content:'−'}
 .habit-check-btn.done{background:rgba(61,220,151,.15);border-color:rgba(61,220,151,.5);color:var(--ok)}
 .habit-stats{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
 .habit-stats b{color:var(--txt);font-family:ui-monospace,monospace}
-/* Reflect */
 .mood-row{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
 .mood-btn{flex:1;aspect-ratio:1;border-radius:10px;background:#0a0e14;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:24px;gap:2px;padding:6px;transition:all .2s;min-height:auto}
 .mood-btn .lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
@@ -146,12 +143,10 @@ details[open]>summary::after{content:'−'}
 .reflection-entry{padding:12px 0;border-bottom:1px solid var(--line)}
 .reflection-entry:last-child{border-bottom:none}
 .reflection-mood{font-size:20px;margin-right:8px}
-/* More */
 .menu-item{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:15px}
 .menu-item:active{background:#16202e}
 .menu-item .arr{color:var(--dim);font-size:18px}
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:14px;padding:8px 0;margin-bottom:8px;min-height:auto;cursor:pointer}
-/* Stat tests */
 .stat-test-row{display:grid;grid-template-columns:1fr 80px 50px;gap:8px;align-items:center;margin-bottom:8px}
 .stat-test-row label{font-size:13px}
 .stat-test-row input{min-height:38px;padding:6px 8px;font-size:14px;text-align:right}
@@ -170,7 +165,6 @@ details[open]>summary::after{content:'−'}
 .commit-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:3px 9px;border-radius:4px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.3);font-weight:600}
 .equip-weight{display:grid;grid-template-columns:1fr 80px 40px;gap:8px;align-items:center;margin-top:6px;padding-left:26px}
 .equip-weight input{min-height:36px;padding:6px 8px;font-size:13px}
-/* Progression quick links */
 .pill-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .pill-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;min-height:60px}
 .pill-btn:active{background:#16202e}
@@ -345,19 +339,26 @@ function computeStat(statKey){
   return computeStatFromInputs(statKey, state.statTestValues[statKey] || {}).stat;
 }
 
-/* ═══ PLAYER LEVEL ═══ */
-function computePowerFrom(stats, skills){
-  const statSum = Object.values(stats || {}).reduce((a,b) => a + (b||0), 0);
-  const skillSum = (skills || []).reduce((a,s) => a + Math.max(0, (s.level||1) - 1), 0);
-  return statSum + skillSum * 3;
+/* ═══ PLAYER LEVEL — driven purely by totalXP ═══ */
+function xpForLevel(L){ return 100 + (L - 1) * 50; }
+const XP_CUMULATIVE = (() => {
+  const arr = [0, 0];
+  for (let L = 2; L <= 100; L++) arr[L] = arr[L - 1] + xpForLevel(L - 1);
+  return arr;
+})();
+function levelFromXP(xp){
+  let L = 1;
+  while (L < 100 && xp >= XP_CUMULATIVE[L + 1]) L++;
+  return L;
 }
-function computeLevelFrom(stats, skills){
-  const p = computePowerFrom(stats, skills);
-  if (p <= 0) return 1;
-  return Math.min(100, Math.max(1, Math.floor(Math.sqrt(p) * 2)));
+function xpProgress(xp){
+  const level = levelFromXP(xp);
+  if (level >= 100) return { level: 100, xpIntoLevel: 0, xpForNext: 0, pct: 100, isMax: true };
+  const start = XP_CUMULATIVE[level];
+  const end = XP_CUMULATIVE[level + 1];
+  return { level, xpIntoLevel: xp - start, xpForNext: end - start, pct: ((xp - start) / (end - start)) * 100, isMax: false };
 }
-function computePlayerLevel(){ return computeLevelFrom(state.stats, state.skills); }
-function powerForLevel(n){ return n <= 1 ? 0 : Math.ceil(Math.pow(n / 2, 2)); }
+function computePlayerLevel(){ return levelFromXP(state.totalXP || 0); }
 
 /* ═══ SKILL XP ═══ */
 function addSkillXP(skill, amount){
@@ -573,7 +574,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 20, onboarded: false, name: '', totalXP: 0,
+    v: 21, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -618,7 +619,7 @@ function load(){
       parsed.startedAt = dates[0] || today();
     }
     if (parsed.skills) parsed.skills.forEach(migrateSkill);
-    parsed.lastPlayerLevel = computeLevelFrom(parsed.stats, parsed.skills);
+    parsed.lastPlayerLevel = levelFromXP(parsed.totalXP || 0);
     parsed.lastPlayerRank = rankOf(parsed.lastPlayerLevel);
     return parsed;
   } catch(e){ console.error(e); return defaultState(); }
@@ -660,6 +661,32 @@ function markActivity(){
   state.streak = (state.lastComplete === yesterday()) ? state.streak + 1 : 1;
   state.lastComplete = t;
   if (state.streak % 7 === 0) addXP(50, `7-day streak (day ${state.streak})`, null, { skipStreak: true });
+}
+function recomputeStreak(){
+  const hasActivity = (d) => {
+    if ((state.log || []).some(e => e.date === d && e.xp > 0)) return true;
+    if (Object.keys(state.quests[d] || {}).length > 0) return true;
+    if ((state.focusSessions || []).some(s => s.date === d)) return true;
+    if ((state.habits || []).some(h => h.checks && h.checks[d])) return true;
+    if ((state.reflections || []).some(r => r.date === d)) return true;
+    return false;
+  };
+  if (!hasActivity(today()) && !hasActivity(yesterday())){
+    state.streak = 0;
+    state.lastComplete = null;
+    return;
+  }
+  let d = hasActivity(today()) ? today() : yesterday();
+  let streak = 0;
+  while (hasActivity(d)){
+    streak++;
+    const dt = new Date(d + 'T00:00:00');
+    dt.setDate(dt.getDate() - 1);
+    d = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+    if (streak > 3650) break;
+  }
+  state.streak = streak;
+  state.lastComplete = hasActivity(today()) ? today() : yesterday();
 }
 
 /* ═══ TITLES ═══ */
@@ -706,6 +733,7 @@ function checkTitles(){
     if (state.streak >= days && !state.titles.includes(title)) state.titles.push(title);
   });
 }
+let lastLevelUpAt = 0;
 function checkLevelUp(){
   const current = computePlayerLevel();
   const prev = state.lastPlayerLevel || 1;
@@ -713,7 +741,11 @@ function checkLevelUp(){
     const oldRank = rankOf(prev), newRank = rankOf(current);
     state.lastPlayerLevel = current;
     state.lastPlayerRank = newRank;
-    setTimeout(() => { if (newRank !== oldRank) showRankUp(newRank, current); else showLevelUp(current); }, 120);
+    const now = Date.now();
+    if (now - lastLevelUpAt > 3000){
+      lastLevelUpAt = now;
+      setTimeout(() => { if (newRank !== oldRank) showRankUp(newRank, current); else showLevelUp(current); }, 120);
+    }
   } else if (current < prev){
     state.lastPlayerLevel = current;
     state.lastPlayerRank = rankOf(current);
@@ -849,6 +881,7 @@ function toggleHabit(h){
       state.totalXP = Math.max(0, state.totalXP - (h.lastLogXp || 0));
       h.lastLogId = null; h.lastLogXp = 0;
     }
+    recomputeStreak();
   } else {
     h.checks[t] = true;
     const xp = h.linkedSkillId ? 5 : 3;
@@ -899,7 +932,7 @@ function saveReflection(data){
   showToast('Reflection saved · +5 XP', 'var(--ok)');
 }
 
-/* ═══ QUESTS — with full reversal ═══ */
+/* ═══ QUESTS ═══ */
 function questsForToday(){
   const day = new Date().getDay();
   const list = [];
@@ -929,7 +962,6 @@ function toggleQuest(quest){
   const skill = state.skills.find(s => s.id === quest.skillId);
   const current = state.quests[t][quest.id];
   if (current){
-    // ═══ FULL REVERSAL on untick ═══
     const idsToRemove = new Set();
     if (current.logId) idsToRemove.add(current.logId);
     if (current.extraLogIds) current.extraLogIds.forEach(id => { if (id) idsToRemove.add(id); });
@@ -938,10 +970,14 @@ function toggleQuest(quest){
     if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
     if (quest.kind === 'workout' && skill) skill.workoutsSinceAttempt = Math.max(0, (skill.workoutsSinceAttempt || 0) - 1);
     delete state.quests[t][quest.id];
+    // Reverse first-time bonus so retick pays 2× again
+    if (current.isFirst){
+      state.firsts = state.firsts.filter(x => x !== quest.id);
+    }
+    recomputeStreak();
     save();
     return;
   }
-  // ═══ TICK ═══
   const isFirst = !state.firsts.includes(quest.id);
   const awardedXp = quest.xp * (isFirst ? 2 : 1);
   const logId = addXP(awardedXp, quest.text, quest.skillId, { finished: true, firstTime: isFirst });
@@ -1081,12 +1117,8 @@ function navTo(t){ tab = t; moreView = 'menu'; statusSub = null; render(); windo
 
 /* ═══ VIEW: STATUS ═══ */
 function viewStatus(){
-  const lvl = computePlayerLevel();
-  const power = computePowerFrom(state.stats, state.skills);
-  const levelStart = powerForLevel(lvl), levelEnd = powerForLevel(lvl+1);
-  const range = Math.max(1, levelEnd - levelStart);
-  const pct = Math.min(100, Math.max(0, ((power - levelStart) / range) * 100));
-  const toNext = Math.max(0, levelEnd - power);
+  const prog = xpProgress(state.totalXP || 0);
+  const lvl = prog.level;
   const week = [];
   for (let i = 6; i >= 0; i--){
     const key = dateOffset(-i);
@@ -1120,14 +1152,10 @@ function viewStatus(){
         <div><div class="small dim" style="letter-spacing:.15em">LEVEL</div><div class="big">${lvl}</div></div>
         <div style="text-align:right"><div class="small dim" style="letter-spacing:.15em">RANK</div><div class="big" style="color:var(--gold)">${rankOf(lvl)}</div></div>
       </div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="bar"><i style="width:${prog.pct}%"></i></div>
       <div class="row between small dim mono" style="margin-top:6px">
-        <span>Lv ${lvl} · ${power} power</span>
-        <span>${toNext} to Lv ${lvl+1}</span>
-      </div>
-      <div class="row between small dim mono" style="margin-top:2px">
-        <span>${power - levelStart} / ${range} this level</span>
-        <span>${state.totalXP} total XP</span>
+        <span>${prog.xpIntoLevel} / ${prog.xpForNext} XP</span>
+        <span>${prog.isMax ? 'MAX LEVEL' : (prog.xpForNext - prog.xpIntoLevel) + ' to Lv ' + (lvl + 1)}</span>
       </div>
     </div>
     <div class="pill-row">
@@ -1353,7 +1381,7 @@ function viewReflect(){
   `;
 }
 
-/* ═══ VIEW: SETTINGS (was More) ═══ */
+/* ═══ VIEW: SETTINGS ═══ */
 function viewMore(){
   if (moreView === 'menu'){
     return `<h1>Settings</h1><div style="margin-top:16px">
@@ -1797,7 +1825,6 @@ function openSkillDetailModal(skill){
       const idx = +i;
       sk.ladderLogIds = sk.ladderLogIds || {};
       if ((sk.ladderDone||[]).includes(idx)){
-        // ═══ FULL REVERSAL ═══
         const rec = sk.ladderLogIds[idx];
         if (rec){
           const ids = new Set();
@@ -1808,7 +1835,6 @@ function openSkillDetailModal(skill){
           subtractSkillXP(sk, rec.skillXp || 0);
           delete sk.ladderLogIds[idx];
         } else {
-          // Legacy best-effort: find by note and refund
           const note = `${sk.name}: ${sk.ladder[idx]}`;
           const entry = state.log.find(e => e.note === note && e.skillId === sk.id);
           if (entry){
@@ -1819,7 +1845,6 @@ function openSkillDetailModal(skill){
         }
         sk.ladderDone = sk.ladderDone.filter(x => x !== idx);
       } else {
-        // ═══ TICK ═══
         sk.ladderDone = sk.ladderDone || [];
         sk.ladderDone.push(idx);
         const xp = 50 + idx * 10, sxp = 100 + idx * idx * 4;
@@ -2136,14 +2161,13 @@ function renderOnboarding(){
       const result = computeStatFromInputs(k, onboardDraft.statTestValues[k]);
       return `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${k} · ${STAT_TESTS[k].label}</span><b class="mono">${result.stat}</b></div>`;
     }).join('');
-    const tempStats = {}; ['STR','AGI','VIT','INT','PER'].forEach(k => tempStats[k] = computeStatFromInputs(k, onboardDraft.statTestValues[k]).stat);
-    const lvl = computeLevelFrom(tempStats, onboardDraft.skills);
     app.innerHTML = `
       <h1 style="margin-top:24px">Setup complete</h1>
       <p class="dim" style="margin-top:8px">Here's what the System has assigned from your answers.</p>
       <div class="card" style="margin-top:16px">
-        <div class="row between"><span class="small dim">PLAYER LEVEL</span><b class="big" style="font-size:32px">${lvl}</b></div>
-        <div class="row between" style="margin-top:6px"><span class="small dim">RANK</span><b style="color:var(--gold);font-size:20px">${rankOf(lvl)}</b></div>
+        <div class="row between"><span class="small dim">STARTING LEVEL</span><b class="big" style="font-size:32px">1</b></div>
+        <div class="row between" style="margin-top:6px"><span class="small dim">RANK</span><b style="color:var(--gold);font-size:20px">E</b></div>
+        <div class="small dim" style="margin-top:8px">Everyone starts at Lv 1 · 0 XP. Every quest tick, habit check, focus session, reflection, and milestone pushes you up.</div>
       </div>
       <div class="card">${statHtml}</div>
       <p class="small dim">Skills: ${onboardDraft.skills.length} · Habits: ${onboardDraft.habits.length}. You can retest any stat from Status → Stats.</p>
@@ -2181,8 +2205,8 @@ function finalizeOnboarding(){
   state.startedAt = today();
   state.lastOpenedDate = today();
   state.onboarded = true;
-  state.lastPlayerLevel = computePlayerLevel();
-  state.lastPlayerRank = rankOf(state.lastPlayerLevel);
+  state.lastPlayerLevel = 1;
+  state.lastPlayerRank = 'E';
   checkTitles();
   save();
   tab = 'status'; onboardStep = 1;

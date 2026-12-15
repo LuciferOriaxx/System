@@ -78,6 +78,9 @@ details[open]>summary::after{content:'−'}
 .basics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .basics label{display:flex;align-items:center;gap:6px;padding:8px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;min-width:0}
 .basics label.checked{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.35)}
+/* ═══ DAY PICKER ═══ */
+.day-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day-picker button{min-height:40px;padding:6px 2px;font-size:11px;font-weight:700;letter-spacing:.05em}
 .levelup-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 .levelup-overlay{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;cursor:pointer}
@@ -339,7 +342,7 @@ function computeStat(statKey){
   return computeStatFromInputs(statKey, state.statTestValues[statKey] || {}).stat;
 }
 
-/* ═══ PLAYER LEVEL — driven purely by totalXP ═══ */
+/* ═══ PLAYER LEVEL ═══ */
 function xpForLevel(L){ return 100 + (L - 1) * 50; }
 const XP_CUMULATIVE = (() => {
   const arr = [0, 0];
@@ -452,31 +455,32 @@ function ensureMilestoneQuests(skill){
   }
 }
 
-/* ═══ EXERCISE DERIVATION ═══ */
-function strToMaxes(tier){
-  const map = {
-    5:{pushups:5,pullups:0,dips:0,squats:15,plank:20},10:{pushups:15,pullups:0,dips:5,squats:25,plank:45},
-    20:{pushups:25,pullups:0,dips:10,squats:40,plank:60},30:{pushups:35,pullups:2,dips:15,squats:50,plank:90},
-    40:{pushups:45,pullups:4,dips:20,squats:60,plank:120},50:{pushups:50,pullups:6,dips:25,squats:80,plank:180},
-    60:{pushups:60,pullups:8,dips:30,squats:100,plank:240}
-  };
-  return map[tier] || map[5];
+/* ═══ EXERCISE DERIVATION — now uses actual STR test values ═══ */
+function getSTRTest(id, fallback){
+  const vals = (state.statTestValues && state.statTestValues.STR) || {};
+  const v = vals[id];
+  if (v === undefined || v === null || v === '') return fallback;
+  const n = parseFloat(v);
+  return isNaN(n) ? fallback : n;
 }
 function deriveCalisthenicsPlan(){
-  const str = state.stats.STR || 5;
   const budget = state.timeBudget || 30;
   const hasBar = (state.equipment||[]).includes('pullup_bar');
   const hasDipBars = (state.equipment||[]).includes('dip_bars');
-  const maxes = strToMaxes(str);
+  const maxPushups = getSTRTest('pushups', 5);
+  const maxSquats = getSTRTest('squats', 15);
+  const maxPlank = getSTRTest('plank', 20);
+  const maxDips = getSTRTest('dips', 0);
+  const maxPullups = getSTRTest('pullups', 0);
   const reps = max => Math.max(2, Math.round(max * 0.6));
   let sets = budget <= 15 ? 2 : budget <= 30 ? 3 : budget <= 45 ? 3 : 4;
   const all = [
-    { name: 'Pushups', sets, reps: reps(maxes.pushups), unit: 'reps' },
-    { name: 'Squats', sets, reps: reps(maxes.squats), unit: 'reps' },
-    { name: 'Plank', sets, reps: Math.round(maxes.plank * 0.7), unit: 'sec' }
+    { name: 'Pushups', sets, reps: reps(maxPushups), unit: 'reps' },
+    { name: 'Squats', sets, reps: reps(maxSquats), unit: 'reps' },
+    { name: 'Plank', sets, reps: Math.max(10, Math.round(maxPlank * 0.7)), unit: 'sec' }
   ];
-  if (maxes.dips > 0) all.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets, reps: reps(maxes.dips), unit: 'reps' });
-  if (hasBar && maxes.pullups > 0) all.push({ name: 'Pullups', sets, reps: Math.max(2, Math.round(maxes.pullups * 0.6)), unit: 'reps' });
+  if (maxDips > 0) all.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets, reps: reps(maxDips), unit: 'reps' });
+  if (hasBar && maxPullups > 0) all.push({ name: 'Pullups', sets, reps: Math.max(2, Math.round(maxPullups * 0.6)), unit: 'reps' });
   return all;
 }
 function deriveWeightliftingPlan(skill){
@@ -490,7 +494,7 @@ function deriveWeightliftingPlan(skill){
   lifts.forEach(lift => {
     const w = weights[lift.toLowerCase().replace(/\s+/g,'_')] || weights[lift] || 0;
     if (w > 0){
-      const load = Math.round(w * 0.7 / 2.5) * 2.5;
+      const load = Math.round(w * 0.85 / 2.5) * 2.5;
       plan.push({ name: `${lift} (${load}kg)`, sets, reps, unit: 'reps' });
     } else {
       plan.push({ name: lift, sets, reps, unit: 'reps' });
@@ -551,21 +555,24 @@ function smartSkillName(sug, detail){
   return detail;
 }
 function makeSkillFromTemplate(sug, detail, config){
+  config = config || {};
   const subtype = sug.subtype || 'custom';
   const name = smartSkillName(sug, detail);
   const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Mixed fitness'].includes(detail);
+  const workoutDays = Array.isArray(config.workoutDays) ? config.workoutDays : [1,3,5];
+  const attemptDay = config.attemptDay !== undefined ? config.attemptDay : null;
+  const cardioEnabled = config.cardioEnabled === true;
   const skill = {
     id: newId(), name, subtype, detail: detail || '', status: '',
     active: true, level: 1, xp: 0,
     ladder: defaultLadderFor(subtype), ladderDone: [], ladderEarned: [],
     ladderXpLogs: {}, ladderLogIds: {}, ladderPreticked: [],
-    workoutsSinceAttempt: 0, cardioEnabled: true,
+    workoutsSinceAttempt: 0,
     milestoneQuests: {}, type: isWorkout ? 'workout' : 'standard',
-    config: config || {},
-    plan: isWorkout ? { workoutDays: [1,3,5], attemptDay: 0, exercises: [] } : null
+    config: config,
+    plan: isWorkout ? { workoutDays, attemptDay, cardioEnabled } : null
   };
-  if (isWorkout) skill.plan.exercises = deriveExercisesForSkill(skill);
-  else ensureMilestoneQuests(skill);
+  if (!isWorkout) ensureMilestoneQuests(skill);
   return skill;
 }
 
@@ -574,7 +581,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 21, onboarded: false, name: '', totalXP: 0,
+    v: 22, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -634,8 +641,11 @@ function migrateSkill(s){
   s.ladderPreticked = s.ladderPreticked || [...s.ladderDone];
   s.milestoneQuests = s.milestoneQuests || {};
   s.workoutsSinceAttempt = s.workoutsSinceAttempt || 0;
-  s.cardioEnabled = s.cardioEnabled !== false;
   s.config = s.config || {};
+  // Migrate top-level cardioEnabled into plan.cardioEnabled
+  if (s.plan && s.plan.cardioEnabled === undefined){
+    s.plan.cardioEnabled = (s.cardioEnabled === true);
+  }
   return s;
 }
 function save(){
@@ -932,18 +942,21 @@ function saveReflection(data){
   showToast('Reflection saved · +5 XP', 'var(--ok)');
 }
 
-/* ═══ QUESTS ═══ */
+/* ═══ QUESTS — now recomputes exercises fresh from stats ═══ */
 function questsForToday(){
   const day = new Date().getDay();
   const list = [];
   state.skills.filter(s => s.active).forEach(skill => {
     if (skill.type === 'workout' && skill.plan){
-      if (day === skill.plan.attemptDay){
+      const plan = skill.plan;
+      const hasAttempt = plan.attemptDay !== null && plan.attemptDay !== undefined;
+      if (hasAttempt && day === plan.attemptDay){
         list.push({ id: `${skill.id}:attempt`, skillId: skill.id, kind: 'attempt', text: `${skill.name} — Attempt day: test your max`, xp: 50 });
-      } else if (skill.plan.workoutDays.includes(day)){
-        const summary = skill.plan.exercises.map(e => `${e.sets}×${e.reps} ${e.name}`).join(' · ');
+      } else if ((plan.workoutDays || []).includes(day)){
+        const exercises = deriveExercisesForSkill(skill);
+        const summary = exercises.map(e => `${e.sets}×${e.reps}${e.unit==='sec'?'s':''} ${e.name}`).join(' · ');
         list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: ${summary}`, xp: 15 });
-      } else if (skill.cardioEnabled !== false){
+      } else if (plan.cardioEnabled === true){
         list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
       }
     } else {
@@ -970,7 +983,6 @@ function toggleQuest(quest){
     if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
     if (quest.kind === 'workout' && skill) skill.workoutsSinceAttempt = Math.max(0, (skill.workoutsSinceAttempt || 0) - 1);
     delete state.quests[t][quest.id];
-    // Reverse first-time bonus so retick pays 2× again
     if (current.isFirst){
       state.firsts = state.firsts.filter(x => x !== quest.id);
     }
@@ -1218,7 +1230,7 @@ function viewQuests(){
     });
     body += `</div>`;
   });
-  if (!body) body = `<div class="notice">No quests today. Add a skill in the Skills page.</div>`;
+  if (!body) body = `<div class="notice">No quests today — either a rest day, or you haven't added a skill yet. Rest days are intentional. Set your workout days in the skill detail if you want to train more.</div>`;
   return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward.</p>${body}`;
 }
 
@@ -1413,11 +1425,14 @@ function viewSkillsSub(){
     const rank = rankOf(s.level);
     const nextRank = RANK_LEVELS.find(r => r.level > s.level);
     const gap = nextRank ? nextRank.level - s.level : 0;
+    const isWorkout = s.type === 'workout' && s.plan;
+    const schedule = isWorkout ? `<div class="small dim" style="color:var(--dim);margin-top:2px">🗓 ${(s.plan.workoutDays||[]).map(dayShort).join(' ')}${s.plan.attemptDay !== null && s.plan.attemptDay !== undefined ? ' · test '+dayShort(s.plan.attemptDay) : ''}${s.plan.cardioEnabled?' · cardio':''}</div>` : '';
     return `<div class="skill-row" data-skill-card="${s.id}">
       <div style="min-width:0;flex:1">
         <div><b>${esc(s.name)}</b> ${t?`<span class="skill-title">${esc(t)}</span>`:''}</div>
         <div class="small dim">${rank} · Lv ${s.level} · ${s.ladderDone.length}/${s.ladder.length} milestones${nextRank?` · ${gap} lvl to ${nextRank.rank}`:''}</div>
         ${m?`<div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">→ ${esc(m)}</div>`:''}
+        ${schedule}
       </div>
       <span class="small mono dim">${s.active?'Active':'Parked'}</span>
     </div>`;
@@ -1673,8 +1688,10 @@ function openAddSkillModal(){
 }
 function openSkillConfigModal(sug, detail, onSave){
   const sub = sug.subtype;
+  const isWorkoutDetail = sub === 'fitness' && ['Calisthenics','Weightlifting','Running','Mixed fitness'].includes(detail);
   let body = '';
   const config = {};
+  const workoutDays = new Set([1,3,5]);
   if (sub === 'fitness' && detail === 'Weightlifting'){
     body = `
       <div class="field"><label>Equipment you have</label>
@@ -1717,6 +1734,26 @@ function openSkillConfigModal(sug, detail, onSave){
         <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="mat"> Mat</label>
       </div>`;
   }
+  if (isWorkoutDetail){
+    body += `
+      <div class="field" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+        <label>Workout days</label>
+        <div class="day-picker" id="cfg-workout-days">
+          ${[0,1,2,3,4,5,6].map(d => `<button type="button" class="${[1,3,5].includes(d)?'primary':'ghost'}" data-cfg-day="${d}">${dayShort(d)}</button>`).join('')}
+        </div>
+        <p class="small dim" style="margin-top:8px">Rest days matter. 3–4 days/week works for most people. Do not train every day.</p>
+      </div>
+      <div class="field">
+        <label>Attempt day (optional)</label>
+        <select id="cfg-attempt-day">
+          <option value="">None</option>
+          ${[0,1,2,3,4,5,6].map(d => `<option value="${d}">${dayShort(d)}</option>`).join('')}
+        </select>
+        <p class="small dim" style="margin-top:4px">One day a week to test your max. Picks up attempt quest.</p>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" id="cfg-cardio"> Add light cardio on off days</label>
+    `;
+  }
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>Configure "${esc(detail || sug.label)}"</h2>
@@ -1726,6 +1763,17 @@ function openSkillConfigModal(sug, detail, onSave){
       <button class="primary" style="flex:2" id="cfg-save">Add</button>
     </div>
   `);
+  if (isWorkoutDetail){
+    document.querySelectorAll('[data-cfg-day]').forEach(btn => {
+      btn.onclick = () => {
+        const d = parseInt(btn.dataset.cfgDay, 10);
+        if (workoutDays.has(d)) workoutDays.delete(d);
+        else workoutDays.add(d);
+        btn.classList.toggle('primary', workoutDays.has(d));
+        btn.classList.toggle('ghost', !workoutDays.has(d));
+      };
+    });
+  }
   const updateWeightRows = () => {
     const liftsInput = document.getElementById('cfg-lifts');
     if (!liftsInput) return;
@@ -1758,6 +1806,12 @@ function openSkillConfigModal(sug, detail, onSave){
     const tgt = document.getElementById('cfg-target'); if (tgt) config.target = tgt.value;
     const cur = document.getElementById('cfg-current'); if (cur) config.current = cur.value;
     const pace = document.getElementById('cfg-pace'); if (pace) config.pace = pace.value;
+    if (isWorkoutDetail){
+      config.workoutDays = Array.from(workoutDays).sort((a,b) => a - b);
+      const attVal = document.getElementById('cfg-attempt-day').value;
+      config.attemptDay = attVal === '' ? null : parseInt(attVal, 10);
+      config.cardioEnabled = document.getElementById('cfg-cardio').checked;
+    }
     if (config.equipment){
       state.equipment = state.equipment || [];
       config.equipment.forEach(id => { if (!state.equipment.includes(id)) state.equipment.push(id); });
@@ -1797,6 +1851,36 @@ function openSkillDetailModal(skill){
       <div class="tier-desc">${esc(m)} ${crosses?`<span class="skill-title" style="margin-left:6px">→ Rank ${thisRank}</span>`:''}</div>
     </div>`;
   }).join('');
+  const isWorkout = skill.type === 'workout' && skill.plan;
+  const scheduleSection = isWorkout ? `
+    <div class="card">
+      <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Workout schedule</div>
+      <div class="day-picker">
+        ${[0,1,2,3,4,5,6].map(d => {
+          const on = (skill.plan.workoutDays||[]).includes(d);
+          return `<button type="button" class="${on?'primary':'ghost'}" data-mday="${d}">${dayShort(d)}</button>`;
+        }).join('')}
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Attempt day (optional)</label>
+        <select data-m-attempt>
+          <option value="">None</option>
+          ${[0,1,2,3,4,5,6].map(d => `<option value="${d}" ${skill.plan.attemptDay===d?'selected':''}>${dayShort(d)}</option>`).join('')}
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0;margin-top:6px"><input type="checkbox" data-m-cardio ${skill.plan.cardioEnabled?'checked':''}> Light cardio on off days</label>
+      <div class="small dim" style="margin-top:8px">Currently: ${(skill.plan.workoutDays||[]).map(dayShort).join(' ') || 'no days'}${skill.plan.attemptDay !== null && skill.plan.attemptDay !== undefined ? ` · test ${dayShort(skill.plan.attemptDay)}` : ''}${skill.plan.cardioEnabled?' · cardio':''}</div>
+    </div>
+  ` : '';
+  const planDisplay = isWorkout ? `
+    <div class="card">
+      <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Current plan</div>
+      <div style="font-size:13px;line-height:1.8">
+        ${deriveExercisesForSkill(skill).map(e => `<div class="row between"><span>${esc(e.name)}</span><span class="mono" style="color:var(--accent)">${e.sets} × ${e.reps}${e.unit==='sec'?'s':''}</span></div>`).join('')}
+      </div>
+      <div class="small dim" style="margin-top:8px">Derived from your STR test values${Object.keys(state.statTestValues.STR||{}).length===0 ? ' (none entered yet — using defaults)' : ''}.</div>
+    </div>
+  ` : '';
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${esc(skill.name)}</h2>
@@ -1804,6 +1888,8 @@ function openSkillDetailModal(skill){
       <span class="small dim">${curRank} · Lv ${curLvl} · XP ${skill.xp}/${skillXpForLevel(skill.level)}</span>
       <span class="small dim">${done.length}/${skill.ladder.length}</span>
     </div>
+    ${scheduleSection}
+    ${planDisplay}
     <div style="margin-bottom:10px">
       <div class="small dim" style="margin-bottom:6px">Rank roadmap</div>
       <div class="rank-roadmap">${rankRows}</div>
@@ -1817,6 +1903,32 @@ function openSkillDetailModal(skill){
       <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Locked by commitment.</span>`}
     </div>
   `);
+  // Workout schedule handlers
+  document.querySelectorAll('[data-mday]').forEach(btn => {
+    btn.onclick = () => {
+      const d = parseInt(btn.dataset.mday, 10);
+      skill.plan.workoutDays = skill.plan.workoutDays || [];
+      const idx = skill.plan.workoutDays.indexOf(d);
+      if (idx >= 0) skill.plan.workoutDays.splice(idx, 1);
+      else skill.plan.workoutDays.push(d);
+      skill.plan.workoutDays.sort((a,b) => a - b);
+      save();
+      openSkillDetailModal(skill);
+    };
+  });
+  const mAttempt = document.querySelector('[data-m-attempt]');
+  if (mAttempt) mAttempt.onchange = () => {
+    skill.plan.attemptDay = mAttempt.value === '' ? null : parseInt(mAttempt.value, 10);
+    save();
+    openSkillDetailModal(skill);
+  };
+  const mCardio = document.querySelector('[data-m-cardio]');
+  if (mCardio) mCardio.onchange = () => {
+    skill.plan.cardioEnabled = mCardio.checked;
+    save();
+    openSkillDetailModal(skill);
+  };
+  // Ladder handlers
   document.querySelectorAll('[data-ms]').forEach(el => {
     el.onclick = () => {
       const [sid, i] = el.dataset.ms.split('|');
@@ -1989,7 +2101,7 @@ function renderOnboarding(){
     }).join('');
     app.innerHTML = `
       <h1 style="margin-top:24px">Physical tests</h1>
-      <p class="dim" style="margin-top:8px">Enter honest maxes. Leave blank anything you can't or won't test — blanks are skipped. Your stat is the <b>average tier</b> across tests you fill in.</p>
+      <p class="dim" style="margin-top:8px">Enter honest maxes. Leave blank anything you can't or won't test — blanks are skipped. Your stat is the <b>average tier</b> across tests you fill in. Your workout plans will use these numbers.</p>
       ${statHtml}
       <div class="row" style="gap:8px;margin-top:16px">
         <button class="ghost" style="flex:1" id="ob-back">Back</button>

@@ -80,16 +80,18 @@ details[open]>summary::after{content:'−'}
 .basics label.checked{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.35)}
 .day-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .day-picker button{min-height:40px;padding:6px 2px;font-size:11px;font-weight:700;letter-spacing:.05em}
-.levelup-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
+/* [FIX 3] Level-up toast moved down to make room for goal toast at top */
+.levelup-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-/* ═══ GOAL TOAST ═══ */
-.goal-toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);z-index:210;
+/* [FIX 2] Goal toast moved from bottom to top */
+.goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;
   padding:12px 18px;border-radius:12px;
   background:linear-gradient(135deg,rgba(255,200,87,.2),rgba(255,143,63,.12));
   border:1px solid rgba(255,200,87,.55);color:var(--gold);font-size:13px;font-weight:600;
   box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);
   max-width:92vw;text-align:center;line-height:1.4}
-@keyframes goalIn{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+/* [FIX 4] Animation direction updated for top position */
+@keyframes goalIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .levelup-overlay{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;cursor:pointer}
 .levelup-overlay.show{opacity:1}
 .levelup-card{background:linear-gradient(135deg,#4da6ff 0%,#8a63f2 100%);border-radius:20px;padding:40px 60px;text-align:center;transform:scale(.85);transition:transform .4s cubic-bezier(.2,.8,.2,1.3);box-shadow:0 20px 80px rgba(77,166,255,.4)}
@@ -117,6 +119,8 @@ details[open]>summary::after{content:'−'}
 .mini-timer{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;background:#111823;border:1px solid var(--accent);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600;font-family:ui-monospace,monospace;color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px}
 .mini-timer.break{border-color:var(--ok);color:var(--ok)}
 .mini-timer .dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.5s ease-in-out infinite}
+/* [FIX 1] Specificity fix: .mini-timer.hide must beat .mini-timer's display:flex */
+.mini-timer.hide{display:none}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .session-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .session-row:last-child{border-bottom:none}
@@ -232,12 +236,7 @@ const HABIT_LIBRARY = [
   { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
-/* ═══ FITNESS GOALS — rep ranges from research ═══
-   Strength: 1–5 reps, 85–100% 1RM, 3–5 min rest (Schoenfeld; Häkkinen; Rhea)
-   Hypertrophy: 6–12 reps, 65–80% 1RM, 30–90 s rest (Schoenfeld 2014/2016)
-   Endurance: 15–30 reps, 40–60% 1RM, 15–60 s rest
-   Isometrics: 30–60 s holds, 3×/week — tendon health (UC Davis; Cochrane long-hold)
-*/
+/* ═══ FITNESS GOALS — rep ranges from research ═══ */
 const FITNESS_GOALS = {
   strength: {
     label: 'Strength', short: 'Strength',
@@ -350,7 +349,7 @@ function fmtDate(ds){ const d=new Date(ds+'T00:00:00'); return d.toLocaleDateStr
 function addDaysStr(dateStr, n){ const dt = new Date(dateStr + 'T00:00:00'); dt.setDate(dt.getDate() + n); return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`; }
 function weekStartOf(dateStr){
   const dt = new Date(dateStr + 'T00:00:00');
-  const dow = (dt.getDay() + 6) % 7; // Monday = 0
+  const dow = (dt.getDay() + 6) % 7;
   dt.setDate(dt.getDate() - dow);
   return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
 }
@@ -439,7 +438,7 @@ function currentMilestoneIdx(skill){
   return -1;
 }
 
-/* ═══ LADDER TICK / UNTICK — shared by manual ticks and auto-goals ═══ */
+/* ═══ LADDER TICK / UNTICK ═══ */
 function tickLadderMilestone(skill, idx, opts){
   opts = opts || {};
   skill.ladderDone = skill.ladderDone || [];
@@ -486,14 +485,7 @@ function untickLadderMilestone(skill, idx){
   if (skill.ladderAuto) delete skill.ladderAuto[idx];
 }
 
-/* ═══ AUTO-GOAL RULES FOR FITNESS SKILLS ═══
-   Ladder indices for fitness preset:
-   0 Complete first full workout
-   1 1 week of consistent workouts
-   2 4 weeks consistent
-   3 First PR (new max)
-   5 8 weeks consistent — habit locked
-*/
+/* ═══ AUTO-GOAL RULES FOR FITNESS SKILLS ═══ */
 function fitnessGoalState(skill){
   const total = skill.workoutsCompleted || 0;
   const dates = skill.workoutDates || [];
@@ -537,8 +529,10 @@ function autoUntickFitnessGoals(skill){
     }
   });
 }
+/* [FIX 5] Dedup goal toasts — remove any existing before adding new */
 function showGoalToast(skillName, goals){
   if (!goals || !goals.length) return;
+  document.querySelectorAll('.goal-toast').forEach(e => e.remove());
   const el = document.createElement('div');
   el.className = 'goal-toast';
   el.innerHTML = `\u{1F3AF} <b>Goal achieved</b> — ${esc(skillName)}: ${goals.map(esc).join(' · ')}`;
@@ -656,7 +650,6 @@ function deriveCalisthenicsPlan(skill){
   ];
   if (maxDips > 0) all.push({ name: (hasDipBars ? 'Dips' : 'Chair dips') + sNote, sets: goal.sets, reps: repFor(maxDips), unit: 'reps' });
   if (hasBar && maxPullups > 0) all.push({ name: 'Pullups' + sNote, sets: goal.sets, reps: repFor(maxPullups), unit: 'reps' });
-  // Tendon block: 30–60 s isometric holds, 3×/week
   all.push({ name: 'Hollow hold (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   all.push({ name: 'Wall sit (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   return all.slice(0, maxExercises + 1);
@@ -1141,7 +1134,7 @@ function saveReflection(data){
   showToast('Reflection saved · +5 XP', 'var(--ok)');
 }
 
-/* ═══ QUESTS — goal sync + auto-tick ═══ */
+/* ═══ QUESTS ═══ */
 function questsForToday(){
   const day = new Date().getDay();
   const list = [];
@@ -1181,7 +1174,6 @@ function toggleQuest(quest){
     state.totalXP = Math.max(0, state.totalXP - (current.xp || 0));
     if (skill && current.skillXp !== undefined) subtractSkillXP(skill, current.skillXp);
     if (quest.kind === 'workout' && skill) skill.workoutsSinceAttempt = Math.max(0, (skill.workoutsSinceAttempt || 0) - 1);
-    // Reverse workout tracking
     if (skill && (quest.kind === 'workout' || quest.kind === 'attempt')){
       skill.workoutsCompleted = Math.max(0, (skill.workoutsCompleted || 0) - 1);
       const di = (skill.workoutDates || []).lastIndexOf(t);
@@ -1192,7 +1184,6 @@ function toggleQuest(quest){
     if (current.isFirst){
       state.firsts = state.firsts.filter(x => x !== quest.id);
     }
-    // Reverse any goals that no longer qualify
     if (skill) autoUntickFitnessGoals(skill);
     recomputeStreak();
     save();
@@ -1212,7 +1203,6 @@ function toggleQuest(quest){
       extraLogIds.push(addXP(0, `${skill.name} — Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true }));
     }
     if (quest.kind === 'workout') skill.workoutsSinceAttempt = (skill.workoutsSinceAttempt || 0) + 1;
-    // Track workouts for goal auto-tick
     if (quest.kind === 'workout' || quest.kind === 'attempt'){
       skill.workoutsCompleted = (skill.workoutsCompleted || 0) + 1;
       skill.workoutDates = skill.workoutDates || [];
@@ -1220,7 +1210,6 @@ function toggleQuest(quest){
       if (quest.kind === 'attempt') skill.attemptCount = (skill.attemptCount || 0) + 1;
     }
   }
-  // Auto-tick goals
   const goalsAchieved = skill ? autoTickFitnessGoals(skill) : [];
   state.quests[t][quest.id] = { logId, extraLogIds, xp: awardedXp, skillXp, isFirst };
   save();
@@ -2152,14 +2141,12 @@ function openSkillDetailModal(skill){
       <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Locked by commitment.</span>`}
     </div>
   `);
-  // Goal selector
   const mGoal = document.querySelector('[data-m-goal]');
   if (mGoal) mGoal.onchange = () => {
     skill.config.goal = mGoal.value;
     save();
     openSkillDetailModal(skill);
   };
-  // Workout schedule handlers
   document.querySelectorAll('[data-mday]').forEach(btn => {
     btn.onclick = () => {
       const d = parseInt(btn.dataset.mday, 10);
@@ -2184,7 +2171,6 @@ function openSkillDetailModal(skill){
     save();
     openSkillDetailModal(skill);
   };
-  // Ladder handlers
   document.querySelectorAll('[data-ms]').forEach(el => {
     el.onclick = () => {
       const [sid, i] = el.dataset.ms.split('|');

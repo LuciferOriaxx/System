@@ -434,7 +434,19 @@ function currentMilestoneIdx(skill){
   return -1;
 }
 
-/* ═══ LADDER TICK / UNTICK ═══ */
+/* ═══ LADDER TICK / UNTICK ═══
+   Milestone skill XP is scaled so that completing the full ladder lands the
+   skill at level 50 (S rank). The total across all milestones is ~12,500 XP
+   which is just over the 12,250 required for level 50. Weight rises slightly
+   across the ladder so early milestones feel achievable and later ones feel
+   meaningful, but any ladder length reaches S when fully completed. */
+function milestoneSkillXP(skill, idx){
+  const L = (skill.ladder || []).length || 15;
+  const T = 12500;
+  const weight = 1.5 + idx * 0.15;
+  const sumWeights = 1.5 * L + 0.075 * L * (L - 1);
+  return Math.round(T * weight / sumWeights);
+}
 function tickLadderMilestone(skill, idx, opts){
   opts = opts || {};
   skill.ladderDone = skill.ladderDone || [];
@@ -442,7 +454,7 @@ function tickLadderMilestone(skill, idx, opts){
   skill.ladderLogIds = skill.ladderLogIds || {};
   skill.ladderDone.push(idx);
   const xp = 50 + idx * 10;
-  const sxp = 100 + idx * idx * 4;
+  const sxp = milestoneSkillXP(skill, idx);
   const logId = addXP(xp, `${skill.name}: ${skill.ladder[idx]}`, skill.id, { finished: true });
   const oldRank = rankOf(skill.level);
   addSkillXP(skill, sxp);
@@ -474,11 +486,32 @@ function untickLadderMilestone(skill, idx){
     if (entry){
       state.totalXP = Math.max(0, state.totalXP - entry.xp);
       state.log = state.log.filter(e => e.id !== entry.id);
-      subtractSkillXP(skill, 100 + idx * idx * 4);
+      subtractSkillXP(skill, milestoneSkillXP(skill, idx));
     }
   }
   skill.ladderDone = (skill.ladderDone || []).filter(x => x !== idx);
   if (skill.ladderAuto) delete skill.ladderAuto[idx];
+}
+
+/* Retroactive top-up for saves made under the old (lower) milestone XP
+   formula. Called from migrateSkill so users who progressed before this
+   change are brought up to parity — completing the ladder will now always
+   reach S rank. */
+function recalcMilestoneXP(skill){
+  if (!skill || !skill.ladderLogIds) return;
+  let deficit = 0;
+  Object.keys(skill.ladderLogIds).forEach(idxStr => {
+    const idx = parseInt(idxStr, 10);
+    const rec = skill.ladderLogIds[idx];
+    if (!rec) return;
+    const oldXp = rec.skillXp || 0;
+    const newXp = milestoneSkillXP(skill, idx);
+    if (newXp > oldXp){
+      deficit += newXp - oldXp;
+      rec.skillXp = newXp;
+    }
+  });
+  if (deficit > 0) addSkillXP(skill, deficit);
 }
 
 /* ═══ AUTO-GOAL RULES FOR FITNESS SKILLS ═══
@@ -1228,7 +1261,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 25, onboarded: false, name: '', totalXP: 0,
+    v: 26, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -1320,6 +1353,8 @@ function migrateSkill(s){
       && (!s.ladderDone || s.ladderDone.length === 0)){
     s.ladder = [...DETAIL_LADDERS[s.subtype][s.detail]];
   }
+  // Top up milestone XP for saves made under the old (lower) formula
+  recalcMilestoneXP(s);
   return s;
 }
 function save(){
@@ -2751,7 +2786,7 @@ function openSkillDetailModal(skill){
   const levelAfter = [];
   let cumXp = 0;
   for (let i = 0; i < skill.ladder.length; i++){
-    cumXp += 100 + i*i*4;
+    cumXp += milestoneSkillXP(skill, i);
     let lv = 1, xp = cumXp;
     while (lv < 50 && xp >= skillXpForLevel(lv)){ xp -= skillXpForLevel(lv); lv++; }
     levelAfter.push(lv);

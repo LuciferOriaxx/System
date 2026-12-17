@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e14">
 <title>The System</title>
+<!-- [PWA] manifest + iOS standalone hints -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="System">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <style>
 :root{--bg:#0a0e14;--panel:#111823;--line:#1d2836;--txt:#c8d4e4;--dim:#6b7c93;
   --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff}
@@ -586,9 +593,7 @@ const LADDER_PRESETS = {
   custom: ['Start','First 10 hours of practice','30 hours of practice','50 hours of practice','100 hours — measurable improvement','200 hours — solid foundation','500 hours — intermediate','1000 hours — advanced','Mastery']
 };
 
-/* ═══ DETAIL-SPECIFIC LADDERS ═══
-   Where the "detail" choice meaningfully changes the roadmap, the ladder
-   is defined here. Falls back to LADDER_PRESETS[subtype] when not present. */
+/* ═══ DETAIL-SPECIFIC LADDERS ═══ */
 const DETAIL_LADDERS = {
   coding: {
     'Mobile apps': [
@@ -3283,6 +3288,14 @@ if (state.onboarded) {
   checkLevelUp();
 }
 render();
+</script>
+<!-- [PWA] service worker registration -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed', err));
+  });
+}
 </script>
 </body>
 </html>

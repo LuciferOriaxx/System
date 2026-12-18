@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e14">
 <title>The System</title>
-<!-- [PWA] manifest + iOS standalone hints -->
 <link rel="manifest" href="./manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -89,12 +88,7 @@ details[open]>summary::after{content:'−'}
 .day-picker button{min-height:40px;padding:6px 2px;font-size:11px;font-weight:700;letter-spacing:.05em}
 .levelup-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-.goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;
-  padding:12px 18px;border-radius:12px;
-  background:linear-gradient(135deg,rgba(255,200,87,.2),rgba(255,143,63,.12));
-  border:1px solid rgba(255,200,87,.55);color:var(--gold);font-size:13px;font-weight:600;
-  box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);
-  max-width:92vw;text-align:center;line-height:1.4}
+.goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,rgba(255,200,87,.2),rgba(255,143,63,.12));border:1px solid rgba(255,200,87,.55);color:var(--gold);font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);max-width:92vw;text-align:center;line-height:1.4}
 @keyframes goalIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .levelup-overlay{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;cursor:pointer}
 .levelup-overlay.show{opacity:1}
@@ -338,6 +332,135 @@ const STAT_TESTS = {
   }
 };
 
+/* ═══ EXERCISE PROGRESSIONS — science-based named variations ═══
+   Each pattern is a ladder from beginner to elite. Based on the user's
+   STR stat tier, we pick the highest variation they can reasonably do.
+   Each entry: [minTier, exerciseName] */
+const EXERCISE_PROGRESSIONS = {
+  push_h: { l: [
+    [5,'Wall pushups'],[8,'Incline pushups'],[12,'Knee pushups'],[18,'Standard pushups'],
+    [24,'Wide-grip pushups'],[30,'Diamond pushups'],[38,'Archer pushups'],
+    [48,'Pseudo planche pushups'],[58,'One-arm pushups (assisted)'],[70,'One-arm pushups']
+  ]},
+  push_v: { l: [
+    [18,'Pike pushups'],[26,'Elevated pike pushups'],[34,'Wall handstand pushup negatives'],
+    [42,'Wall handstand pushups'],[58,'Freestanding handstand pushups']
+  ]},
+  pull: { l: [
+    [5,'Incline table rows'],[10,'Table rows'],[18,'Negative pull-ups'],[22,'Band-assisted pull-ups'],
+    [28,'Chin-ups'],[34,'Standard pull-ups'],[42,'Wide-grip pull-ups'],[52,'Archer pull-ups'],
+    [62,'One-arm pull-up negatives'],[75,'One-arm pull-up']
+  ]},
+  squat: { l: [
+    [5,'Wall sit'],[8,'Chair-assisted squats'],[12,'Bodyweight squats'],[18,'Deep full-ROM squats'],
+    [24,'Tempo squats (3s down)'],[30,'Bulgarian split squats'],[38,'Cossack squats'],
+    [46,'Pistol squat progressions'],[56,'Pistol squats'],[66,'Shrimp squats']
+  ]},
+  hinge: { l: [
+    [5,'Hip bridge'],[12,'Single-leg glute bridge'],[22,'Nordic curl negatives'],
+    [32,'Assisted Nordic curls'],[45,'Nordic curls']
+  ]},
+  core: { l: [
+    [5,'Dead bug'],[10,'Plank'],[15,'Side plank'],[20,'Hollow hold'],[28,'Tuck L-sit'],
+    [36,'L-sit'],[46,'V-sit'],[56,'Dragon flag negatives'],[66,'Dragon flag']
+  ]}
+};
+
+/* ═══ QUEST POOLS — rotating guided quests ═══ */
+const QUEST_POOLS = {
+  art: {
+    s: ['a lion on a cliff','a decrepit house','a character portrait','a still life of fruit',
+        'a mountain vista','a hand study','a sleeping cat','an old oak tree','a street market',
+        'a stranger\u2019s portrait','a seascape at dawn','a bouquet of wildflowers',
+        'an interior with window light','a knight in armor','a bare tree in winter',
+        'a bird in flight','a vintage car','a treehouse','a bridge over a river',
+        'a teacup and saucer','a burning candle','a folded cloth','a fallen leaf','a broken statue'],
+    st: ['realistic','anime','architectural','cartoon','impressionistic','minimalist',
+         'anatomical','loose gesture','detailed study','line only','charcoal shading','ink wash'],
+    xp: 4
+  },
+  cooking: {
+    d: ['a loaf of wholemeal bread','a banana cake','a simple tomato soup','a classic omelette',
+        'a bowl of ramen','shepherd\u2019s pie','a chocolate mousse','a vegetable stir-fry',
+        'a curry from scratch','fresh pasta from scratch','a batch of scones','a roast chicken',
+        'a mushroom risotto','a pizza from dough','a jar of pickles','a quiche lorraine',
+        'a beef stew','a stack of pancakes','a fresh salad with homemade dressing',
+        'a batch of chocolate chip cookies','soft-boiled eggs with toast','a poached fish fillet',
+        'a vegetable tagine','a batch of dumplings','a simple flatbread'],
+    xp: 4
+  },
+  instrument: {
+    t: ['practice scales in all 12 keys','learn one new chord voicing','play a full song end-to-end',
+        'work on one difficult passage slowly','sight-read something new',
+        'improvise over a backing track','learn a piece by ear','practice dynamics (soft to loud)',
+        'work on finger independence','learn a new technique from a tutorial',
+        'record yourself and listen back','play with a metronome at a slower tempo',
+        'learn 3 new songs from a single artist','transcribe a solo you admire',
+        'practice clean transitions between chords'],
+    xp: 3
+  },
+  publicspeaking: {
+    t: ['why curiosity beats talent','a mistake that taught you something','the case for slow mornings',
+        'what your hometown taught you','the future of your industry','a book that changed your mind',
+        'the best advice you ignored','why you love a specific hobby','a person you admire and why',
+        'the thing you\u2019d change about school','your most useful habit','a small kindness that mattered'],
+    xp: 3
+  },
+  writing: {
+    s: ['a door that shouldn\u2019t be there','a stranger on a train','the last day of summer',
+        'a letter never sent','a conversation overheard','the object on the mantelpiece',
+        'a childhood memory','a moment of silence','an unexpected visitor','a crossroads',
+        'a small betrayal','a found photograph','the sound of rain','a decision to leave',
+        'a first meeting','a final goodbye'],
+    xp: 5
+  },
+  coding: {
+    c: ['build a to-do app','write a script that renames files in bulk','clone a simple calculator',
+        'create a weather widget using a free API','build a markdown editor',
+        'write a unit-test suite for an existing project','build a chess game','create a URL shortener',
+        'build a personal portfolio site','make a Pomodoro timer',
+        'write a CLI tool that does one useful thing','clone a classic game (snake, tetris)',
+        'build a personal RSS reader','make an expense tracker','write a browser extension',
+        'build a quiz app'],
+    xp: 6
+  },
+  business: {
+    t: ['write a one-page offer for your service','interview one potential customer',
+        'research 3 competitors','draft a landing page','send 5 cold outreach messages',
+        'write a case study from a past project','set up a simple booking system',
+        'draft a customer onboarding email','analyze last week\u2019s numbers','test one pricing change',
+        'post a testimonial or review','ask a customer for feedback',
+        'document a repeatable process','plan a small experiment'],
+    xp: 5
+  },
+  engineering: {
+    c: ['solve a problem from a textbook chapter','work through a worked example',
+        'derive a key formula from first principles','build a small physical model or simulation',
+        'draft a diagram of the system','write up the solution in your own words',
+        'find a real-world failure case and analyze it','compare two competing design approaches',
+        'run an experiment or simulation','make a bill of materials or spec sheet',
+        'review a datasheet and summarize it','sketch a modified design',
+        'implement a small simulation in code','read one paper or standard section'],
+    xp: 5
+  },
+  language: {
+    t: ['ordering at a caf\u00e9','asking for directions','talking about your day',
+        'introducing your family','describing the weather','talking about hobbies',
+        'buying a train ticket','booking a hotel room','making small talk at work',
+        'discussing weekend plans','narrating a short story','asking about someone\u2019s weekend',
+        'apologizing and thanking','talking about the past','describing food you like'],
+    xp: 3
+  },
+  reading: {
+    f: ['taking notes on argument structure','character arcs and motivations',
+        'noting unfamiliar words','sketching the setting','tracking themes','recording questions',
+        'comparing to something you know','noticing the author\u2019s style',
+        'summarizing in your own words','highlighting striking passages',
+        'thinking about the intended audience','sketching a timeline of events'],
+    xp: 5
+  }
+};
+
 /* ═══ HELPERS ═══ */
 const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const pad = n => String(n).padStart(2, '0');
@@ -441,12 +564,7 @@ function currentMilestoneIdx(skill){
   return -1;
 }
 
-/* ═══ LADDER TICK / UNTICK ═══
-   Milestone skill XP is scaled so that completing the full ladder lands the
-   skill at level 50 (S rank). The total across all milestones is ~12,500 XP
-   which is just over the 12,250 required for level 50. Weight rises slightly
-   across the ladder so early milestones feel achievable and later ones feel
-   meaningful, but any ladder length reaches S when fully completed. */
+/* ═══ LADDER TICK / UNTICK ═══ */
 function milestoneSkillXP(skill, idx){
   const L = (skill.ladder || []).length || 15;
   const T = 12500;
@@ -499,11 +617,6 @@ function untickLadderMilestone(skill, idx){
   skill.ladderDone = (skill.ladderDone || []).filter(x => x !== idx);
   if (skill.ladderAuto) delete skill.ladderAuto[idx];
 }
-
-/* Retroactive top-up for saves made under the old (lower) milestone XP
-   formula. Called from migrateSkill so users who progressed before this
-   change are brought up to parity — completing the ladder will now always
-   reach S rank. */
 function recalcMilestoneXP(skill){
   if (!skill || !skill.ladderLogIds) return;
   let deficit = 0;
@@ -521,8 +634,7 @@ function recalcMilestoneXP(skill){
   if (deficit > 0) addSkillXP(skill, deficit);
 }
 
-/* ═══ AUTO-GOAL RULES FOR FITNESS SKILLS ═══
-   Ladder indices 0, 1, 2, 3, 5 are used across all fitness detail ladders. */
+/* ═══ AUTO-GOAL FOR FITNESS SKILLS ═══ */
 function fitnessGoalState(skill){
   const total = skill.workoutsCompleted || 0;
   const dates = skill.workoutDates || [];
@@ -596,417 +708,40 @@ const LADDER_PRESETS = {
 /* ═══ DETAIL-SPECIFIC LADDERS ═══ */
 const DETAIL_LADDERS = {
   coding: {
-    'Mobile apps': [
-      'Pick a framework — React Native, Flutter, SwiftUI, or Kotlin',
-      'Hello world app that runs on a phone',
-      'App with 2+ screens and navigation',
-      'Local data persistence — save and load state',
-      'Handle user input — forms, keyboards, validation',
-      'Call a remote API and render the response',
-      'Auth — sign up, sign in, sign out',
-      'Push notifications working',
-      'First app on TestFlight or Play Console internal track',
-      'First app published to a store',
-      'First 10 downloads',
-      'First review or rating from a user',
-      'Paid app or in-app purchase working',
-      'First \u00A3 earned from an app',
-      '100+ downloads',
-      'Ship a second app',
-      '1,000+ downloads or users',
-      'Mentor someone else',
-      'App earns enough to cover its costs',
-      'Something you built is used by many'
-    ],
-    'Game development': [
-      'Pick an engine — Unity, Godot, Unreal, or a web framework',
-      'Hello world — a shape on screen that responds to input',
-      'First playable character that moves',
-      'Camera that follows the player',
-      'First collision — the player hits a wall',
-      'Enemies or obstacles that can hurt the player',
-      'Score or health system that works',
-      'First level or stage that\u2019s completable',
-      'Title screen + game over screen',
-      'Sound effects and basic music',
-      'Polish pass — particles, animation, juice',
-      'Ship a demo to itch.io',
-      '10 people have played your game',
-      'First 100 plays',
-      'A second game or major expansion',
-      'Game jam participation',
-      'Paid game or "name your price" — first \u00A3 earned',
-      'Steam or console release',
-      '1,000 plays',
-      'A game others consider finished'
-    ],
-    'Data science': [
-      'Python basics — pandas, numpy',
-      'Load and clean a real dataset',
-      'Plot something that shows a real finding',
-      'Complete a Jupyter notebook end to end',
-      'Statistics refresher — distributions, hypothesis tests',
-      'First regression or classification model',
-      'Cross-validation and metrics understanding',
-      'Feature engineering basics',
-      'Build and deploy a chart or dashboard',
-      'Read a paper and implement its method',
-      'Complete one online course (fast.ai, Coursera ML)',
-      'Kaggle competition submission',
-      'Top 50% in a Kaggle competition',
-      'Build a model that solves a real problem',
-      'Get feedback from a professional',
-      'Share your work publicly (blog, GitHub)',
-      'First paid data project',
-      'Write an original analysis published somewhere',
-      'Mentor someone else',
-      'Your work informs a real decision'
-    ],
-    'Automation': [
-      'Pick a language — Python, JS, or bash',
-      'Write a script that does one boring task',
-      'Add cron / scheduled execution',
-      'Interact with a file — read, transform, write',
-      'Interact with an API — pull data',
-      'Interact with an API — send data',
-      'Handle errors gracefully',
-      'Scrape a page you visit often',
-      'Send yourself a notification, email, or Slack message',
-      'Build a tool someone else uses once',
-      'Build a tool you use weekly',
-      '10 automations running reliably',
-      'Save 5+ hours/week with scripts',
-      'Ship a small CLI or browser extension',
-      'Contribute to an open-source automation tool',
-      'Publish your automation as a package',
-      'First person pays you to automate something',
-      'Mentor someone else',
-      '100+ hours saved by your automation',
-      'Retire a tool because you no longer need it'
-    ]
+    'Web development': LADDER_PRESETS.coding,
+    'Mobile apps': ['Pick a framework — React Native, Flutter, SwiftUI, or Kotlin','Hello world app that runs on a phone','App with 2+ screens and navigation','Local data persistence — save and load state','Handle user input — forms, keyboards, validation','Call a remote API and render the response','Auth — sign up, sign in, sign out','Push notifications working','First app on TestFlight or Play Console internal track','First app published to a store','First 10 downloads','First review or rating from a user','Paid app or in-app purchase working','First \u00A3 earned from an app','100+ downloads','Ship a second app','1,000+ downloads or users','Mentor someone else','App earns enough to cover its costs','Something you built is used by many'],
+    'Game development': ['Pick an engine — Unity, Godot, Unreal, or a web framework','Hello world — a shape on screen that responds to input','First playable character that moves','Camera that follows the player','First collision — the player hits a wall','Enemies or obstacles that can hurt the player','Score or health system that works','First level or stage that\u2019s completable','Title screen + game over screen','Sound effects and basic music','Polish pass — particles, animation, juice','Ship a demo to itch.io','10 people have played your game','First 100 plays','A second game or major expansion','Game jam participation','Paid game or "name your price" — first \u00A3 earned','Steam or console release','1,000 plays','A game others consider finished'],
+    'Data science': ['Python basics — pandas, numpy','Load and clean a real dataset','Plot something that shows a real finding','Complete a Jupyter notebook end to end','Statistics refresher — distributions, hypothesis tests','First regression or classification model','Cross-validation and metrics understanding','Feature engineering basics','Build and deploy a chart or dashboard','Read a paper and implement its method','Complete one online course (fast.ai, Coursera ML)','Kaggle competition submission','Top 50% in a Kaggle competition','Build a model that solves a real problem','Get feedback from a professional','Share your work publicly (blog, GitHub)','First paid data project','Write an original analysis published somewhere','Mentor someone else','Your work informs a real decision'],
+    'Automation': ['Pick a language — Python, JS, or bash','Write a script that does one boring task','Add cron / scheduled execution','Interact with a file — read, transform, write','Interact with an API — pull data','Interact with an API — send data','Handle errors gracefully','Scrape a page you visit often','Send yourself a notification, email, or Slack message','Build a tool someone else uses once','Build a tool you use weekly','10 automations running reliably','Save 5+ hours/week with scripts','Ship a small CLI or browser extension','Contribute to an open-source automation tool','Publish your automation as a package','First person pays you to automate something','Mentor someone else','100+ hours saved by your automation','Retire a tool because you no longer need it'],
+    'Full-stack': ['One static page live (HTML+CSS)','JS basics — variables, functions, loops','First interactive page (DOM, events)','Backend basics — write a simple API','Database — design a schema, query it','Full-stack project — front + back + DB, deployed','User auth working end-to-end','First real user of your app','Payment or email integration working','TypeScript across the stack','Tests and CI/CD in place','Onboard another developer','Open source contribution','Mentor someone else','Something you built is used by many']
   },
   business: {
-    'Freelancing': [
-      'Pick a service you can deliver — design, dev, writing, consulting',
-      'One-page offer — what you do, who for, price',
-      'Portfolio site or profile live',
-      'First 10 outreach — people you know',
-      '10 more outreach — strangers',
-      'First enquiry',
-      'First paying client',
-      'Deliver the work on time and well',
-      'First testimonial or review',
-      '\u00A3500 / 3 months',
-      '3 happy clients',
-      'Written case study',
-      '\u00A31,000 / 3 months',
-      'Raise prices',
-      '\u00A32,000 / 3 months',
-      'Referrals flowing in',
-      '\u00A33,000 / 3 months',
-      'Retainer client (recurring)',
-      '\u00A35,000 / 3 months',
-      'Turn down work that doesn\u2019t fit',
-      '\u00A310,000 / 3 months',
-      'Retire a client (not because they fired you)',
-      'Publish your process',
-      'Teach someone else'
-    ],
-    'E-commerce': [
-      'Product idea — validate with 10 people',
-      'Find a supplier (AliExpress, FBA, print-on-demand)',
-      'Sample product in hand',
-      'Store set up — Shopify, WooCommerce, or equivalent',
-      '5 good product photos',
-      'Product page that converts',
-      'First sale',
-      'Reviews on first 5 customers',
-      '10 orders',
-      '50 orders',
-      '100 orders',
-      'Positive unit economics (each sale makes \u00A3)',
-      'Repeat customer',
-      'First \u00A3100 profit',
-      'First \u00A31,000 profit',
-      'Ad or organic channel that consistently converts',
-      '\u00A35,000 revenue',
-      'Product line expanded',
-      '\u00A310,000 revenue',
-      '500+ orders',
-      'Product is profitable at scale'
-    ],
-    'Consulting': [
-      'Niche chosen — what specific problem you solve',
-      'One-page offer + price',
-      'First 5 outreach conversations',
-      'First enquiry',
-      'First paying client',
-      'First case study',
-      'First referral',
-      'First \u00A31,000 from consulting',
-      'Two complementary offerings',
-      '\u00A32,000 / 3 months',
-      'First retainer',
-      '\u00A35,000 / 3 months',
-      'Speak at a meetup or conference',
-      'Write a piece published somewhere real',
-      '\u00A310,000 / 3 months',
-      'Hire a contractor',
-      '\u00A320,000 / 3 months',
-      'Recognised as an expert',
-      'Turn down work that doesn\u2019t fit',
-      'Teach someone else'
-    ],
-    'Local service': [
-      'Pick a service — tutoring, cleaning, gardening, etc.',
-      'First flyer / listing',
-      'First 10 people know you exist',
-      'First enquiry',
-      'First paying customer',
-      '5 happy customers',
-      '10 happy customers',
-      'First referral',
-      'Repeat customers are the norm',
-      'Hire a helper',
-      'Consistent schedule and pricing',
-      '20 regular customers',
-      'Earn enough to quit a part-time job',
-      'Second person hired',
-      '\u00A33,000 / 3 months from the service',
-      'Van or equipment paid off',
-      '50 regular customers',
-      '\u00A35,000 / 3 months',
-      'Passive via systems — no longer required day-to-day',
-      'Sell the business or expand to another city'
-    ],
-    'Content / creator': [
-      'Pick a platform — YouTube, TikTok, blog, podcast, newsletter',
-      'Publish your first piece',
-      'Publish 5 pieces',
-      'Publish 10 pieces',
-      'Find your niche / format',
-      '100 subscribers or followers',
-      '1,000 subscribers',
-      'Consistent publishing cadence (weekly)',
-      '10,000 subscribers',
-      'First collaboration',
-      'First monetisation — ads, sponsorships, or paid product',
-      'First \u00A3 from content',
-      '100 true fans (readers / listeners / viewers)',
-      '500 true fans',
-      'First sponsorship deal',
-      'First product sold to your audience',
-      'Consistent \u00A3 per month from content',
-      '50,000 subscribers or followers',
-      'Known name in your niche',
-      'Teach or coach others who want to do what you do'
-    ]
+    'Freelancing': ['Pick a service you can deliver — design, dev, writing, consulting','One-page offer — what you do, who for, price','Portfolio site or profile live','First 10 outreach — people you know','10 more outreach — strangers','First enquiry','First paying client','Deliver the work on time and well','First testimonial or review','\u00A3500 / 3 months','3 happy clients','Written case study','\u00A31,000 / 3 months','Raise prices','\u00A32,000 / 3 months','Referrals flowing in','\u00A33,000 / 3 months','Retainer client (recurring)','\u00A35,000 / 3 months','Turn down work that doesn\u2019t fit','\u00A310,000 / 3 months','Retire a client (not because they fired you)','Publish your process','Teach someone else'],
+    'E-commerce': ['Product idea — validate with 10 people','Find a supplier (AliExpress, FBA, print-on-demand)','Sample product in hand','Store set up — Shopify, WooCommerce, or equivalent','5 good product photos','Product page that converts','First sale','Reviews on first 5 customers','10 orders','50 orders','100 orders','Positive unit economics (each sale makes \u00A3)','Repeat customer','First \u00A3100 profit','First \u00A31,000 profit','Ad or organic channel that consistently converts','\u00A35,000 revenue','Product line expanded','\u00A310,000 revenue','500+ orders','Product is profitable at scale'],
+    'SaaS': ['One-sentence idea for a software product','10 customer interviews done','One-page specification written','First prototype of the UI','Working login + database','First core feature working end-to-end','Beta users (5) trying it','Beta users (20) trying it','First paying customer','10 paying customers','Repeatable acquisition channel','First hire (contractor or engineer)','\u00A35k / 3 months recurring','\u00A310k / 3 months recurring','First self-sustaining business'],
+    'Consulting': ['Niche chosen — what specific problem you solve','One-page offer + price','First 5 outreach conversations','First enquiry','First paying client','First case study','First referral','First \u00A31,000 from consulting','Two complementary offerings','\u00A32,000 / 3 months','First retainer','\u00A35,000 / 3 months','Speak at a meetup or conference','Write a piece published somewhere real','\u00A310,000 / 3 months','Hire a contractor','\u00A320,000 / 3 months','Recognised as an expert','Turn down work that doesn\u2019t fit','Teach someone else'],
+    'Local service': ['Pick a service — tutoring, cleaning, gardening, etc.','First flyer / listing','First 10 people know you exist','First enquiry','First paying customer','5 happy customers','10 happy customers','First referral','Repeat customers are the norm','Hire a helper','Consistent schedule and pricing','20 regular customers','Earn enough to quit a part-time job','Second person hired','\u00A33,000 / 3 months from the service','Van or equipment paid off','50 regular customers','\u00A35,000 / 3 months','Passive via systems — no longer required day-to-day','Sell the business or expand to another city'],
+    'Content / creator': ['Pick a platform — YouTube, TikTok, blog, podcast, newsletter','Publish your first piece','Publish 5 pieces','Publish 10 pieces','Find your niche / format','100 subscribers or followers','1,000 subscribers','Consistent publishing cadence (weekly)','10,000 subscribers','First collaboration','First monetisation — ads, sponsorships, or paid product','First \u00A3 from content','100 true fans (readers / listeners / viewers)','500 true fans','First sponsorship deal','First product sold to your audience','Consistent \u00A3 per month from content','50,000 subscribers or followers','Known name in your niche','Teach or coach others who want to do what you do']
   },
   mind: {
-    'Meditation': [
-      'First 5-min sit',
-      '1 week consistent',
-      '4 weeks consistent',
-      '10-min daily sits become normal',
-      'Noticeable calm change in daily life',
-      '20-min daily sits',
-      '3 months consistent',
-      'Practice becomes automatic',
-      '6 months consistent',
-      '45-min sits',
-      '1 year consistent',
-      'Extended retreat or full day',
-      'Teach someone else',
-      'Recognised by others as calm and centred',
-      'Mastery'
-    ],
-    'Journaling': [
-      'First entry',
-      '1 week consistent',
-      '4 weeks consistent',
-      '10-min entries become normal',
-      'Noticeable insight change in daily life',
-      '20-min entries',
-      '3 months consistent',
-      'Journal becomes a place you return to',
-      '6 months consistent',
-      'Review old entries and see patterns',
-      '1 year consistent',
-      'Publish or share something derived from journaling',
-      'Extended deep dive',
-      'Teach someone else',
-      'Mastery'
-    ],
-    'Chess': [
-      'Learn the rules — move all pieces legally',
-      'Complete 10 puzzles on chess.com or lichess',
-      'Play 10 games — win one',
-      'Rating established — know your level',
-      'Learn one opening for white and one for black',
-      'Complete 100 puzzles',
-      'Reach 1000 rating',
-      'Study basic endgames — K+Q, K+R',
-      'Play in one tournament (online or local)',
-      'Reach 1300 rating',
-      'Study a grandmaster\u2019s games',
-      'Reach 1500 rating',
-      'Teach someone else',
-      'Reach 1800 rating',
-      'Mastery'
-    ],
-    'Deep work': [
-      'First 25-min focus block',
-      '1 week of daily focus blocks',
-      '4 weeks consistent',
-      '45-min block, no interruptions',
-      'Noticeable focus change in daily life',
-      '90-min block',
-      '3 months consistent',
-      '2h daily deep work becomes normal',
-      '6 months consistent',
-      '3h daily deep work',
-      '1 year consistent',
-      'Eliminate all phone interruptions for a full week',
-      'Teach someone else',
-      'Recognised by others for output',
-      'Mastery'
-    ]
+    'Meditation': ['First 5-min sit','1 week consistent','4 weeks consistent','10-min daily sits become normal','Noticeable calm change in daily life','20-min daily sits','3 months consistent','Practice becomes automatic','6 months consistent','45-min sits','1 year consistent','Extended retreat or full day','Teach someone else','Recognised by others as calm and centred','Mastery'],
+    'Journaling': ['First entry','1 week consistent','4 weeks consistent','10-min entries become normal','Noticeable insight change in daily life','20-min entries','3 months consistent','Journal becomes a place you return to','6 months consistent','Review old entries and see patterns','1 year consistent','Publish or share something derived from journaling','Extended deep dive','Teach someone else','Mastery'],
+    'Chess': ['Learn the rules — move all pieces legally','Complete 10 puzzles on chess.com or lichess','Play 10 games — win one','Rating established — know your level','Learn one opening for white and one for black','Complete 100 puzzles','Reach 1000 rating','Study basic endgames — K+Q, K+R','Play in one tournament (online or local)','Reach 1300 rating','Study a grandmaster\u2019s games','Reach 1500 rating','Teach someone else','Reach 1800 rating','Mastery'],
+    'Deep work': ['First 25-min focus block','1 week of daily focus blocks','4 weeks consistent','45-min block, no interruptions','Noticeable focus change in daily life','90-min block','3 months consistent','2h daily deep work becomes normal','6 months consistent','3h daily deep work','1 year consistent','Eliminate all phone interruptions for a full week','Teach someone else','Recognised by others for output','Mastery']
   },
   fitness: {
-    'Running': [
-      'Complete first run',
-      '1 week of consistent running',
-      '4 weeks consistent',
-      'First PR (new distance or time)',
-      'Noticeable endurance gain',
-      '8 weeks consistent — habit locked',
-      'Complete a full program',
-      'Hit intermediate benchmarks (VIT 30)',
-      '6 months consistent',
-      'Hit advanced benchmarks (VIT 50)',
-      'Teach someone else a running technique',
-      'Hit elite benchmarks (VIT 70)',
-      '1 year consistent',
-      'Hit VIT 85+',
-      'Maintain consistency for 2 years'
-    ],
-    'Weightlifting': [
-      'Complete first lifting session',
-      '1 week of consistent lifting',
-      '4 weeks consistent',
-      'First PR (new max)',
-      'Noticeable strength gain',
-      '8 weeks consistent — habit locked',
-      'Complete a full program',
-      'Hit intermediate benchmarks (STR 30)',
-      '6 months consistent',
-      'Hit advanced benchmarks (STR 50)',
-      'Teach someone else a lift',
-      'Hit elite benchmarks (STR 70)',
-      '1 year consistent',
-      'Hit STR 85+',
-      'Maintain consistency for 2 years'
-    ],
-    'Yoga': [
-      'Complete first full session',
-      '1 week of consistent practice',
-      '4 weeks consistent',
-      'First PR (new held pose or duration)',
-      'Noticeable flexibility gain',
-      '8 weeks consistent — habit locked',
-      'Complete a full program',
-      'Hit intermediate benchmarks (AGI 30)',
-      '6 months consistent',
-      'Hit advanced benchmarks (AGI 50)',
-      'Teach someone else a pose',
-      'Hit elite benchmarks (AGI 70)',
-      '1 year consistent',
-      'Hit AGI 85+',
-      'Maintain consistency for 2 years'
-    ],
-    'Pilates': [
-      'Complete first full session',
-      '1 week of consistent practice',
-      '4 weeks consistent',
-      'First PR (new held pose or duration)',
-      'Noticeable core strength gain',
-      '8 weeks consistent — habit locked',
-      'Complete a full program',
-      'Hit intermediate benchmarks (AGI 30)',
-      '6 months consistent',
-      'Hit advanced benchmarks (AGI 50)',
-      'Teach someone else a movement',
-      'Hit elite benchmarks (AGI 70)',
-      '1 year consistent',
-      'Hit AGI 85+',
-      'Maintain consistency for 2 years'
-    ]
+    'Running': ['Complete first run','1 week of consistent running','4 weeks consistent','First PR (new distance or time)','Noticeable endurance gain','8 weeks consistent — habit locked','Complete a full program','Hit intermediate benchmarks (VIT 30)','6 months consistent','Hit advanced benchmarks (VIT 50)','Teach someone else a running technique','Hit elite benchmarks (VIT 70)','1 year consistent','Hit VIT 85+','Maintain consistency for 2 years'],
+    'Weightlifting': ['Complete first lifting session','1 week of consistent lifting','4 weeks consistent','First PR (new max)','Noticeable strength gain','8 weeks consistent — habit locked','Complete a full program','Hit intermediate benchmarks (STR 30)','6 months consistent','Hit advanced benchmarks (STR 50)','Teach someone else a lift','Hit elite benchmarks (STR 70)','1 year consistent','Hit STR 85+','Maintain consistency for 2 years'],
+    'Yoga': ['Complete first full session','1 week of consistent practice','4 weeks consistent','First PR (new held pose or duration)','Noticeable flexibility gain','8 weeks consistent — habit locked','Complete a full program','Hit intermediate benchmarks (AGI 30)','6 months consistent','Hit advanced benchmarks (AGI 50)','Teach someone else a pose','Hit elite benchmarks (AGI 70)','1 year consistent','Hit AGI 85+','Maintain consistency for 2 years'],
+    'Pilates': ['Complete first full session','1 week of consistent practice','4 weeks consistent','First PR (new held pose or duration)','Noticeable core strength gain','8 weeks consistent — habit locked','Complete a full program','Hit intermediate benchmarks (AGI 30)','6 months consistent','Hit advanced benchmarks (AGI 50)','Teach someone else a movement','Hit elite benchmarks (AGI 70)','1 year consistent','Hit AGI 85+','Maintain consistency for 2 years'],
+    'Calisthenics': ['Complete first full workout','1 week of consistent workouts','4 weeks consistent','First strict pull-up','First 10 strict pushups','8 weeks consistent — habit locked','First 3 pull-ups in a row','First 20 pushups in a row','6 months consistent','Hit STR 30','First muscle-up or L-sit','Hit STR 50','1 year consistent','Hit STR 85+','Maintain consistency for 2 years'],
+    'Mixed fitness': ['Complete first full workout','1 week of consistent workouts','4 weeks consistent','First PR in any modality','Noticeable fitness gain','8 weeks consistent — habit locked','Complete a full program','Hit 3 stat 30s (STR, AGI, VIT)','6 months consistent','Hit 3 stat 50s','Try something new (sport, class, or style)','Hit 3 stat 70s','1 year consistent','Hit 3 stat 85s','Maintain consistency for 2 years']
   },
   engineering: {
-    'Civil': [
-      'Statics & dynamics — free-body diagrams and basic problems',
-      'Mechanics of materials — stress, strain, bending, torsion',
-      'Engineering materials — concrete, steel, timber properties',
-      'Applied mathematics — calculus, linear algebra, differential equations',
-      'Structural analysis — beams, trusses, frames',
-      'Fluid mechanics — hydrostatics, Bernoulli, pipe flow',
-      'Thermofluids — heat transfer basics, thermodynamics laws',
-      'Geotechnics — soil classification, bearing capacity',
-      'Computing — Python or MATLAB for a real problem',
-      'CAD — model a building element in AutoCAD or Revit',
-      'Design a small structural element to code',
-      'Sustainability & codes — Eurocodes, embodied carbon',
-      'Portfolio project to professional standard',
-      'Teach or tutor someone on a topic you\u2019ve learned'
-    ],
-    'Mechanical': [
-      'Statics & dynamics — free-body diagrams and basic problems',
-      'Mechanics of materials — stress, strain, bending, torsion',
-      'Engineering materials — metals, polymers, ceramics',
-      'Applied mathematics — calculus, linear algebra, differential equations',
-      'Thermodynamics — laws, cycles, entropy',
-      'Fluid mechanics — pipe flow, pumps, Bernoulli',
-      'Heat transfer — conduction, convection, radiation',
-      'Machine design — gears, bearings, shafts, joints',
-      'Manufacturing processes — turning, milling, casting',
-      'Computing — Python or MATLAB',
-      'CAD proficiency — Fusion 360, SolidWorks or FreeCAD',
-      'Design a complete machine or system',
-      'Portfolio project to professional standard',
-      'Teach or tutor someone on a topic you\u2019ve learned'
-    ],
-    'Electrical': [
-      'Circuit theory — Ohm, Kirchhoff, Thevenin, Norton',
-      'Applied mathematics — complex numbers, phasors, Laplace',
-      'Analogue electronics — diodes, transistors, op-amps',
-      'Digital electronics — logic gates, boolean algebra, adders',
-      'Electromagnetics — fields, induction, Maxwell intro',
-      'Signals & systems — Fourier, convolution, sampling',
-      'Control systems — feedback, stability, PID',
-      'Power systems — AC circuits, transformers, three-phase',
-      'Microcontrollers — Arduino or STM32 basics',
-      'Computing — Python for simulation',
-      'Design a small circuit or embedded system',
-      'PCB design — build one working board',
-      'Portfolio project to professional standard',
-      'Teach or tutor someone on a topic you\u2019ve learned'
-    ],
-    'Software': [
-      'Programming basics — pick one language and stick with it',
-      'Data structures — arrays, lists, trees, hash maps',
-      'Algorithms — sorting, searching, complexity',
-      'Paradigms — object-oriented and functional',
-      'Databases — SQL, schema design, indices',
-      'Networks — TCP/IP, HTTP, DNS',
-      'Operating systems basics — processes, memory, files',
-      'Systems design — scaling, caching, queues',
-      'Testing & quality — unit, integration, end-to-end',
-      'Version control & CI/CD',
-      'A significant project, deployed and used by others',
-      'Open source contribution — one merged pull request',
-      'Portfolio project to professional standard',
-      'Teach or tutor someone on a topic you\u2019ve learned'
-    ]
+    'Civil': ['Statics & dynamics — free-body diagrams and basic problems','Mechanics of materials — stress, strain, bending, torsion','Engineering materials — concrete, steel, timber properties','Applied mathematics — calculus, linear algebra, differential equations','Structural analysis — beams, trusses, frames','Fluid mechanics — hydrostatics, Bernoulli, pipe flow','Thermofluids — heat transfer basics, thermodynamics laws','Geotechnics — soil classification, bearing capacity','Computing — Python or MATLAB for a real problem','CAD — model a building element in AutoCAD or Revit','Design a small structural element to code','Sustainability & codes — Eurocodes, embodied carbon','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned'],
+    'Mechanical': ['Statics & dynamics — free-body diagrams and basic problems','Mechanics of materials — stress, strain, bending, torsion','Engineering materials — metals, polymers, ceramics','Applied mathematics — calculus, linear algebra, differential equations','Thermodynamics — laws, cycles, entropy','Fluid mechanics — pipe flow, pumps, Bernoulli','Heat transfer — conduction, convection, radiation','Machine design — gears, bearings, shafts, joints','Manufacturing processes — turning, milling, casting','Computing — Python or MATLAB','CAD proficiency — Fusion 360, SolidWorks or FreeCAD','Design a complete machine or system','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned'],
+    'Electrical': ['Circuit theory — Ohm, Kirchhoff, Thevenin, Norton','Applied mathematics — complex numbers, phasors, Laplace','Analogue electronics — diodes, transistors, op-amps','Digital electronics — logic gates, boolean algebra, adders','Electromagnetics — fields, induction, Maxwell intro','Signals & systems — Fourier, convolution, sampling','Control systems — feedback, stability, PID','Power systems — AC circuits, transformers, three-phase','Microcontrollers — Arduino or STM32 basics','Computing — Python for simulation','Design a small circuit or embedded system','PCB design — build one working board','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned'],
+    'Software': ['Programming basics — pick one language and stick with it','Data structures — arrays, lists, trees, hash maps','Algorithms — sorting, searching, complexity','Paradigms — object-oriented and functional','Databases — SQL, schema design, indices','Networks — TCP/IP, HTTP, DNS','Operating systems basics — processes, memory, files','Systems design — scaling, caching, queues','Testing & quality — unit, integration, end-to-end','Version control & CI/CD','A significant project, deployed and used by others','Open source contribution — one merged pull request','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned']
   }
 };
 
@@ -1017,14 +752,81 @@ function defaultLadderFor(subtype, detail){
   return LADDER_PRESETS[subtype] ? [...LADDER_PRESETS[subtype]] : LADDER_PRESETS.custom;
 }
 
-/* ═══ MILESTONE QUESTS — detail-aware ═══ */
-function generateMilestoneQuests(skill, milestoneText){
+/* ═══ MILESTONE QUESTS — pool-driven rotation ═══ */
+function questFromPool(subtype, idx, skillName){
+  const pool = QUEST_POOLS[subtype];
+  if (!pool) return null;
+  const seed = idx || 0;
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (subtype === 'art'){
+    const s = pool.s[seed % pool.s.length];
+    const st = pool.st[(seed * 7 + 3) % pool.st.length];
+    return [{ text: `${skillName}: Draw ${s} — ${st}`, xp: pool.xp }];
+  }
+  if (subtype === 'cooking'){
+    const d = pool.d[seed % pool.d.length];
+    return [{ text: `${skillName}: Cook ${d}`, xp: pool.xp }];
+  }
+  if (subtype === 'instrument'){
+    const t = pool.t[seed % pool.t.length];
+    return [{ text: `${skillName}: ${cap(t)}`, xp: pool.xp }];
+  }
+  if (subtype === 'publicspeaking'){
+    const t = pool.t[seed % pool.t.length];
+    return [
+      { text: `${skillName}: Record a 2-min speech on "${t}"`, xp: pool.xp },
+      { text: `${skillName}: Review yesterday\u2019s recording`, xp: 2 }
+    ];
+  }
+  if (subtype === 'writing'){
+    const s = pool.s[seed % pool.s.length];
+    return [{ text: `${skillName}: Write 300–500 words on ${s}`, xp: pool.xp }];
+  }
+  if (subtype === 'coding'){
+    const c = pool.c[seed % pool.c.length];
+    return [
+      { text: `${skillName}: 30 min — ${c}`, xp: pool.xp },
+      { text: `${skillName}: Read one doc or tutorial page`, xp: 2 }
+    ];
+  }
+  if (subtype === 'business'){
+    const t = pool.t[seed % pool.t.length];
+    return [
+      { text: `${skillName}: ${cap(t)}`, xp: pool.xp },
+      { text: `${skillName}: 30 min on the live business`, xp: 4 }
+    ];
+  }
+  if (subtype === 'engineering'){
+    const c = pool.c[seed % pool.c.length];
+    return [
+      { text: `${skillName}: ${cap(c)}`, xp: pool.xp },
+      { text: `${skillName}: 30 min study on current topic`, xp: 4 }
+    ];
+  }
+  if (subtype === 'language'){
+    const t = pool.t[seed % pool.t.length];
+    return [
+      { text: `${skillName}: 10 new words — theme "${t}"`, xp: pool.xp },
+      { text: `${skillName}: Practice "${t}" phrases out loud`, xp: 3 },
+      { text: `${skillName}: 5 min listening`, xp: 2 }
+    ];
+  }
+  if (subtype === 'reading'){
+    const f = pool.f[seed % pool.f.length];
+    return [
+      { text: `${skillName}: Read 30 min — focus on ${f}`, xp: pool.xp },
+      { text: `${skillName}: 3 sentences of notes`, xp: 2 }
+    ];
+  }
+  return null;
+}
+
+function generateMilestoneQuests(skill, milestoneText, idx){
+  idx = idx || 0;
   const name = skill.name, sub = skill.subtype || 'custom', detail = skill.detail || '';
-  if (sub === 'language') return [
-    { text: `${name}: 10 new words + review yesterday\u2019s`, xp: 3 },
-    { text: `${name}: 5 min listening`, xp: 2 },
-    { text: `${name}: Practice phrases out loud`, xp: 2 }
-  ];
+
+  // Detail-specific returns that override the pool (only where the detail
+  // meaningfully changes the quest)
   if (sub === 'coding'){
     if (detail === 'Game development') return [
       { text: `${name}: 30 min on your game`, xp: 6 },
@@ -1041,10 +843,6 @@ function generateMilestoneQuests(skill, milestoneText){
     if (detail === 'Mobile apps') return [
       { text: `${name}: 30 min on your app`, xp: 6 },
       { text: `${name}: Read one framework doc or tutorial page`, xp: 2 }
-    ];
-    return [
-      { text: `${name}: 30 min on your coding project`, xp: 6 },
-      { text: `${name}: Read one doc or tutorial page`, xp: 2 }
     ];
   }
   if (sub === 'business'){
@@ -1064,25 +862,7 @@ function generateMilestoneQuests(skill, milestoneText){
       { text: `${name}: 1 potential client conversation`, xp: 5 },
       { text: `${name}: Deliver or improve your offer`, xp: 5 }
     ];
-    return [
-      { text: `${name}: 1 customer or client conversation`, xp: 5 },
-      { text: `${name}: 30 min on the live business`, xp: 5 }
-    ];
   }
-  if (sub === 'reading') return [
-    { text: `${name}: Read 30 min, phone away`, xp: 5 },
-    { text: `${name}: 3 sentences of notes on what you read`, xp: 2 }
-  ];
-  if (sub === 'writing') return [{ text: `${name}: Write 300–500 words`, xp: 5 }];
-  if (sub === 'engineering') return [
-    { text: `${name}: 30 min study on current topic`, xp: 5 },
-    { text: `${name}: Solve 3 practice problems`, xp: 4 }
-  ];
-  if (sub === 'art') return [
-    { text: `${name}: 20 min drawing or painting`, xp: 4 },
-    { text: `${name}: Study one reference or technique`, xp: 2 }
-  ];
-  if (sub === 'instrument') return [{ text: `${name}: 15 min practice`, xp: 3 }];
   if (sub === 'mind'){
     if (detail === 'Meditation') return [{ text: `${name}: 5–10 min sit — watch the breath`, xp: 2 }];
     if (detail === 'Journaling') return [{ text: `${name}: Write one page — no editing`, xp: 3 }];
@@ -1091,16 +871,16 @@ function generateMilestoneQuests(skill, milestoneText){
       { text: `${name}: Play one focused game`, xp: 3 }
     ];
     if (detail === 'Deep work') return [{ text: `${name}: 45-min focus block, phone away`, xp: 4 }];
-    return [{ text: `${name}: 5–10 min practice`, xp: 2 }];
   }
-  if (sub === 'publicspeaking') return [
-    { text: `${name}: Record a 2-min speech`, xp: 3 },
-    { text: `${name}: Review yesterday\u2019s recording`, xp: 2 }
-  ];
-  if (sub === 'cooking') return [
-    { text: `${name}: Cook one dish from scratch`, xp: 4 },
-    { text: `${name}: Practice one technique`, xp: 3 }
-  ];
+  if (sub === 'engineering'){
+    // Engineering detail-specific quests still use pool but with engineering tasks
+  }
+
+  // Pool-based rotation for the rest
+  const poolQs = questFromPool(sub, idx, name);
+  if (poolQs) return poolQs;
+
+  // Fallback
   return [{ text: `${name}: ${milestoneText}`, xp: 5 }];
 }
 function ensureMilestoneQuests(skill){
@@ -1109,11 +889,11 @@ function ensureMilestoneQuests(skill){
   const idx = currentMilestoneIdx(skill);
   if (idx < 0) return;
   if (!skill.milestoneQuests[idx]){
-    skill.milestoneQuests[idx] = generateMilestoneQuests(skill, skill.ladder[idx]).map(q => ({ id: newId(), text: q.text, xp: q.xp }));
+    skill.milestoneQuests[idx] = generateMilestoneQuests(skill, skill.ladder[idx], idx).map(q => ({ id: newId(), text: q.text, xp: q.xp }));
   }
 }
 
-/* ═══ EXERCISE DERIVATION ═══ */
+/* ═══ EXERCISE DERIVATION — science-based progressions ═══ */
 function getSTRTest(id, fallback){
   const vals = (state.statTestValues && state.statTestValues.STR) || {};
   const v = vals[id];
@@ -1125,7 +905,17 @@ function goalOf(skill){
   const key = (skill && skill.config && skill.config.goal) || 'general';
   return FITNESS_GOALS[key] || FITNESS_GOALS.general;
 }
+function pickExerciseFromProgress(pattern, tier){
+  const p = EXERCISE_PROGRESSIONS[pattern];
+  if (!p || !p.l) return null;
+  let chosen = p.l[0];
+  for (const [minTier, name] of p.l){
+    if (tier >= minTier) chosen = [minTier, name];
+  }
+  return { name: chosen[1], tier: chosen[0] };
+}
 function deriveCalisthenicsPlan(skill){
+  const strTier = state.stats.STR || 5;
   const goalKey = (skill && skill.config && skill.config.goal) || 'general';
   const goal = FITNESS_GOALS[goalKey] || FITNESS_GOALS.general;
   const budget = state.timeBudget || 30;
@@ -1142,17 +932,27 @@ function deriveCalisthenicsPlan(skill){
   };
   const holdFor = sec => Math.max(goal.holdSec, Math.min(goal.holdSec + 30, Math.round(sec * 0.7)));
   const maxExercises = budget <= 15 ? 3 : budget <= 30 ? 4 : budget <= 45 ? 5 : 6;
-  const sNote = goalKey === 'strength' ? ' (harder variation)' : '';
-  const all = [
-    { name: 'Pushups' + sNote, sets: goal.sets, reps: repFor(maxPushups), unit: 'reps' },
-    { name: 'Squats' + sNote, sets: goal.sets, reps: repFor(maxSquats), unit: 'reps' },
-    { name: 'Plank (isometric)', sets: goal.holdSets, reps: holdFor(maxPlank), unit: 'sec' }
-  ];
-  if (maxDips > 0) all.push({ name: (hasDipBars ? 'Dips' : 'Chair dips') + sNote, sets: goal.sets, reps: repFor(maxDips), unit: 'reps' });
-  if (hasBar && maxPullups > 0) all.push({ name: 'Pullups' + sNote, sets: goal.sets, reps: repFor(maxPullups), unit: 'reps' });
-  all.push({ name: 'Hollow hold (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
-  all.push({ name: 'Wall sit (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
-  return all.slice(0, maxExercises + 1);
+
+  // Pull pattern: if no bar, cap tier so user only gets table rows (which need no bar)
+  const pullTier = hasBar ? strTier : Math.min(strTier, 15);
+
+  const push = pickExerciseFromProgress('push_h', strTier);
+  const squat = pickExerciseFromProgress('squat', strTier);
+  const core = pickExerciseFromProgress('core', strTier);
+  const vpush = strTier >= 18 ? pickExerciseFromProgress('push_v', strTier) : null;
+  const pull = pickExerciseFromProgress('pull', pullTier);
+
+  const plan = [];
+  if (push) plan.push({ name: push.name, sets: goal.sets, reps: repFor(maxPushups), unit: 'reps' });
+  if (squat) plan.push({ name: squat.name, sets: goal.sets, reps: repFor(maxSquats), unit: 'reps' });
+  if (core) plan.push({ name: core.name, sets: goal.holdSets, reps: holdFor(maxPlank), unit: 'sec' });
+  if (maxDips > 0) plan.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets: goal.sets, reps: repFor(maxDips), unit: 'reps' });
+  if (vpush) plan.push({ name: vpush.name, sets: goal.sets, reps: Math.max(3, repFor(maxPushups)), unit: 'reps' });
+  if (pull) plan.push({ name: pull.name, sets: goal.sets, reps: Math.max(2, repFor(maxPullups || 5)), unit: 'reps' });
+  // Isometric tendon block
+  plan.push({ name: 'Hollow hold (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
+  plan.push({ name: 'Wall sit (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
+  return plan.slice(0, maxExercises + 1);
 }
 function deriveWeightliftingPlan(skill){
   const cfg = skill.config || {};
@@ -1266,7 +1066,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 26, onboarded: false, name: '', totalXP: 0,
+    v: 27, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -1352,13 +1152,11 @@ function migrateSkill(s){
   if (s.subtype === 'fitness' && !s.config.goal){
     s.config.goal = defaultGoalFor(s.detail);
   }
-  // Retroactively upgrade skills with no ladder progress to the detail-specific ladder
   if (s.subtype && s.detail
       && DETAIL_LADDERS[s.subtype] && DETAIL_LADDERS[s.subtype][s.detail]
       && (!s.ladderDone || s.ladderDone.length === 0)){
     s.ladder = [...DETAIL_LADDERS[s.subtype][s.detail]];
   }
-  // Top up milestone XP for saves made under the old (lower) formula
   recalcMilestoneXP(s);
   return s;
 }
@@ -2848,7 +2646,7 @@ function openSkillDetailModal(skill){
       <div style="font-size:13px;line-height:1.8">
         ${deriveExercisesForSkill(skill).map(e => `<div class="row between"><span>${esc(e.name)}</span><span class="mono" style="color:var(--accent)">${e.sets} × ${e.reps}${e.unit==='sec'?'s':''}</span></div>`).join('')}
       </div>
-      <div class="small dim" style="margin-top:8px">Derived from your STR test values${Object.keys(state.statTestValues.STR||{}).length===0 ? ' (none entered yet — using defaults)' : ''}. Isometric holds are included 3×/week for tendon health (30–60 s each).</div>
+      <div class="small dim" style="margin-top:8px">Derived from your STR stat tier (${state.stats.STR || 5}). Progressions scale with your test scores. Isometric holds are included 3×/week for tendon health.</div>
     </div>
   ` : '';
   openModal(`
@@ -3289,7 +3087,6 @@ if (state.onboarded) {
 }
 render();
 </script>
-<!-- [PWA] service worker registration -->
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

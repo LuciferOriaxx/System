@@ -12,8 +12,24 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <style>
-:root{--bg:#0a0e14;--panel:#111823;--line:#1d2836;--txt:#c8d4e4;--dim:#6b7c93;
-  --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff}
+/* [THEME] - all theme-dependent colors are now CSS vars */
+:root{
+  --bg:#0a0e14;--panel:#111823;--line:#1d2836;--btn:#16202e;--input:#0a0e14;
+  --txt:#c8d4e4;--dim:#6b7c93;
+  --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff;
+  /* derived — auto-update with theme via color-mix */
+  --accent-bg:color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-bg2:color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-border:color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent-border2:color-mix(in srgb, var(--accent) 50%, transparent);
+  --gold-bg:color-mix(in srgb, var(--gold) 10%, transparent);
+  --gold-border:color-mix(in srgb, var(--gold) 35%, transparent);
+  --ok-bg:color-mix(in srgb, var(--ok) 10%, transparent);
+  --ok-border:color-mix(in srgb, var(--ok) 30%, transparent);
+  --danger-bg:color-mix(in srgb, var(--danger) 10%, transparent);
+  --violet-bg:color-mix(in srgb, var(--violet) 12%, transparent);
+  --violet-border:color-mix(in srgb, var(--violet) 30%, transparent);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:76px}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -25,27 +41,27 @@ h3{font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
-.bar{height:6px;background:#0a0e14;border-radius:3px;overflow:hidden;margin-top:8px}
+.bar{height:6px;background:var(--input);border-radius:3px;overflow:hidden;margin-top:8px}
 .bar>i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
-button{font:inherit;color:var(--txt);background:#16202e;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:42px}
-button:active{background:#1d2836}
+button{font:inherit;color:var(--txt);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:42px}
+button:active{background:var(--line)}
 button.primary{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
 button.ghost{background:transparent}
 button.danger{color:var(--danger)}
 button.sm{padding:6px 10px;min-height:34px;font-size:13px}
 button:disabled{opacity:.5;cursor:not-allowed}
-input,select,textarea{font:inherit;color:var(--txt);background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px;font-family:inherit}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:42px;font-family:inherit}
 input[type=checkbox],input[type=radio]{width:auto;min-height:auto;flex:0 0 auto;margin:0}
 textarea{resize:vertical;min-height:60px}
 .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1}
 .dim{color:var(--dim)}.small{font-size:12px}
 p{margin:0 0 10px 0}p:last-child{margin-bottom:0}
-.tag{font-size:11px;letter-spacing:.1em;padding:3px 8px;border-radius:4px;background:#1d2836;color:var(--dim)}
+.tag{font-size:11px;letter-spacing:.1em;padding:3px 8px;border-radius:4px;background:var(--line);color:var(--dim)}
 .chk{width:24px;height:24px;border:2px solid var(--line);border-radius:6px;flex:0 0 auto;display:grid;place-items:center;font-size:14px;cursor:pointer}
 .chk.done{background:var(--accent);border-color:var(--accent);color:#06121f}
 .stat{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .stat:last-child{border-bottom:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0d131c;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:50}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:50}
 nav button{flex:1;background:none;border:none;border-radius:0;padding:14px 2px;min-height:60px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
 nav button.active{color:var(--accent)}
 .logrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:center;gap:8px}
@@ -56,10 +72,10 @@ nav button.active{color:var(--accent)}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--panel);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .modal h2{margin-top:0;margin-bottom:16px}
-.notice{background:rgba(77,166,255,.08);border:1px solid rgba(77,166,255,.25);border-radius:8px;padding:12px;font-size:13px;margin-bottom:16px}
-.notice.ok{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.25)}
-.notice.warn{background:rgba(255,200,87,.08);border-color:rgba(255,200,87,.25)}
-.notice.gold{background:rgba(255,200,87,.08);border-color:rgba(255,200,87,.35)}
+.notice{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:12px;font-size:13px;margin-bottom:16px}
+.notice.ok{background:var(--ok-bg);border-color:var(--ok-border)}
+.notice.warn{background:var(--gold-bg);border-color:var(--gold-border)}
+.notice.gold{background:var(--gold-bg);border-color:var(--gold-border)}
 .hide{display:none}
 details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
 details>summary{list-style:none;cursor:pointer;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
@@ -68,28 +84,40 @@ details>summary::after{content:'+';color:var(--dim);font-size:18px;font-weight:4
 details[open]>summary::after{content:'−'}
 .tier-row{display:flex;align-items:flex-start;gap:10px;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
 .tier-row:last-child{border-bottom:none}
-.tier-row.current{background:rgba(77,166,255,.08)}
+.tier-row.current{background:var(--accent-bg)}
 .tier-row.below{opacity:.55}
 .tier-desc{flex:1;font-size:13px;line-height:1.5;min-width:0}
-.skill-title{display:inline-block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(255,200,87,.1)}
+.skill-title{display:inline-block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:2px 6px;border-radius:4px;background:var(--gold-bg)}
 .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
 .week-cell{text-align:center}
 .week-day{font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
-.week-box{height:36px;border-radius:6px;background:#0a0e14;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:13px;color:var(--dim)}
-.week-box.filled{background:rgba(77,166,255,.15);border-color:rgba(77,166,255,.5);color:var(--accent);font-weight:600}
+.week-box{height:36px;border-radius:6px;background:var(--input);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:13px;color:var(--dim)}
+.week-box.filled{background:var(--accent-bg2);border-color:var(--accent-border2);color:var(--accent);font-weight:600}
 .skill-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;gap:8px}
 .skill-row:last-child{border-bottom:none}
 .quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .quest:last-child{border-bottom:none}
 .basics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.basics label{display:flex;align-items:center;gap:6px;padding:8px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;min-width:0}
-.basics label.checked{background:rgba(61,220,151,.08);border-color:rgba(61,220,151,.35)}
+.basics label{display:flex;align-items:center;gap:6px;padding:8px;background:var(--input);border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;min-width:0}
+.basics label.checked{background:var(--ok-bg);border-color:var(--ok-border)}
 .day-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .day-picker button{min-height:40px;padding:6px 2px;font-size:11px;font-weight:700;letter-spacing:.05em}
-.levelup-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:#111823;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
+.levelup-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:190;padding:10px 18px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;animation:fadeIn .3s ease;max-width:92vw;text-align:center}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-.goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;padding:12px 18px;border-radius:12px;background:linear-gradient(135deg,rgba(255,200,87,.2),rgba(255,143,63,.12));border:1px solid rgba(255,200,87,.55);color:var(--gold);font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);max-width:92vw;text-align:center;line-height:1.4}
+.goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;padding:12px 18px;border-radius:12px;background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold);font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);max-width:92vw;text-align:center;line-height:1.4}
 @keyframes goalIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+/* [ADD] Milestone celebration burst */
+.milestone-burst{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);padding:16px 22px;background:var(--gold-bg);border:2px solid var(--gold-border);border-radius:16px;color:var(--gold);font-size:14px;font-weight:700;z-index:250;box-shadow:0 0 60px var(--gold-bg),0 0 100px var(--gold-bg);animation:milestonePop 2s cubic-bezier(.2,.8,.2,1.3) forwards;pointer-events:none;max-width:88vw;text-align:center;display:flex;align-items:center;gap:10px}
+.milestone-burst .check{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0a0e14;text-align:center;line-height:26px;font-size:15px;flex:0 0 auto}
+.milestone-burst .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.milestone-burst .xp{font-family:ui-monospace,monospace;font-size:16px;flex:0 0 auto}
+@keyframes milestonePop{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  25%{transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-55%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-75%) scale(.95)}
+}
 .levelup-overlay{position:fixed;inset:0;background:rgba(10,14,20,.92);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s ease;cursor:pointer}
 .levelup-overlay.show{opacity:1}
 .levelup-card{background:linear-gradient(135deg,#4da6ff 0%,#8a63f2 100%);border-radius:20px;padding:40px 60px;text-align:center;transform:scale(.85);transition:transform .4s cubic-bezier(.2,.8,.2,1.3);box-shadow:0 20px 80px rgba(77,166,255,.4)}
@@ -99,10 +127,10 @@ details[open]>summary::after{content:'−'}
 .levelup-card .rank{font-size:16px;color:rgba(255,255,255,.9);font-weight:600;letter-spacing:.2em;text-transform:uppercase}
 .levelup-card.rankup-card{background:linear-gradient(135deg,#ffc857 0%,#ff8f3f 100%);padding:50px 70px}
 .levelup-card.rankup-card .big.rank-big{font-size:170px;color:#fff;line-height:.85;text-shadow:0 6px 30px rgba(0,0,0,.3);margin:20px 0}
-.timer-hero{background:radial-gradient(circle at top,rgba(77,166,255,.15),transparent 70%);border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:16px}
+.timer-hero{background:radial-gradient(circle at top,var(--accent-bg),transparent 70%);border:1px solid var(--line);border-radius:16px;padding:28px 16px;text-align:center;margin-bottom:16px}
 .timer-ring{position:relative;width:230px;height:230px;margin:0 auto}
 .timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
-.timer-ring .ring-bg{fill:none;stroke:#1d2836;stroke-width:8}
+.timer-ring .ring-bg{fill:none;stroke:var(--line);stroke-width:8}
 .timer-ring .ring-fg{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .5s linear,stroke .3s}
 .timer-ring.break .ring-fg{stroke:var(--ok)}
 .timer-ring.long .ring-fg{stroke:var(--violet)}
@@ -114,7 +142,7 @@ details[open]>summary::after{content:'−'}
 .mode-tabs button.active{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
 .timer-actions{display:flex;gap:8px;margin-top:20px;justify-content:center;flex-wrap:wrap}
 .timer-actions button{min-width:110px;padding:12px 18px;font-size:15px;font-weight:600}
-.mini-timer{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;background:#111823;border:1px solid var(--accent);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600;font-family:ui-monospace,monospace;color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px}
+.mini-timer{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:80;background:var(--panel);border:1px solid var(--accent);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600;font-family:ui-monospace,monospace;color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px}
 .mini-timer.break{border-color:var(--ok);color:var(--ok)}
 .mini-timer .dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.5s ease-in-out infinite}
 .mini-timer.hide{display:none}
@@ -122,32 +150,32 @@ details[open]>summary::after{content:'−'}
 .session-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .session-row:last-child{border-bottom:none}
 .bar-chart{display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:10px}
-.bar-chart .col{flex:1;background:#1d2836;border-radius:3px 3px 0 0;position:relative;transition:height .3s}
-.bar-chart .col.filled{background:linear-gradient(to top,var(--accent),rgba(77,166,255,.6))}
+.bar-chart .col{flex:1;background:var(--line);border-radius:3px 3px 0 0;position:relative;transition:height .3s}
+.bar-chart .col.filled{background:linear-gradient(to top,var(--accent),var(--accent-bg2))}
 .bar-chart .col .lbl{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--dim)}
 .habit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.habit-card.formed{border-color:rgba(255,200,87,.5);background:linear-gradient(135deg,rgba(255,200,87,.05),transparent)}
+.habit-card.formed{border-color:var(--gold-border);background:linear-gradient(135deg,var(--gold-bg),transparent)}
 .habit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
 .habit-name{font-size:16px;font-weight:600;line-height:1.3}
-.habit-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:#1d2836}
-.habit-progress{height:8px;background:#0a0e14;border-radius:4px;overflow:hidden;margin-top:6px}
+.habit-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:var(--line)}
+.habit-progress{height:8px;background:var(--input);border-radius:4px;overflow:hidden;margin-top:6px}
 .habit-progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));border-radius:4px;transition:width .4s}
 .habit-progress.formed>i{background:linear-gradient(90deg,var(--gold),#ff8f3f)}
 .habit-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
-.habit-day{aspect-ratio:1;border-radius:6px;background:#0a0e14;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)}
-.habit-day.done{background:rgba(77,166,255,.2);border-color:rgba(77,166,255,.5);color:var(--accent);font-weight:700}
+.habit-day{aspect-ratio:1;border-radius:6px;background:var(--input);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim)}
+.habit-day.done{background:var(--accent-bg2);border-color:var(--accent-border2);color:var(--accent);font-weight:700}
 .habit-day.today{border-color:var(--accent);border-width:2px}
 .habit-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .habit-check-btn{flex:1;min-width:140px}
-.habit-check-btn.done{background:rgba(61,220,151,.15);border-color:rgba(61,220,151,.5);color:var(--ok)}
+.habit-check-btn.done{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
 .habit-stats{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-top:8px;flex-wrap:wrap}
 .habit-stats b{color:var(--txt);font-family:ui-monospace,monospace}
 .mood-row{display:flex;gap:8px;justify-content:space-between;margin-top:8px}
-.mood-btn{flex:1;aspect-ratio:1;border-radius:10px;background:#0a0e14;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:24px;gap:2px;padding:6px;transition:all .2s;min-height:auto}
+.mood-btn{flex:1;aspect-ratio:1;border-radius:10px;background:var(--input);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:24px;gap:2px;padding:6px;transition:all .2s;min-height:auto}
 .mood-btn .lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
-.mood-btn.active{background:rgba(77,166,255,.15);border-color:var(--accent);transform:scale(1.05)}
+.mood-btn.active{background:var(--accent-bg2);border-color:var(--accent);transform:scale(1.05)}
 .mood-btn.active .lbl{color:var(--accent)}
-.prompt-card{background:linear-gradient(135deg,rgba(160,110,255,.12),rgba(77,166,255,.08));border:1px solid rgba(160,110,255,.3);border-radius:12px;padding:16px;margin-bottom:16px}
+.prompt-card{background:linear-gradient(135deg,var(--violet-bg),var(--accent-bg));border:1px solid var(--violet-border);border-radius:12px;padding:16px;margin-bottom:16px}
 .prompt-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);font-weight:700;margin-bottom:6px}
 .prompt-text{font-size:15px;line-height:1.5;font-weight:500}
 .gratitude-input{margin-bottom:8px}
@@ -155,7 +183,7 @@ details[open]>summary::after{content:'−'}
 .reflection-entry:last-child{border-bottom:none}
 .reflection-mood{font-size:20px;margin-right:8px}
 .menu-item{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:15px}
-.menu-item:active{background:#16202e}
+.menu-item:active{background:var(--btn)}
 .menu-item .arr{color:var(--dim);font-size:18px}
 .back-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--accent);font-size:14px;padding:8px 0;margin-bottom:8px;min-height:auto;cursor:pointer}
 .stat-test-row{display:grid;grid-template-columns:1fr 80px 50px;gap:8px;align-items:center;margin-bottom:8px}
@@ -163,23 +191,34 @@ details[open]>summary::after{content:'−'}
 .stat-test-row input{min-height:38px;padding:6px 8px;font-size:14px;text-align:right}
 .stat-test-row .tier{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace;text-align:right}
 .stat-test-row .tier.pass{color:var(--ok)}
-.route-toggle{display:flex;align-items:center;gap:8px;padding:10px;background:#0a0e14;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
-.route-toggle.active{border-color:var(--accent);background:rgba(77,166,255,.08)}
+.route-toggle{display:flex;align-items:center;gap:8px;padding:10px;background:var(--input);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.route-toggle.active{border-color:var(--accent);background:var(--accent-bg)}
 .route-toggle input{margin:0;flex:0 0 auto}
 .route-toggle .lbl{flex:1;font-size:13px}
 .rank-roadmap{display:flex;gap:6px;margin-top:10px}
-.rank-step{flex:1;text-align:center;padding:8px 4px;border-radius:6px;background:#0a0e14;border:1px solid var(--line);font-size:11px}
-.rank-step.done{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.4);color:var(--ok)}
+.rank-step{flex:1;text-align:center;padding:8px 4px;border-radius:6px;background:var(--input);border:1px solid var(--line);font-size:11px}
+.rank-step.done{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
 .rank-step.current{border-color:var(--gold);color:var(--gold);font-weight:700}
 .rank-step .r{font-size:16px;font-weight:700;display:block}
 .rank-step .l{font-size:9px;opacity:.8}
-.commit-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:3px 9px;border-radius:4px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.3);font-weight:600}
+.commit-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:3px 9px;border-radius:4px;background:var(--gold-bg);border:1px solid var(--gold-border);font-weight:600}
 .equip-weight{display:grid;grid-template-columns:1fr 80px 40px;gap:8px;align-items:center;margin-top:6px;padding-left:26px}
 .equip-weight input{min-height:36px;padding:6px 8px;font-size:13px}
 .pill-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .pill-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:600;min-height:60px}
-.pill-btn:active{background:#16202e}
+.pill-btn:active{background:var(--btn)}
 .pill-btn .icon{font-size:18px;margin-bottom:4px}
+/* [THEME] - theme picker */
+.theme-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.theme-btn{display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .2s}
+.theme-btn.active{border-color:var(--accent);background:var(--accent-bg)}
+.theme-btn:active{background:var(--btn)}
+.theme-swatch{width:32px;height:32px;border-radius:8px;flex:0 0 auto;position:relative;overflow:hidden}
+.theme-swatch::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15) 100%)}
+/* [ADD] nudge rows */
+.nudge-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.nudge-row:last-child{border-bottom:none}
+.nudge-row .arr{color:var(--accent);font-size:14px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -233,35 +272,84 @@ const HABIT_LIBRARY = [
   { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
+/* [ADD] THEMES */
+const THEMES = {
+  default: {
+    name:'Midnight', desc:'The classic blue',
+    bg:'#0a0e14', panel:'#111823', line:'#1d2836', btn:'#16202e', input:'#0a0e14',
+    txt:'#c8d4e4', dim:'#6b7c93',
+    accent:'#4da6ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#3ddc97', violet:'#a06eff'
+  },
+  sakura: {
+    name:'Sakura', desc:'Soft pink',
+    bg:'#1a0f14', panel:'#241620', line:'#3a2330', btn:'#2e1c28', input:'#1a0f14',
+    txt:'#e8d8e0', dim:'#9b7f8a',
+    accent:'#ff8ab8', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5'
+  },
+  forest: {
+    name:'Forest', desc:'Earthy green',
+    bg:'#0d1410', panel:'#152019', line:'#233730', btn:'#1c2a22', input:'#0d1410',
+    txt:'#c8d8ce', dim:'#6b8478',
+    accent:'#5ec98f', gold:'#ffc857', danger:'#ff5c5c', ok:'#7ee8a7', violet:'#a06eff'
+  },
+  ocean: {
+    name:'Ocean', desc:'Deep sea blue',
+    bg:'#081018', panel:'#0f1a25', line:'#1c2e3d', btn:'#152433', input:'#081018',
+    txt:'#c8d8e8', dim:'#6b8093',
+    accent:'#5ec8ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#5ee8c8', violet:'#a06eff'
+  },
+  sunset: {
+    name:'Sunset', desc:'Warm amber',
+    bg:'#1a0f0a', panel:'#251813', line:'#3a2620', btn:'#2e1e18', input:'#1a0f0a',
+    txt:'#e8d8cc', dim:'#9b8577',
+    accent:'#ff8f5e', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5'
+  },
+  neon: {
+    name:'Neon', desc:'High contrast',
+    bg:'#0a0a0f', panel:'#101018', line:'#1e1e2e', btn:'#161622', input:'#0a0a0f',
+    txt:'#f0e8ff', dim:'#7a6f9a',
+    accent:'#ff4dff', gold:'#ffe44d', danger:'#ff3355', ok:'#33ff99', violet:'#bf80ff'
+  }
+};
+function applyTheme(themeKey){
+  const t = THEMES[themeKey] || THEMES.default;
+  const root = document.documentElement.style;
+  root.setProperty('--bg', t.bg);
+  root.setProperty('--panel', t.panel);
+  root.setProperty('--line', t.line);
+  root.setProperty('--btn', t.btn);
+  root.setProperty('--input', t.input);
+  root.setProperty('--txt', t.txt);
+  root.setProperty('--dim', t.dim);
+  root.setProperty('--accent', t.accent);
+  root.setProperty('--gold', t.gold);
+  root.setProperty('--danger', t.danger);
+  root.setProperty('--ok', t.ok);
+  root.setProperty('--violet', t.violet);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t.bg);
+}
+
 /* ═══ FITNESS GOALS ═══ */
 const FITNESS_GOALS = {
-  strength: {
-    label: 'Strength', short: 'Strength',
-    desc: 'Low reps, high effort. 3\u20136 reps per set with 2\u20133 min rest. Finish each set feeling you could only do 1\u20132 more.',
-    repRange: [3, 6], sets: 5, rest: '2\u20133 min', pct: 0.4, holdSec: 30, holdSets: 3
-  },
-  hypertrophy: {
-    label: 'Muscle growth', short: 'Muscle',
-    desc: 'Moderate reps, moderate rest. 8\u201312 reps per set with 60\u201390 s rest. Stop 1\u20132 reps shy of failure.',
-    repRange: [8, 12], sets: 4, rest: '60\u201390 s', pct: 0.65, holdSec: 45, holdSets: 3
-  },
-  endurance: {
-    label: 'Muscular endurance', short: 'Endurance',
-    desc: 'High reps, short rest. 15\u201325 reps per set with 30\u201360 s rest. Builds fatigue resistance.',
-    repRange: [15, 25], sets: 3, rest: '30\u201360 s', pct: 0.85, holdSec: 60, holdSets: 3
-  },
-  general: {
-    label: 'General fitness', short: 'General',
-    desc: 'Balanced. 8\u201312 reps per set with about 60 s rest. A good default if you just want to feel stronger and healthier.',
-    repRange: [8, 12], sets: 3, rest: '60 s', pct: 0.6, holdSec: 30, holdSets: 3
-  }
+  strength: { label:'Strength', short:'Strength',
+    desc:'Low reps, high effort. 3\u20136 reps per set with 2\u20133 min rest. Finish each set feeling you could only do 1\u20132 more.',
+    repRange:[3,6], sets:5, rest:'2\u20133 min', pct:0.4, holdSec:30, holdSets:3 },
+  hypertrophy: { label:'Muscle growth', short:'Muscle',
+    desc:'Moderate reps, moderate rest. 8\u201312 reps per set with 60\u201390 s rest. Stop 1\u20132 reps shy of failure.',
+    repRange:[8,12], sets:4, rest:'60\u201390 s', pct:0.65, holdSec:45, holdSets:3 },
+  endurance: { label:'Muscular endurance', short:'Endurance',
+    desc:'High reps, short rest. 15\u201325 reps per set with 30\u201360 s rest. Builds fatigue resistance.',
+    repRange:[15,25], sets:3, rest:'30\u201360 s', pct:0.85, holdSec:60, holdSets:3 },
+  general: { label:'General fitness', short:'General',
+    desc:'Balanced. 8\u201312 reps per set with about 60 s rest. A good default if you just want to feel stronger and healthier.',
+    repRange:[8,12], sets:3, rest:'60 s', pct:0.6, holdSec:30, holdSets:3 }
 };
 
 /* ═══ STAT TESTS ═══ */
 const STAT_TESTS = {
-  STR: {
-    label: 'Strength', floor: 5,
-    note: 'Bodyweight strength. Enter your honest max for each. Leave blank any you can\u2019t or won\u2019t test — they\u2019re skipped, not zeroed.',
+  STR: { label:'Strength', floor:5,
+    note:'Bodyweight strength. Enter your honest max for each. Leave blank any you can\u2019t or won\u2019t test \u2014 they\u2019re skipped, not zeroed.',
     tests: [
       { id:'pushups', label:'Pushups (max reps)', unit:'reps', tiers:[[0,1],[5,5],[15,10],[25,20],[35,30],[45,40],[50,50],[60,60],[75,70],[90,80],[100,90],[120,100]] },
       { id:'squats', label:'Squats (max reps)', unit:'reps', tiers:[[0,1],[15,5],[25,10],[40,20],[50,30],[60,40],[80,50],[100,60],[120,70],[150,80],[200,90],[250,100]] },
@@ -270,25 +358,21 @@ const STAT_TESTS = {
       { id:'dips', label:'Dips (max reps)', unit:'reps', tiers:[[0,1],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[40,70],[50,80],[60,90],[70,100]] }
     ]
   },
-  AGI: {
-    label: 'Agility', floor: 5,
-    note: 'Flexibility, balance, mobility. Never bounce into a stretch. Leave blank tests you don\u2019t attempt.',
+  AGI: { label:'Agility', floor:5,
+    note:'Flexibility, balance, mobility. Never bounce into a stretch. Leave blank tests you don\u2019t attempt.',
     tests: [
       { id:'sitreach', label:'Sit and reach (cm past toes)', unit:'cm', tiers:[[-20,1],[-10,1],[0,5],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[35,70],[40,80]] },
       { id:'balance', label:'Single-leg balance, eyes open (secs)', unit:'sec', tiers:[[0,1],[5,5],[15,10],[30,20],[45,30],[60,40],[90,50],[120,60],[180,70]] },
       { id:'squathold', label:'Deep squat hold (secs)', unit:'sec', tiers:[[0,1],[15,5],[30,10],[60,20],[90,30],[120,40],[180,50],[240,60],[300,70]] },
       { id:'bridge', label:'Bridge hold (secs)', unit:'sec', tiers:[[0,1],[10,10],[20,20],[30,30],[45,40],[60,50],[90,60]] },
       { id:'splits', label:'Front splits progression', unit:'level', options:[
-        { v:0, label:'None', tier:1 },
-        { v:1, label:'Halfway to floor', tier:20 },
-        { v:2, label:'Nearly full', tier:40 },
-        { v:3, label:'Full splits', tier:60 }
+        { v:0, label:'None', tier:1 },{ v:1, label:'Halfway to floor', tier:20 },
+        { v:2, label:'Nearly full', tier:40 },{ v:3, label:'Full splits', tier:60 }
       ]}
     ]
   },
-  VIT: {
-    label: 'Vitality', floor: 5,
-    note: 'Endurance — bodyweight only. Sustained effort over time.',
+  VIT: { label:'Vitality', floor:5,
+    note:'Endurance \u2014 bodyweight only. Sustained effort over time.',
     tests: [
       { id:'squatsunbroken', label:'Squats unbroken (reps)', unit:'reps', tiers:[[0,1],[20,5],[30,10],[50,15],[75,20],[100,30],[150,40],[200,50],[300,60],[400,70]] },
       { id:'wallsit', label:'Wall sit (secs)', unit:'sec', tiers:[[0,1],[30,5],[45,10],[60,15],[90,20],[120,30],[180,40],[240,50],[300,60],[360,70]] },
@@ -297,9 +381,8 @@ const STAT_TESTS = {
       { id:'burpees', label:'Burpees in 2 minutes (count)', unit:'reps', tiers:[[0,1],[10,5],[20,10],[30,20],[40,30],[50,40],[70,50]] }
     ]
   },
-  INT: {
-    label: 'Intelligence', floor: 5, routes: true,
-    note: 'Pick the routes you actually use — books are one way to grow, documentaries are another, so are podcasts, courses and projects. The average of your active routes is your score. Skip anything that doesn\u2019t apply to you.',
+  INT: { label:'Intelligence', floor:5, routes:true,
+    note:'Pick the routes you actually use \u2014 books are one way to grow, documentaries are another, so are podcasts, courses and projects. The average of your active routes is your score. Skip anything that doesn\u2019t apply to you.',
     tests: [
       { id:'books', label:'Books finished in last 12 months (with notes)', unit:'books', tiers:[[0,1],[1,5],[6,10],[12,20],[18,30],[24,40],[30,50],[50,60],[75,70],[100,80],[150,90],[200,100]] },
       { id:'documentaries', label:'Documentaries or educational films watched (last 12 months)', unit:'films', tiers:[[0,1],[2,5],[6,10],[12,20],[24,30],[36,40],[52,50],[75,60],[100,70]] },
@@ -307,21 +390,17 @@ const STAT_TESTS = {
       { id:'courses', label:'Courses completed in last 12 months', unit:'courses', tiers:[[0,1],[1,10],[2,20],[4,30],[6,40],[10,50],[15,60],[20,70],[30,80]] },
       { id:'projects', label:'Projects built with learned knowledge (last 12 months)', unit:'projects', tiers:[[0,1],[1,5],[2,10],[4,20],[8,30],[12,40],[20,50],[30,60],[50,70]] },
       { id:'language', label:'Highest non-native language level', unit:'level', options:[
-        { v:0, label:'None', tier:1 },
-        { v:1, label:'A1 — 500 words', tier:5 },
-        { v:2, label:'A2 — conversational', tier:10 },
-        { v:3, label:'B1 — comfortable everyday', tier:20 },
-        { v:4, label:'B2 — fluent discussion', tier:30 },
-        { v:5, label:'C1 — professional', tier:40 },
-        { v:6, label:'C2 — native-adjacent', tier:50 }
+        { v:0, label:'None', tier:1 },{ v:1, label:'A1 \u2014 500 words', tier:5 },
+        { v:2, label:'A2 \u2014 conversational', tier:10 },{ v:3, label:'B1 \u2014 comfortable everyday', tier:20 },
+        { v:4, label:'B2 \u2014 fluent discussion', tier:30 },{ v:5, label:'C1 \u2014 professional', tier:40 },
+        { v:6, label:'C2 \u2014 native-adjacent', tier:50 }
       ]},
       { id:'publishing', label:'Writing / videos / talks published (last 12 months)', unit:'items', tiers:[[0,1],[1,5],[3,10],[6,20],[12,30],[24,40],[50,50]] },
       { id:'learning', label:'Total hours/week of learning (any format)', unit:'hrs', tiers:[[0,1],[1,5],[3,10],[5,20],[10,30],[15,40],[20,50],[30,60]] }
     ]
   },
-  PER: {
-    label: 'Perception', floor: 1, routes: true,
-    note: 'Focus and attention. <b>Meditation means sitting quietly, watching your breath or body sensations without judging</b> — it\u2019s not relaxation, it\u2019s training the muscle that notices when your mind wanders and gently returns. 5 min/day is the floor. Pick the routes you actually do; the average is your score.',
+  PER: { label:'Perception', floor:1, routes:true,
+    note:'Focus and attention. <b>Meditation means sitting quietly, watching your breath or body sensations without judging</b> \u2014 it\u2019s not relaxation, it\u2019s training the muscle that notices when your mind wanders and gently returns. 5 min/day is the floor. Pick the routes you actually do; the average is your score.',
     tests: [
       { id:'meditation', label:'Meditation (min/day)', unit:'min', tiers:[[0,1],[5,5],[10,10],[20,20],[30,30],[45,40],[60,50],[90,60]] },
       { id:'reflection', label:'Written reflection / journaling (min/day)', unit:'min', tiers:[[0,1],[5,5],[10,10],[20,20],[30,30],[60,40],[90,50]] },
@@ -332,10 +411,7 @@ const STAT_TESTS = {
   }
 };
 
-/* ═══ EXERCISE PROGRESSIONS — science-based named variations ═══
-   Each pattern is a ladder from beginner to elite. Based on the user's
-   STR stat tier, we pick the highest variation they can reasonably do.
-   Each entry: [minTier, exerciseName] */
+/* ═══ EXERCISE PROGRESSIONS ═══ */
 const EXERCISE_PROGRESSIONS = {
   push_h: { l: [
     [5,'Wall pushups'],[8,'Incline pushups'],[12,'Knee pushups'],[18,'Standard pushups'],
@@ -366,99 +442,19 @@ const EXERCISE_PROGRESSIONS = {
   ]}
 };
 
-/* ═══ QUEST POOLS — rotating guided quests ═══ */
+/* ═══ QUEST POOLS ═══ */
 const QUEST_POOLS = {
-  art: {
-    s: ['a lion on a cliff','a decrepit house','a character portrait','a still life of fruit',
-        'a mountain vista','a hand study','a sleeping cat','an old oak tree','a street market',
-        'a stranger\u2019s portrait','a seascape at dawn','a bouquet of wildflowers',
-        'an interior with window light','a knight in armor','a bare tree in winter',
-        'a bird in flight','a vintage car','a treehouse','a bridge over a river',
-        'a teacup and saucer','a burning candle','a folded cloth','a fallen leaf','a broken statue'],
-    st: ['realistic','anime','architectural','cartoon','impressionistic','minimalist',
-         'anatomical','loose gesture','detailed study','line only','charcoal shading','ink wash'],
-    xp: 4
-  },
-  cooking: {
-    d: ['a loaf of wholemeal bread','a banana cake','a simple tomato soup','a classic omelette',
-        'a bowl of ramen','shepherd\u2019s pie','a chocolate mousse','a vegetable stir-fry',
-        'a curry from scratch','fresh pasta from scratch','a batch of scones','a roast chicken',
-        'a mushroom risotto','a pizza from dough','a jar of pickles','a quiche lorraine',
-        'a beef stew','a stack of pancakes','a fresh salad with homemade dressing',
-        'a batch of chocolate chip cookies','soft-boiled eggs with toast','a poached fish fillet',
-        'a vegetable tagine','a batch of dumplings','a simple flatbread'],
-    xp: 4
-  },
-  instrument: {
-    t: ['practice scales in all 12 keys','learn one new chord voicing','play a full song end-to-end',
-        'work on one difficult passage slowly','sight-read something new',
-        'improvise over a backing track','learn a piece by ear','practice dynamics (soft to loud)',
-        'work on finger independence','learn a new technique from a tutorial',
-        'record yourself and listen back','play with a metronome at a slower tempo',
-        'learn 3 new songs from a single artist','transcribe a solo you admire',
-        'practice clean transitions between chords'],
-    xp: 3
-  },
-  publicspeaking: {
-    t: ['why curiosity beats talent','a mistake that taught you something','the case for slow mornings',
-        'what your hometown taught you','the future of your industry','a book that changed your mind',
-        'the best advice you ignored','why you love a specific hobby','a person you admire and why',
-        'the thing you\u2019d change about school','your most useful habit','a small kindness that mattered'],
-    xp: 3
-  },
-  writing: {
-    s: ['a door that shouldn\u2019t be there','a stranger on a train','the last day of summer',
-        'a letter never sent','a conversation overheard','the object on the mantelpiece',
-        'a childhood memory','a moment of silence','an unexpected visitor','a crossroads',
-        'a small betrayal','a found photograph','the sound of rain','a decision to leave',
-        'a first meeting','a final goodbye'],
-    xp: 5
-  },
-  coding: {
-    c: ['build a to-do app','write a script that renames files in bulk','clone a simple calculator',
-        'create a weather widget using a free API','build a markdown editor',
-        'write a unit-test suite for an existing project','build a chess game','create a URL shortener',
-        'build a personal portfolio site','make a Pomodoro timer',
-        'write a CLI tool that does one useful thing','clone a classic game (snake, tetris)',
-        'build a personal RSS reader','make an expense tracker','write a browser extension',
-        'build a quiz app'],
-    xp: 6
-  },
-  business: {
-    t: ['write a one-page offer for your service','interview one potential customer',
-        'research 3 competitors','draft a landing page','send 5 cold outreach messages',
-        'write a case study from a past project','set up a simple booking system',
-        'draft a customer onboarding email','analyze last week\u2019s numbers','test one pricing change',
-        'post a testimonial or review','ask a customer for feedback',
-        'document a repeatable process','plan a small experiment'],
-    xp: 5
-  },
-  engineering: {
-    c: ['solve a problem from a textbook chapter','work through a worked example',
-        'derive a key formula from first principles','build a small physical model or simulation',
-        'draft a diagram of the system','write up the solution in your own words',
-        'find a real-world failure case and analyze it','compare two competing design approaches',
-        'run an experiment or simulation','make a bill of materials or spec sheet',
-        'review a datasheet and summarize it','sketch a modified design',
-        'implement a small simulation in code','read one paper or standard section'],
-    xp: 5
-  },
-  language: {
-    t: ['ordering at a caf\u00e9','asking for directions','talking about your day',
-        'introducing your family','describing the weather','talking about hobbies',
-        'buying a train ticket','booking a hotel room','making small talk at work',
-        'discussing weekend plans','narrating a short story','asking about someone\u2019s weekend',
-        'apologizing and thanking','talking about the past','describing food you like'],
-    xp: 3
-  },
-  reading: {
-    f: ['taking notes on argument structure','character arcs and motivations',
-        'noting unfamiliar words','sketching the setting','tracking themes','recording questions',
-        'comparing to something you know','noticing the author\u2019s style',
-        'summarizing in your own words','highlighting striking passages',
-        'thinking about the intended audience','sketching a timeline of events'],
-    xp: 5
-  }
+  art: { s:['a lion on a cliff','a decrepit house','a character portrait','a still life of fruit','a mountain vista','a hand study','a sleeping cat','an old oak tree','a street market','a stranger\u2019s portrait','a seascape at dawn','a bouquet of wildflowers','an interior with window light','a knight in armor','a bare tree in winter','a bird in flight','a vintage car','a treehouse','a bridge over a river','a teacup and saucer','a burning candle','a folded cloth','a fallen leaf','a broken statue'],
+    st:['realistic','anime','architectural','cartoon','impressionistic','minimalist','anatomical','loose gesture','detailed study','line only','charcoal shading','ink wash'], xp:4 },
+  cooking: { d:['a loaf of wholemeal bread','a banana cake','a simple tomato soup','a classic omelette','a bowl of ramen','shepherd\u2019s pie','a chocolate mousse','a vegetable stir-fry','a curry from scratch','fresh pasta from scratch','a batch of scones','a roast chicken','a mushroom risotto','a pizza from dough','a jar of pickles','a quiche lorraine','a beef stew','a stack of pancakes','a fresh salad with homemade dressing','a batch of chocolate chip cookies','soft-boiled eggs with toast','a poached fish fillet','a vegetable tagine','a batch of dumplings','a simple flatbread'], xp:4 },
+  instrument: { t:['practice scales in all 12 keys','learn one new chord voicing','play a full song end-to-end','work on one difficult passage slowly','sight-read something new','improvise over a backing track','learn a piece by ear','practice dynamics (soft to loud)','work on finger independence','learn a new technique from a tutorial','record yourself and listen back','play with a metronome at a slower tempo','learn 3 new songs from a single artist','transcribe a solo you admire','practice clean transitions between chords'], xp:3 },
+  publicspeaking: { t:['why curiosity beats talent','a mistake that taught you something','the case for slow mornings','what your hometown taught you','the future of your industry','a book that changed your mind','the best advice you ignored','why you love a specific hobby','a person you admire and why','the thing you\u2019d change about school','your most useful habit','a small kindness that mattered'], xp:3 },
+  writing: { s:['a door that shouldn\u2019t be there','a stranger on a train','the last day of summer','a letter never sent','a conversation overheard','the object on the mantelpiece','a childhood memory','a moment of silence','an unexpected visitor','a crossroads','a small betrayal','a found photograph','the sound of rain','a decision to leave','a first meeting','a final goodbye'], xp:5 },
+  coding: { c:['build a to-do app','write a script that renames files in bulk','clone a simple calculator','create a weather widget using a free API','build a markdown editor','write a unit-test suite for an existing project','build a chess game','create a URL shortener','build a personal portfolio site','make a Pomodoro timer','write a CLI tool that does one useful thing','clone a classic game (snake, tetris)','build a personal RSS reader','make an expense tracker','write a browser extension','build a quiz app'], xp:6 },
+  business: { t:['write a one-page offer for your service','interview one potential customer','research 3 competitors','draft a landing page','send 5 cold outreach messages','write a case study from a past project','set up a simple booking system','draft a customer onboarding email','analyze last week\u2019s numbers','test one pricing change','post a testimonial or review','ask a customer for feedback','document a repeatable process','plan a small experiment'], xp:5 },
+  engineering: { c:['solve a problem from a textbook chapter','work through a worked example','derive a key formula from first principles','build a small physical model or simulation','draft a diagram of the system','write up the solution in your own words','find a real-world failure case and analyze it','compare two competing design approaches','run an experiment or simulation','make a bill of materials or spec sheet','review a datasheet and summarize it','sketch a modified design','implement a small simulation in code','read one paper or standard section'], xp:5 },
+  language: { t:['ordering at a caf\u00e9','asking for directions','talking about your day','introducing your family','describing the weather','talking about hobbies','buying a train ticket','booking a hotel room','making small talk at work','discussing weekend plans','narrating a short story','asking about someone\u2019s weekend','apologizing and thanking','talking about the past','describing food you like'], xp:3 },
+  reading: { f:['taking notes on argument structure','character arcs and motivations','noting unfamiliar words','sketching the setting','tracking themes','recording questions','comparing to something you know','noticing the author\u2019s style','summarizing in your own words','highlighting striking passages','thinking about the intended audience','sketching a timeline of events'], xp:5 }
 };
 
 /* ═══ HELPERS ═══ */
@@ -664,13 +660,7 @@ function autoUntickFitnessGoals(skill){
   const done = skill.ladderDone || [];
   const auto = skill.ladderAuto || {};
   const st = fitnessGoalState(skill);
-  const still = {
-    0: st.total >= 1,
-    1: st.total >= 3 && st.weeks >= 1,
-    2: st.weeks >= 4,
-    3: st.attempts >= 1,
-    5: st.weeks >= 8
-  };
+  const still = { 0: st.total >= 1, 1: st.total >= 3 && st.weeks >= 1, 2: st.weeks >= 4, 3: st.attempts >= 1, 5: st.weeks >= 8 };
   Object.keys(still).forEach(k => {
     const idx = parseInt(k, 10);
     if (idx < ladder.length && done.includes(idx) && auto[idx] && !still[k]){
@@ -686,6 +676,15 @@ function showGoalToast(skillName, goals){
   el.innerHTML = `\u{1F3AF} <b>Goal achieved</b> — ${esc(skillName)}: ${goals.map(esc).join(' · ')}`;
   document.body.appendChild(el);
   setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 4200);
+}
+/* [ADD] Milestone celebration */
+function showMilestoneCelebration(text, xp){
+  document.querySelectorAll('.milestone-burst').forEach(e => e.remove());
+  const el = document.createElement('div');
+  el.className = 'milestone-burst';
+  el.innerHTML = `<span class="check">\u2713</span><span class="txt">${esc(text)}</span><span class="xp">+${xp}</span>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2100);
 }
 
 /* ═══ LADDERS ═══ */
@@ -704,8 +703,6 @@ const LADDER_PRESETS = {
   cooking: ['First meal cooked from scratch','10 recipes learned by heart','Cook a full meal for 4 people','Knife skills practiced','One consistent cuisine learned','Confident with any ingredient given','First dish you would serve a chef','Cookbook or blog started','Teach someone to cook','50 recipes learned','Host a dinner party','Master a difficult technique','Pop-up or catering gig','Write a cookbook','Recognised chef'],
   custom: ['Start','First 10 hours of practice','30 hours of practice','50 hours of practice','100 hours — measurable improvement','200 hours — solid foundation','500 hours — intermediate','1000 hours — advanced','Mastery']
 };
-
-/* ═══ DETAIL-SPECIFIC LADDERS ═══ */
 const DETAIL_LADDERS = {
   coding: {
     'Web development': LADDER_PRESETS.coding,
@@ -744,7 +741,6 @@ const DETAIL_LADDERS = {
     'Software': ['Programming basics — pick one language and stick with it','Data structures — arrays, lists, trees, hash maps','Algorithms — sorting, searching, complexity','Paradigms — object-oriented and functional','Databases — SQL, schema design, indices','Networks — TCP/IP, HTTP, DNS','Operating systems basics — processes, memory, files','Systems design — scaling, caching, queues','Testing & quality — unit, integration, end-to-end','Version control & CI/CD','A significant project, deployed and used by others','Open source contribution — one merged pull request','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned']
   }
 };
-
 function defaultLadderFor(subtype, detail){
   if (detail && DETAIL_LADDERS[subtype] && DETAIL_LADDERS[subtype][detail]){
     return [...DETAIL_LADDERS[subtype][detail]];
@@ -752,7 +748,7 @@ function defaultLadderFor(subtype, detail){
   return LADDER_PRESETS[subtype] ? [...LADDER_PRESETS[subtype]] : LADDER_PRESETS.custom;
 }
 
-/* ═══ MILESTONE QUESTS — pool-driven rotation ═══ */
+/* ═══ MILESTONE QUESTS ═══ */
 function questFromPool(subtype, idx, skillName){
   const pool = QUEST_POOLS[subtype];
   if (!pool) return null;
@@ -820,13 +816,9 @@ function questFromPool(subtype, idx, skillName){
   }
   return null;
 }
-
 function generateMilestoneQuests(skill, milestoneText, idx){
   idx = idx || 0;
   const name = skill.name, sub = skill.subtype || 'custom', detail = skill.detail || '';
-
-  // Detail-specific returns that override the pool (only where the detail
-  // meaningfully changes the quest)
   if (sub === 'coding'){
     if (detail === 'Game development') return [
       { text: `${name}: 30 min on your game`, xp: 6 },
@@ -872,15 +864,8 @@ function generateMilestoneQuests(skill, milestoneText, idx){
     ];
     if (detail === 'Deep work') return [{ text: `${name}: 45-min focus block, phone away`, xp: 4 }];
   }
-  if (sub === 'engineering'){
-    // Engineering detail-specific quests still use pool but with engineering tasks
-  }
-
-  // Pool-based rotation for the rest
   const poolQs = questFromPool(sub, idx, name);
   if (poolQs) return poolQs;
-
-  // Fallback
   return [{ text: `${name}: ${milestoneText}`, xp: 5 }];
 }
 function ensureMilestoneQuests(skill){
@@ -893,7 +878,7 @@ function ensureMilestoneQuests(skill){
   }
 }
 
-/* ═══ EXERCISE DERIVATION — science-based progressions ═══ */
+/* ═══ EXERCISE DERIVATION ═══ */
 function getSTRTest(id, fallback){
   const vals = (state.statTestValues && state.statTestValues.STR) || {};
   const v = vals[id];
@@ -932,16 +917,12 @@ function deriveCalisthenicsPlan(skill){
   };
   const holdFor = sec => Math.max(goal.holdSec, Math.min(goal.holdSec + 30, Math.round(sec * 0.7)));
   const maxExercises = budget <= 15 ? 3 : budget <= 30 ? 4 : budget <= 45 ? 5 : 6;
-
-  // Pull pattern: if no bar, cap tier so user only gets table rows (which need no bar)
   const pullTier = hasBar ? strTier : Math.min(strTier, 15);
-
   const push = pickExerciseFromProgress('push_h', strTier);
   const squat = pickExerciseFromProgress('squat', strTier);
   const core = pickExerciseFromProgress('core', strTier);
   const vpush = strTier >= 18 ? pickExerciseFromProgress('push_v', strTier) : null;
   const pull = pickExerciseFromProgress('pull', pullTier);
-
   const plan = [];
   if (push) plan.push({ name: push.name, sets: goal.sets, reps: repFor(maxPushups), unit: 'reps' });
   if (squat) plan.push({ name: squat.name, sets: goal.sets, reps: repFor(maxSquats), unit: 'reps' });
@@ -949,7 +930,6 @@ function deriveCalisthenicsPlan(skill){
   if (maxDips > 0) plan.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets: goal.sets, reps: repFor(maxDips), unit: 'reps' });
   if (vpush) plan.push({ name: vpush.name, sets: goal.sets, reps: Math.max(3, repFor(maxPushups)), unit: 'reps' });
   if (pull) plan.push({ name: pull.name, sets: goal.sets, reps: Math.max(2, repFor(maxPullups || 5)), unit: 'reps' });
-  // Isometric tendon block
   plan.push({ name: 'Hollow hold (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   plan.push({ name: 'Wall sit (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   return plan.slice(0, maxExercises + 1);
@@ -1066,7 +1046,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 27, onboarded: false, name: '', totalXP: 0,
+    v: 28, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -1089,7 +1069,13 @@ function defaultState(){
     focusSettings: { focus: 25, short: 5, long: 15, sessionsUntilLong: 4, autoStartBreaks: false, autoStartFocus: false, soundOn: true, vibrateOn: true },
     habits: [],
     reflections: [],
-    weeklyReviewNotes: {}
+    weeklyReviewNotes: {},
+    /* [ADD] records for personal bests */
+    records: {},
+    /* [ADD] theme selection */
+    theme: 'default',
+    /* [ADD] streak freeze (misses used in current streak) */
+    streakMisses: 0
   };
 }
 let state = load();
@@ -1110,6 +1096,9 @@ function load(){
     if (!parsed.equipmentWeights) parsed.equipmentWeights = { dumbbell:0, barbell:0, kettlebell:0 };
     if (!parsed.dailyBasics) parsed.dailyBasics = {};
     if (!parsed.firsts) parsed.firsts = [];
+    if (!parsed.records) parsed.records = {};
+    if (!parsed.theme) parsed.theme = 'default';
+    if (parsed.streakMisses === undefined) parsed.streakMisses = 0;
     if (!parsed.startedAt){
       const dates = (parsed.log||[]).map(e=>e.date).filter(Boolean).sort();
       parsed.startedAt = dates[0] || today();
@@ -1146,21 +1135,35 @@ function migrateSkill(s){
   s.attemptCount = s.attemptCount || 0;
   s.workoutDates = s.workoutDates || [];
   s.config = s.config || {};
-  if (s.plan && s.plan.cardioEnabled === undefined){
-    s.plan.cardioEnabled = (s.cardioEnabled === true);
-  }
-  if (s.subtype === 'fitness' && !s.config.goal){
-    s.config.goal = defaultGoalFor(s.detail);
-  }
-  if (s.subtype && s.detail
-      && DETAIL_LADDERS[s.subtype] && DETAIL_LADDERS[s.subtype][s.detail]
-      && (!s.ladderDone || s.ladderDone.length === 0)){
+  if (s.plan && s.plan.cardioEnabled === undefined){ s.plan.cardioEnabled = (s.cardioEnabled === true); }
+  if (s.subtype === 'fitness' && !s.config.goal){ s.config.goal = defaultGoalFor(s.detail); }
+  if (s.subtype && s.detail && DETAIL_LADDERS[s.subtype] && DETAIL_LADDERS[s.subtype][s.detail] && (!s.ladderDone || s.ladderDone.length === 0)){
     s.ladder = [...DETAIL_LADDERS[s.subtype][s.detail]];
   }
   recalcMilestoneXP(s);
   return s;
 }
+/* [ADD] compute personal records on save */
+function updateRecords(){
+  if (!state.records) state.records = {};
+  const t = today();
+  // Longest streak
+  if (state.streak > (state.records.longestStreak || 0)) state.records.longestStreak = state.streak;
+  // Best day XP
+  const todayXP = (state.log || []).filter(e => e.date === t).reduce((a,e) => a + (e.xp || 0), 0);
+  if (todayXP > (state.records.bestDayXP || 0)) state.records.bestDayXP = todayXP;
+  // Best week XP (last 7 days)
+  const weekAgo = dateOffset(-6);
+  const weekXP = (state.log || []).filter(e => e.date >= weekAgo).reduce((a,e) => a + (e.xp || 0), 0);
+  if (weekXP > (state.records.bestWeekXP || 0)) state.records.bestWeekXP = weekXP;
+  // Best focus day / week
+  const todayFocus = (state.focusSessions || []).filter(s => s.date === t && s.mode === 'focus').reduce((a,b) => a + b.minutes, 0);
+  if (todayFocus > (state.records.bestFocusDay || 0)) state.records.bestFocusDay = todayFocus;
+  const weekFocus = (state.focusSessions || []).filter(s => s.date >= weekAgo && s.mode === 'focus').reduce((a,b) => a + b.minutes, 0);
+  if (weekFocus > (state.records.bestFocusWeek || 0)) state.records.bestFocusWeek = weekFocus;
+}
 function save(){
+  updateRecords();
   localStorage.setItem(KEY, JSON.stringify(state));
   checkTitles();
   checkLevelUp();
@@ -1177,38 +1180,54 @@ function addXP(amount, note, skillId, opts){
   if (amount > 0 && !opts.skipStreak && entry.date === today() && !state.paused) markActivity();
   return entry.id;
 }
+
+/* [ADD] Streak with freezes — 1 miss per rolling 7-day window allowed */
+function computeStreakWithFreeze(){
+  let activeDays = 0;
+  let missesUsed = 0;
+  let missesInWindow = 0;
+  let windowStart = 0;
+  let daysBack = 0;
+  while (daysBack < 1000){
+    const key = dateOffset(-daysBack);
+    const active = hasActivityOnDate(key);
+    if (active){
+      activeDays++;
+    } else {
+      missesInWindow++;
+      if (missesInWindow > 1) break;
+      missesUsed++;
+    }
+    daysBack++;
+    if (daysBack - windowStart >= 7){
+      windowStart = daysBack;
+      missesInWindow = 0;
+    }
+  }
+  return { activeDays, missesUsed };
+}
 function markActivity(){
   const t = today();
   if (state.lastComplete === t || state.paused) return;
-  state.streak = (state.lastComplete === yesterday()) ? state.streak + 1 : 1;
   state.lastComplete = t;
+  const r = computeStreakWithFreeze();
+  state.streak = r.activeDays;
+  state.streakMisses = r.missesUsed;
   if (state.streak % 7 === 0) addXP(50, `7-day streak (day ${state.streak})`, null, { skipStreak: true });
+  updateRecords();
 }
 function recomputeStreak(){
-  const hasActivity = (d) => {
-    if ((state.log || []).some(e => e.date === d && e.xp > 0)) return true;
-    if (Object.keys(state.quests[d] || {}).length > 0) return true;
-    if ((state.focusSessions || []).some(s => s.date === d)) return true;
-    if ((state.habits || []).some(h => h.checks && h.checks[d])) return true;
-    if ((state.reflections || []).some(r => r.date === d)) return true;
-    return false;
-  };
-  if (!hasActivity(today()) && !hasActivity(yesterday())){
-    state.streak = 0;
+  const r = computeStreakWithFreeze();
+  state.streak = r.activeDays;
+  state.streakMisses = r.missesUsed;
+  if (state.streak === 0){
     state.lastComplete = null;
-    return;
+  } else {
+    for (let i = 0; i < 8; i++){
+      const key = dateOffset(-i);
+      if (hasActivityOnDate(key)){ state.lastComplete = key; break; }
+    }
   }
-  let d = hasActivity(today()) ? today() : yesterday();
-  let streak = 0;
-  while (hasActivity(d)){
-    streak++;
-    const dt = new Date(d + 'T00:00:00');
-    dt.setDate(dt.getDate() - 1);
-    d = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
-    if (streak > 3650) break;
-  }
-  state.streak = streak;
-  state.lastComplete = hasActivity(today()) ? today() : yesterday();
 }
 
 /* ═══ TITLES ═══ */
@@ -1501,9 +1520,7 @@ function toggleQuest(quest){
       if (quest.kind === 'attempt') skill.attemptCount = Math.max(0, (skill.attemptCount || 0) - 1);
     }
     delete state.quests[t][quest.id];
-    if (current.isFirst){
-      state.firsts = state.firsts.filter(x => x !== quest.id);
-    }
+    if (current.isFirst){ state.firsts = state.firsts.filter(x => x !== quest.id); }
     if (skill) autoUntickFitnessGoals(skill);
     recomputeStreak();
     save();
@@ -1660,8 +1677,8 @@ function sparkline(values){
   const lastX = (values.length-1) * step;
   const lastY = height - ((values[values.length-1] - min) / range) * (height - 8) - 4;
   return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:${height}px">
-    <polyline points="${points}" fill="none" stroke="#4da6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${lastX}" cy="${lastY}" r="3" fill="#4da6ff"/>
+    <polyline points="${points}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${lastX}" cy="${lastY}" r="3" fill="var(--accent)"/>
   </svg>`;
 }
 function viewWeeklyReview(){
@@ -1720,6 +1737,63 @@ function viewWeeklyReview(){
   `;
 }
 
+/* [ADD] "Almost there" nudges */
+function computeNudges(){
+  const nudges = [];
+  activeSkills().forEach(s => {
+    const nextRank = RANK_LEVELS.find(r => r.level > s.level);
+    if (!nextRank) return;
+    const gap = nextRank.level - s.level;
+    const remaining = Math.max(0, (s.ladder || []).length - (s.ladderDone || []).length);
+    if (gap <= 3 && remaining > 0 && remaining <= 3){
+      nudges.push({
+        priority: remaining,
+        text: `${remaining} milestone${remaining===1?'':'s'} to Rank ${nextRank.rank} in ${s.name}`,
+        icon: '🎯',
+        action: `skill:${s.id}`
+      });
+    }
+  });
+  state.habits.filter(h => !h.archived && !h.formedAt).forEach(h => {
+    const total = habitTotal(h);
+    const remaining = HABIT_TARGET - total;
+    if (remaining > 0 && remaining <= 5){
+      nudges.push({
+        priority: remaining,
+        text: `${remaining} day${remaining===1?'':'s'} to form "${h.name}"`,
+        icon: '🌱',
+        action: 'habits'
+      });
+    }
+  });
+  const nextTitle = STREAK_TITLES.find(t => t.days > state.streak);
+  if (nextTitle){
+    const remaining = nextTitle.days - state.streak;
+    if (remaining <= 7){
+      nudges.push({
+        priority: remaining,
+        text: `${remaining} day${remaining===1?'':'s'} to "${nextTitle.title}" title`,
+        icon: '🔥',
+        action: 'quests'
+      });
+    }
+  }
+  const prog = xpProgress(state.totalXP);
+  if (!prog.isMax){
+    const remaining = prog.xpForNext - prog.xpIntoLevel;
+    if (remaining <= 50){
+      nudges.push({
+        priority: remaining / 5,
+        text: `${remaining} XP to Level ${prog.level + 1}`,
+        icon: '⚡',
+        action: 'quests'
+      });
+    }
+  }
+  nudges.sort((a, b) => a.priority - b.priority);
+  return nudges.slice(0, 3);
+}
+
 /* ═══ UI UTIL ═══ */
 function openModal(html){ document.getElementById('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
 function closeModal(){ document.getElementById('modal').innerHTML = ''; }
@@ -1760,6 +1834,9 @@ function activityCountForDate(key){
 
 /* ═══ NAV ═══ */
 let tab = 'status', moreView = 'menu', statusSub = null;
+/* [ADD] log search state */
+let logSearchQuery = '';
+let logSearchRange = 'all';
 function render(){
   if (!state.onboarded){ renderOnboarding(); return; }
   document.getElementById('nav').classList.remove('hide');
@@ -1825,6 +1902,19 @@ function viewStatus(){
       <span style="color:var(--accent);font-weight:600">Retest →</span>
     </div>
   </div>` : '';
+  /* [ADD] Nudges */
+  const nudges = computeNudges();
+  const nudgeHtml = nudges.length ? `<h2>Next up</h2>
+    <div class="card" style="padding:4px 14px">
+      ${nudges.map(n => `<div class="nudge-row" data-nudge-action="${esc(n.action)}">
+        <span>${n.icon}</span>
+        <span style="flex:1">${esc(n.text)}</span>
+        <span class="arr">→</span>
+      </div>`).join('')}
+    </div>` : '';
+  /* [ADD] Streak with freeze indicator */
+  const streakMisses = state.streakMisses || 0;
+  const streakTitle = `Streak · ${state.streak} day${state.streak===1?'':'s'}${streakMisses > 0 ? ' · ' + streakMisses + ' protected' : ''}`;
   return `
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
@@ -1846,6 +1936,7 @@ function viewStatus(){
       <div class="pill-btn" id="pill-review"><span class="icon">🗓</span>Week</div>
     </div>
     ${statNudge}
+    ${nudgeHtml}
     <h2>Today</h2>
     <div class="card">
       <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Quests</span><b class="mono">${questsDone}/${todaysQuests.length}</b></div>
@@ -1861,10 +1952,10 @@ function viewStatus(){
       <button style="flex:1" id="quick-quests">View quests</button>
       <button style="flex:1" id="quick-habits">View habits</button>
     </div>
-    <h2>Streak &middot; ${state.streak} day${state.streak===1?'':'s'}</h2>
+    <h2>${streakTitle}</h2>
     <div class="card">
       <div class="week-strip">${weekHtml}</div>
-      <div class="small dim" style="margin-top:12px">Any activity keeps the streak.</div>
+      <div class="small dim" style="margin-top:12px">Any activity keeps the streak. 1 miss per 7 days is protected automatically.</div>
     </div>
     <h2>Daily basics</h2>
     <div class="card">
@@ -1902,7 +1993,20 @@ function viewQuests(){
     body += `</div>`;
   });
   if (!body) body = `<div class="notice">No quests today — either a rest day, or you haven't added a skill yet. Rest days are intentional. Set your workout days in the skill detail if you want to train more.</div>`;
-  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward. Fitness quests auto-tick your goals when completed.</p>${body}`;
+  /* [ADD] Attempt day PR banner */
+  const hasAttempt = qs.some(q => q.kind === 'attempt');
+  const r = state.records || {};
+  const bests = [];
+  if (r.pushups) bests.push(`${r.pushups} pushups`);
+  if (r.pullups) bests.push(`${r.pullups} pullups`);
+  if (r.dips) bests.push(`${r.dips} dips`);
+  if (r.squats) bests.push(`${r.squats} squats`);
+  if (r.plank) bests.push(`${r.plank}s plank`);
+  const prBanner = hasAttempt && bests.length ? `<div class="notice gold">
+    <b>🏆 Attempt day</b> — beat your previous best
+    <div class="small" style="margin-top:6px">${bests.join(' · ')}</div>
+  </div>` : '';
+  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward. Fitness quests auto-tick your goals when completed.</p>${prBanner}${body}`;
 }
 
 /* ═══ VIEW: FOCUS ═══ */
@@ -2184,14 +2288,77 @@ function viewStatsSub(){
       <button class="sm ghost" style="width:100%;margin-top:10px" data-stat-test="${k}">Update ${k} tests</button>
     </div>`;
   }).join('');
-  return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">Each stat = average of the individual tests you complete. Blank tests are skipped.</p>${cards}`;
+  /* [ADD] Personal records */
+  const rec = state.records || {};
+  const recordRows = [];
+  if (rec.longestStreak) recordRows.push(['Longest streak', `${rec.longestStreak} days`]);
+  if (rec.bestDayXP) recordRows.push(['Best day (XP)', rec.bestDayXP]);
+  if (rec.bestWeekXP) recordRows.push(['Best week (XP)', rec.bestWeekXP]);
+  if (rec.bestFocusDay) recordRows.push(['Best focus day', `${rec.bestFocusDay} min`]);
+  if (rec.bestFocusWeek) recordRows.push(['Best focus week', `${rec.bestFocusWeek} min`]);
+  if (rec.pushups) recordRows.push(['Pushups (max)', rec.pushups]);
+  if (rec.pullups) recordRows.push(['Pullups (max)', rec.pullups]);
+  if (rec.dips) recordRows.push(['Dips (max)', rec.dips]);
+  if (rec.squats) recordRows.push(['Squats (max)', rec.squats]);
+  if (rec.plank) recordRows.push(['Plank (max)', `${rec.plank}s`]);
+  const recordHtml = recordRows.length ? `<h2>Personal records</h2>
+    <div class="card">
+      ${recordRows.map(([label, val], i) => `
+        <div class="row between" style="padding:6px 0;${i < recordRows.length-1 ? 'border-bottom:1px solid var(--line)' : ''}">
+          <span>${esc(label)}</span><b class="mono">${esc(String(val))}</b>
+        </div>`).join('')}
+    </div>` : '';
+  return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">Each stat = average of the individual tests you complete. Blank tests are skipped.</p>${cards}${recordHtml}`;
 }
 
-/* ═══ LOG SUB ═══ */
+/* [ADD] log rendering helpers */
+function renderLogRows(){
+  let log = state.log || [];
+  if (logSearchQuery){
+    const q = logSearchQuery.toLowerCase();
+    log = log.filter(e => (e.note || '').toLowerCase().includes(q));
+  }
+  if (logSearchRange !== 'all'){
+    const days = parseInt(logSearchRange, 10);
+    const cutoff = dateOffset(-days);
+    log = log.filter(e => e.date >= cutoff);
+  }
+  log = log.slice(0, 100);
+  if (!log.length) return '<div class="dim small" style="padding:12px 0">No entries match.</div>';
+  return log.map(e => `<div class="logrow"><div style="min-width:0;flex:1"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</div><div class="small dim mono">${e.date} ${e.time||''}</div></div><span class="xp">${e.xp>0?'+':''}${e.xp}</span></div>`).join('');
+}
 function viewLogSub(){
-  const log = state.log.slice(0, 100);
-  const rows = log.length ? log.map(e => `<div class="logrow"><div style="min-width:0;flex:1"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.note)}</div><div class="small dim mono">${e.date} ${e.time||''}</div></div><span class="xp">${e.xp>0?'+':''}${e.xp}</span></div>`).join('') : '<div class="dim small">No activity yet.</div>';
-  return `<h1>Activity Log</h1><p class="small dim" style="margin-top:8px">Total XP: ${state.totalXP}</p><div class="card">${rows}</div>`;
+  const totalCount = (state.log || []).length;
+  let matchedCount = totalCount;
+  if (logSearchQuery || logSearchRange !== 'all'){
+    let log = state.log || [];
+    if (logSearchQuery){
+      const q = logSearchQuery.toLowerCase();
+      log = log.filter(e => (e.note || '').toLowerCase().includes(q));
+    }
+    if (logSearchRange !== 'all'){
+      const days = parseInt(logSearchRange, 10);
+      const cutoff = dateOffset(-days);
+      log = log.filter(e => e.date >= cutoff);
+    }
+    matchedCount = log.length;
+  }
+  return `<h1>Activity Log</h1>
+    <p class="small dim" style="margin-top:8px">Total XP: ${state.totalXP} · ${totalCount} entries${matchedCount !== totalCount ? ` · ${matchedCount} match${matchedCount===1?'':'es'}` : ''}</p>
+    <div class="card">
+      <div class="field" style="margin-bottom:8px">
+        <input id="log-search" placeholder="Search log..." value="${esc(logSearchQuery)}">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <select id="log-range">
+          <option value="all" ${logSearchRange==='all'?'selected':''}>All time</option>
+          <option value="7" ${logSearchRange==='7'?'selected':''}>Last 7 days</option>
+          <option value="30" ${logSearchRange==='30'?'selected':''}>Last 30 days</option>
+          <option value="90" ${logSearchRange==='90'?'selected':''}>Last 90 days</option>
+        </select>
+      </div>
+    </div>
+    <div class="card" id="log-rows">${renderLogRows()}</div>`;
 }
 
 /* ═══ SETTINGS SUB-VIEWS ═══ */
@@ -2235,12 +2402,29 @@ function viewCommitmentSub(){
     </div>`;
 }
 function viewSettingsSub(){
+  /* [ADD] theme picker */
+  const themePicker = `
+    <h2 style="margin-top:20px">Appearance</h2>
+    <div class="theme-picker">
+      ${Object.keys(THEMES).map(k => {
+        const t = THEMES[k];
+        return `<div class="theme-btn ${state.theme === k ? 'active' : ''}" data-set-theme="${k}">
+          <div class="theme-swatch" style="background: linear-gradient(135deg, ${t.accent}, ${t.gold})"></div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:600;font-size:13px">${t.name}</div>
+            <div class="small dim" style="margin-top:2px">${t.desc}</div>
+          </div>
+          ${state.theme === k ? '<span style="color:var(--accent);font-size:18px">✓</span>' : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
   return `<h1>Settings</h1>
     <div class="card">
       <div class="field"><label>Your name</label><input id="set-name" value="${esc(state.name)}" maxlength="40"></div>
       <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
       <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
+    ${themePicker}
     <div class="card">
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
@@ -2330,6 +2514,39 @@ function bind(){
     location.reload();
   };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
+  /* [ADD] theme picker */
+  document.querySelectorAll('[data-set-theme]').forEach(el => {
+    el.onclick = () => {
+      state.theme = el.dataset.setTheme;
+      applyTheme(state.theme);
+      save();
+    };
+  });
+  /* [ADD] nudge actions */
+  document.querySelectorAll('[data-nudge-action]').forEach(el => {
+    el.onclick = () => {
+      const act = el.dataset.nudgeAction;
+      if (act.startsWith('skill:')){
+        const sid = act.slice(6);
+        const sk = state.skills.find(x => x.id === sid);
+        if (sk) openSkillDetailModal(sk);
+      } else if (act === 'habits'){ navTo('habits'); }
+      else if (act === 'quests'){ navTo('quests'); }
+    };
+  });
+  /* [ADD] log search + range */
+  const logSearchEl = document.getElementById('log-search');
+  if (logSearchEl) logSearchEl.oninput = () => {
+    logSearchQuery = logSearchEl.value;
+    const c = document.getElementById('log-rows');
+    if (c) c.innerHTML = renderLogRows();
+  };
+  const logRangeEl = document.getElementById('log-range');
+  if (logRangeEl) logRangeEl.onchange = () => {
+    logSearchRange = logRangeEl.value;
+    const c = document.getElementById('log-rows');
+    if (c) c.innerHTML = renderLogRows();
+  };
 }
 
 /* ═══ STAT TEST MODAL ═══ */
@@ -2345,8 +2562,11 @@ function openStatTestModal(statKey){
           ${t.options.map(o => `<option value="${o.v}" ${String(values[t.id])===String(o.v)?'selected':''}>${esc(o.label)}</option>`).join('')}
         </select></div>`;
     }
+    /* [ADD] Show previous PR for STR tests */
+    const pr = statKey === 'STR' ? (state.records || {})[t.id] : null;
+    const prNote = pr ? `<span class="small dim" style="margin-left:6px">· best ever: ${pr}</span>` : '';
     return `<div class="stat-test-row">
-      <label>${esc(t.label)}</label>
+      <label>${esc(t.label)}${prNote}</label>
       <input type="number" step="0.1" data-stat-input="${t.id}" value="${values[t.id] ?? ''}" placeholder="${t.unit}">
       <span class="tier" data-tier-for="${t.id}">${values[t.id] !== undefined && values[t.id] !== '' ? '→T'+valueToTier(parseFloat(values[t.id]), t.tiers) : ''}</span>
     </div>`;
@@ -2398,6 +2618,14 @@ function openStatTestModal(statKey){
     } else {
       hist.push(entry);
       if (hist.length > 50) state.statTestHistory[statKey] = hist.slice(-50);
+    }
+    /* [ADD] Track STR records */
+    if (statKey === 'STR'){
+      if (!state.records) state.records = {};
+      ['pushups', 'pullups', 'dips', 'squats', 'plank'].forEach(id => {
+        const v = parseFloat(values[id]);
+        if (!isNaN(v) && v > (state.records[id] || 0)) state.records[id] = v;
+      });
     }
     closeModal();
     save();
@@ -2711,8 +2939,12 @@ function openSkillDetailModal(skill){
       if ((sk.ladderDone||[]).includes(idx)){
         untickLadderMilestone(sk, idx);
       } else {
-        tickLadderMilestone(sk, idx);
+        const ticked = tickLadderMilestone(sk, idx);
         if (sk.ladderAuto) delete sk.ladderAuto[idx];
+        if (ticked){
+          const xpGained = milestoneSkillXP(sk, idx);
+          showMilestoneCelebration(sk.ladder[idx], xpGained);
+        }
       }
       save(); openSkillDetailModal(sk);
     };
@@ -2784,7 +3016,6 @@ const onboardDraft = {
   statActiveRoutes: { INT: {}, PER: {} },
   skills: [], habits: []
 };
-
 function renderOnboarding(){
   document.getElementById('nav').classList.add('hide');
   const app = document.getElementById('app');
@@ -3034,11 +3265,7 @@ function renderOnboarding(){
     return;
   }
 }
-
-function finishOnboarding(){
-  onboardStep = 6;
-  render();
-}
+function finishOnboarding(){ onboardStep = 6; render(); }
 function finalizeOnboarding(){
   state.name = onboardDraft.name || '';
   state.timeBudget = onboardDraft.timeBudget;
@@ -3058,6 +3285,12 @@ function finalizeOnboarding(){
         state.statTestHistory[k] = [{ date: today(), values: clean, stat: state.stats[k] }];
       }
     }
+  });
+  /* [ADD] Seed STR records from onboarding */
+  if (!state.records) state.records = {};
+  ['pushups', 'pullups', 'dips', 'squats', 'plank'].forEach(id => {
+    const v = parseFloat(onboardDraft.statTestValues.STR[id]);
+    if (!isNaN(v) && v > (state.records[id] || 0)) state.records[id] = v;
   });
   state.skills = onboardDraft.skills;
   state.skills.forEach(s => ensureMilestoneQuests(s));
@@ -3081,7 +3314,10 @@ function finalizeOnboarding(){
 }
 
 /* ═══ INIT ═══ */
+applyTheme(state.theme || 'default');
+updateRecords();
 if (state.onboarded) {
+  recomputeStreak();
   checkTitles();
   checkLevelUp();
 }

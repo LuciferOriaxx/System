@@ -97,6 +97,7 @@ details[open]>summary::after{content:'−'}
 .skill-row:last-child{border-bottom:none}
 .quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .quest:last-child{border-bottom:none}
+.quest-info{cursor:pointer}
 .basics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .basics label{display:flex;align-items:center;gap:6px;padding:8px;background:var(--input);border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;min-width:0}
 .basics label.checked{background:var(--ok-bg);border-color:var(--ok-border)}
@@ -216,7 +217,6 @@ details[open]>summary::after{content:'−'}
 .nudge-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 .nudge-row:last-child{border-bottom:none}
 .nudge-row .arr{color:var(--accent);font-size:14px;margin-left:auto}
-/* variation test details in modal */
 .var-test-details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
 .var-test-details>summary{padding:4px 0 !important;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
 .var-test-details>summary::after{font-size:16px}
@@ -273,7 +273,7 @@ const HABIT_LIBRARY = [
   { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
-/* [ADD] TITLE DESCRIPTIONS */
+/* ═══ TITLE DESCRIPTIONS ═══ */
 const TITLE_DESCRIPTIONS = {
   'Initiate': { desc: 'Seven days. Most people quit before this. You did not.', earned: 'Reached a 7-day streak' },
   'Dedicated': { desc: 'A full month of showing up. You are no longer a tourist.', earned: 'Reached a 30-day streak' },
@@ -388,19 +388,17 @@ const FITNESS_GOALS = {
     repRange:[8,12], sets:3, rest:'60 s', pct:0.6, holdSec:30, holdSets:3 }
 };
 
-/* ═══ STAT TESTS — base + variations ═══ */
+/* ═══ STAT TESTS ═══ */
 const STAT_TESTS = {
   STR: {
     label:'Strength', floor:5,
-    note:'Bodyweight strength. Base tests (pushups, squats, etc.) set your starting tier. Advanced variations (pseudo planches, pistol squats, etc.) let you prove higher tiers directly \u2014 the system uses the highest tier per pattern (push, squat, pull, dip, core) and averages those for STR.',
+    note:'Bodyweight strength. Base tests set your starting tier. Advanced variations let you prove higher tiers directly \u2014 the system uses the highest tier per pattern (push, squat, pull, dip, core) and averages those for STR.',
     tests: [
-      /* Base tests */
       { id:'pushups', label:'Pushups (max reps)', unit:'reps', tiers:[[0,1],[5,5],[15,10],[25,20],[35,30],[45,40],[50,50],[60,60],[75,70],[90,80],[100,90],[120,100]] },
       { id:'squats', label:'Squats (max reps)', unit:'reps', tiers:[[0,1],[15,5],[25,10],[40,20],[50,30],[60,40],[80,50],[100,60],[120,70],[150,80],[200,90],[250,100]] },
       { id:'plank', label:'Plank (max secs)', unit:'sec', tiers:[[0,1],[20,5],[45,10],[60,20],[90,30],[120,40],[180,50],[240,60],[300,70],[360,80],[420,90],[480,100]] },
       { id:'pullups', label:'Pullups (max reps)', unit:'reps', tiers:[[0,1],[1,10],[3,20],[5,30],[8,40],[12,50],[15,60],[20,70],[25,80],[30,90],[35,100]] },
       { id:'dips', label:'Dips (max reps)', unit:'reps', tiers:[[0,1],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[40,70],[50,80],[60,90],[70,100]] },
-      /* Advanced variations */
       { id:'pseudo_planche', label:'Pseudo planche pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,48],[2,50],[3,52],[5,54],[8,56],[12,58]] },
       { id:'one_arm_pushup', label:'One-arm pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,70],[2,75],[4,80],[6,85],[10,90]] },
       { id:'wall_hspu', label:'Wall handstand pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,42],[2,44],[4,46],[6,48],[8,50],[12,54],[16,58]] },
@@ -467,7 +465,7 @@ const STAT_TESTS = {
   }
 };
 
-/* [ADD] STR pattern mapping — each pattern takes max of base + variations */
+/* ═══ STR PATTERNS ═══ */
 const STR_PATTERNS = {
   push_h: { base: 'pushups', variations: ['pseudo_planche', 'one_arm_pushup'], fallback: null },
   squat: { base: 'squats', variations: ['pistol_squats', 'shrimp_squats'], fallback: null },
@@ -476,7 +474,7 @@ const STR_PATTERNS = {
   core: { base: 'plank', variations: ['lsit', 'dragon_flag'], fallback: null }
 };
 
-/* [ADD] Exercise progressions — science-based named variations */
+/* ═══ EXERCISE PROGRESSIONS ═══ */
 const EXERCISE_PROGRESSIONS = {
   push_h: { l: [
     [5,'Wall pushups'],[8,'Incline pushups'],[12,'Knee pushups'],[18,'Standard pushups'],
@@ -1075,14 +1073,12 @@ function deriveCalisthenicsPlan(skill){
   };
   const holdFor = sec => Math.max(goal.holdSec, Math.min(goal.holdSec + 30, Math.round(sec * 0.7)));
   const maxExercises = budget <= 15 ? 3 : budget <= 30 ? 4 : budget <= 45 ? 5 : 6;
-  /* Pattern-based tiers — each pattern uses its own test + variations, max wins */
   const pushTier = patternTier('push_h', vals) ?? strTier;
   const squatTier = patternTier('squat', vals) ?? strTier;
   const coreTier = patternTier('core', vals) ?? strTier;
   const pullTierRaw = patternTier('pull', vals) ?? strTier;
   const pullTier = hasBar ? pullTierRaw : Math.min(pullTierRaw, 17);
   const dipTierRaw = patternTier('dip', vals) ?? strTier;
-  /* Equipment gating: no dip bars → cap at bench dips tier; no weights → cap at slow tempo tier */
   let effectiveDipTier = dipTierRaw;
   if (!hasDipBars) effectiveDipTier = Math.min(effectiveDipTier, 17);
   else if (!hasWeights) effectiveDipTier = Math.min(effectiveDipTier, 35);
@@ -1225,7 +1221,7 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 29, onboarded: false, name: '', totalXP: 0,
+    v: 30, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
@@ -1758,6 +1754,98 @@ function showObjectiveModal(quest, logId, skill, isFirst){
   };
 }
 
+/* ═══ QUEST DETAILS ═══ */
+function exerciseTestNote(name, unit){
+  const n = String(name).toLowerCase();
+  if (n.includes('handstand')) return 'Wall-supported or freestanding as listed. Full lockout at the top, head gently to the floor, no kipping. Test max clean reps.';
+  if (n.includes('pseudo planche')) return 'Hands at waist, lean forward, body straight, full range. Test max clean reps.';
+  if (n.includes('one-arm pushup')) return 'Strict one-arm pushup, feet wide, full range. Test max clean reps per side; the weaker side counts.';
+  if (n.includes('pistol')) return 'Full pistol squat, free leg forward, heel down, full depth. Test max clean reps per leg; the weaker leg counts.';
+  if (n.includes('shrimp')) return 'Shrimp squat, rear knee toward floor, torso upright. Test max clean reps per leg; the weaker leg counts.';
+  if (n.includes('archer pullup')) return 'Archer pull-up, move toward one arm while the other stays straight. Test max clean reps per side.';
+  if (n.includes('pullup') || n.includes('pull-up')) return 'Dead hang start, chin over bar, no swing or kipping, full lockout. Test max clean reps.';
+  if (n.includes('weighted dip')) return 'Full shoulder extension, elbows to 90° or lower, no kipping. Keep the current added load and note it. Test max clean reps.';
+  if (n.includes('dip')) return 'Full shoulder extension, elbows to 90° or lower, no kipping. Test max clean reps.';
+  if (n.includes('l-sit')) return 'Hold legs parallel to the floor, shoulders depressed, no swinging. Test max hold seconds.';
+  if (n.includes('dragon flag')) return 'Controlled reps, body straight, no hip sag. Test max clean reps.';
+  if (n.includes('plank') || n.includes('hollow') || n.includes('wall sit')) return 'Hold strict position; stop when form breaks. Test max hold seconds.';
+  if (n.includes('pushup')) return 'Full range: chest to floor, elbows about 45°, body straight. Test max clean reps.';
+  if (n.includes('squat')) return 'Full depth (hip below knee), heels down, torso upright. Test max clean reps.';
+  return 'Strict form, full range. Test max clean reps or hold seconds.';
+}
+function openQuestDetailModal(quest){
+  const skill = state.skills.find(s => s.id === quest.skillId);
+  if (!skill) return;
+  if (quest.kind === 'attempt'){
+    const exercises = deriveExercisesForSkill(skill);
+    const rows = exercises.map(e => {
+      const protocol = exerciseTestNote(e.name, e.unit);
+      const unitLabel = e.unit === 'sec' ? 'hold' : 'reps';
+      return `<div class="card" style="padding:10px;margin-bottom:8px">
+        <div class="row between"><b>${esc(e.name)}</b><span class="small mono dim">Test max ${unitLabel}</span></div>
+        <div class="small dim" style="margin-top:6px">${esc(protocol)}</div>
+      </div>`;
+    }).join('');
+    openModal(`
+      <button class="back-btn" onclick="closeModal()">‹ Back</button>
+      <h2>Attempt day — test your max</h2>
+      <div class="notice gold">${esc(skill.name)} · ${esc(goalOf(skill).label)} goal</div>
+      <p class="small dim">Today you test the exact variations in your current plan. Do not switch to a harder variation — the plan only progresses when you log a higher test result.</p>
+      <h3 style="margin:16px 0 8px">How to test</h3>
+      <div class="card" style="padding:12px">
+        <div class="small" style="line-height:1.7">
+          1. Warm up 5–10 min (arm circles, bodyweight squats, easy rows/pushups).<br>
+          2. Test one exercise at a time. One all-out set to technical failure — stop when form breaks, not when it burns.<br>
+          3. Rest 2–3 minutes between exercises.<br>
+          4. No kipping, bouncing, or half reps. Full range only.<br>
+          5. Stop immediately if you feel sharp pain.<br>
+          6. Log every result in Stats → Update STR tests.
+        </div>
+      </div>
+      <h3 style="margin:16px 0 8px">What to test</h3>
+      ${rows}
+      <div class="notice">Which variation? Use exactly the exercise names shown above. If you can already do a harder variation for reps, test that variation directly and log it instead — but only if you are confident in strict form.</div>
+      <button class="primary" style="width:100%;margin-top:8px" onclick="closeModal();openStatTestModal('STR')">Log STR results</button>
+    `);
+    return;
+  }
+  if (quest.kind === 'workout'){
+    const exercises = deriveExercisesForSkill(skill);
+    const goal = goalOf(skill);
+    const rows = exercises.map(e => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(e.name)}</span><span class="mono" style="color:var(--accent)">${e.sets} × ${e.reps}${e.unit==='sec'?'s':''}</span></div>`).join('');
+    openModal(`
+      <button class="back-btn" onclick="closeModal()">‹ Back</button>
+      <h2>${esc(quest.text)}</h2>
+      <div class="notice">${esc(skill.name)} · ${esc(goal.label)} goal</div>
+      <p class="small dim">${esc(goal.desc)}</p>
+      <div class="card" style="padding:10px">${rows}</div>
+      <div class="notice">Rest: ${esc(goal.rest)} between sets. Stop 1–2 reps shy of failure on normal days — save max effort for attempt day.</div>
+      <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
+    `);
+    return;
+  }
+  if (quest.kind === 'cardio'){
+    openModal(`
+      <button class="back-btn" onclick="closeModal()">‹ Back</button>
+      <h2>${esc(quest.text)}</h2>
+      <div class="notice">${esc(skill.name)} · cardio</div>
+      <p class="small dim">Light cardio on an off day. Keep it easy — this should not interfere with your strength work. 20 minutes of brisk walking, gentle cycling, or housework counts.</p>
+      <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
+    `);
+    return;
+  }
+  const idx = currentMilestoneIdx(skill);
+  const milestone = idx >= 0 && skill.ladder ? skill.ladder[idx] : null;
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Back</button>
+    <h2>${esc(quest.text)}</h2>
+    <div class="notice">${esc(skill.name)} · daily quest</div>
+    ${milestone ? `<p class="small dim">Current milestone: <b>${esc(milestone)}</b></p>` : ''}
+    <p class="small dim">Complete the action above, then tick the quest. If you only did part of it, mark Partial when prompted — XP is adjusted accordingly.</p>
+    <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
+  `);
+}
+
 /* ═══ COMMITMENT ═══ */
 function commitmentActive(){
   if (!state.committedUntil || state.committedUntil < today()) return false;
@@ -1982,7 +2070,6 @@ function showRankUp(rank, level){
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(dismiss, 3500);
 }
-/* [ADD] Title modal — Solo Leveling style */
 function openTitleModal(title){
   const info = lookupTitle(title);
   const date = (state.titleDates || {})[title];
@@ -2064,7 +2151,6 @@ function viewStatus(){
       <span class="small mono dim" style="white-space:nowrap;margin-left:8px">${rankOf(s.level)} · Lv ${s.level}</span>
     </div>`;
   }).join('') || '<div class="dim small" style="padding:8px 0">No active skills yet.</div>';
-  /* [ADD] titles are now clickable → modal with description */
   const titlesHtml = state.titles.length
     ? state.titles.map(t => `<span class="skill-title clickable" data-title="${esc(t)}" style="margin:2px">${esc(t)}</span>`).join('')
     : '<span class="dim small">None yet.</span>';
@@ -2159,9 +2245,16 @@ function viewQuests(){
     body += `<h2>${esc(skill.name)}</h2><div class="card">`;
     grouped[sid].forEach(q => {
       const done = state.quests[today()] && state.quests[today()][q.id];
+      const info = { id:q.id, skillId:q.skillId, kind:q.kind, text:q.text, xp:q.xp };
       body += `<div class="quest">
-        <div class="chk ${done?'done':''}" data-quest='${JSON.stringify({id:q.id, skillId:q.skillId, kind:q.kind, text:q.text, xp:q.xp})}'>${done?'\u2713':''}</div>
-        <div style="flex:1;min-width:0"><div style="font-size:14px">${esc(q.text)}</div></div>
+        <div class="chk ${done?'done':''}" data-quest='${JSON.stringify(info)}'>${done?'\u2713':''}</div>
+        <div class="quest-info" style="flex:1;min-width:0" data-quest-info='${JSON.stringify(info)}' title="Tap for details">
+          <div style="font-size:14px;display:flex;align-items:center;gap:8px">
+            <span style="flex:1;min-width:0">${esc(q.text)}</span>
+            <span style="color:var(--dim);font-size:16px;flex:0 0 auto">›</span>
+          </div>
+          <div class="small dim" style="margin-top:2px">Tap for details</div>
+        </div>
         <span class="xp">+${q.xp}</span>
       </div>`;
     });
@@ -2180,7 +2273,7 @@ function viewQuests(){
     <b>🏆 Attempt day</b> — beat your previous best
     <div class="small" style="margin-top:6px">${bests.join(' · ')}</div>
   </div>` : '';
-  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward. Fitness quests auto-tick your goals when completed.</p>${prBanner}${body}`;
+  return `<h1>Quests</h1><p class="small dim" style="margin-top:8px">Small, specific actions. First-time ticks pay double. Untick to fully reverse the reward. Tap any quest for details.</p>${prBanner}${body}`;
 }
 
 /* ═══ VIEW: FOCUS ═══ */
@@ -2633,6 +2726,12 @@ function bind(){
     };
   });
   document.querySelectorAll('[data-quest]').forEach(el => { el.onclick = () => toggleQuest(JSON.parse(el.dataset.quest)); });
+  document.querySelectorAll('[data-quest-info]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      openQuestDetailModal(JSON.parse(el.dataset.questInfo));
+    };
+  });
   document.querySelectorAll('[data-fmode]').forEach(b => b.onclick = () => setFocusMode(b.dataset.fmode));
   const tstart = document.getElementById('timer-start'); if (tstart) tstart.onclick = startTimer;
   const tpause = document.getElementById('timer-pause'); if (tpause) tpause.onclick = pauseTimer;
@@ -2705,7 +2804,6 @@ function bind(){
       else if (act === 'quests'){ navTo('quests'); }
     };
   });
-  /* [ADD] title chip click */
   document.querySelectorAll('[data-title]').forEach(el => {
     el.onclick = () => openTitleModal(el.dataset.title);
   });
@@ -2723,7 +2821,7 @@ function bind(){
   };
 }
 
-/* ═══ STAT TEST MODAL — base + variations ═══ */
+/* ═══ STAT TEST MODAL ═══ */
 function openStatTestModal(statKey){
   const spec = STAT_TESTS[statKey];
   const values = state.statTestValues[statKey] || {};

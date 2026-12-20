@@ -12,12 +12,10 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <style>
-/* [THEME] - all theme-dependent colors are now CSS vars */
 :root{
   --bg:#0a0e14;--panel:#111823;--line:#1d2836;--btn:#16202e;--input:#0a0e14;
   --txt:#c8d4e4;--dim:#6b7c93;
   --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff;
-  /* derived — auto-update with theme via color-mix */
   --accent-bg:color-mix(in srgb, var(--accent) 10%, transparent);
   --accent-bg2:color-mix(in srgb, var(--accent) 18%, transparent);
   --accent-border:color-mix(in srgb, var(--accent) 30%, transparent);
@@ -88,6 +86,8 @@ details[open]>summary::after{content:'−'}
 .tier-row.below{opacity:.55}
 .tier-desc{flex:1;font-size:13px;line-height:1.5;min-width:0}
 .skill-title{display:inline-block;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;padding:2px 6px;border-radius:4px;background:var(--gold-bg)}
+.skill-title.clickable{cursor:pointer;transition:all .2s}
+.skill-title.clickable:active{transform:scale(.95);background:var(--gold-border)}
 .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
 .week-cell{text-align:center}
 .week-day{font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
@@ -106,7 +106,6 @@ details[open]>summary::after{content:'−'}
 @keyframes fadeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 .goal-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:210;padding:12px 18px;border-radius:12px;background:var(--gold-bg);border:1px solid var(--gold-border);color:var(--gold);font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.55);animation:goalIn .35s cubic-bezier(.2,.8,.2,1.3);max-width:92vw;text-align:center;line-height:1.4}
 @keyframes goalIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-/* [ADD] Milestone celebration burst */
 .milestone-burst{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);padding:16px 22px;background:var(--gold-bg);border:2px solid var(--gold-border);border-radius:16px;color:var(--gold);font-size:14px;font-weight:700;z-index:250;box-shadow:0 0 60px var(--gold-bg),0 0 100px var(--gold-bg);animation:milestonePop 2s cubic-bezier(.2,.8,.2,1.3) forwards;pointer-events:none;max-width:88vw;text-align:center;display:flex;align-items:center;gap:10px}
 .milestone-burst .check{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#0a0e14;text-align:center;line-height:26px;font-size:15px;flex:0 0 auto}
 .milestone-burst .txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
@@ -208,17 +207,19 @@ details[open]>summary::after{content:'−'}
 .pill-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:600;min-height:60px}
 .pill-btn:active{background:var(--btn)}
 .pill-btn .icon{font-size:18px;margin-bottom:4px}
-/* [THEME] - theme picker */
 .theme-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
 .theme-btn{display:flex;align-items:center;gap:10px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .2s}
 .theme-btn.active{border-color:var(--accent);background:var(--accent-bg)}
 .theme-btn:active{background:var(--btn)}
 .theme-swatch{width:32px;height:32px;border-radius:8px;flex:0 0 auto;position:relative;overflow:hidden}
 .theme-swatch::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15) 100%)}
-/* [ADD] nudge rows */
 .nudge-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 .nudge-row:last-child{border-bottom:none}
 .nudge-row .arr{color:var(--accent);font-size:14px;margin-left:auto}
+/* variation test details in modal */
+.var-test-details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
+.var-test-details>summary{padding:4px 0 !important;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.var-test-details>summary::after{font-size:16px}
 </style>
 </head>
 <body>
@@ -272,44 +273,85 @@ const HABIT_LIBRARY = [
   { name:'Sleep by 11pm', icon:'\u{1F634}', skill:null }
 ];
 
-/* [ADD] THEMES */
+/* [ADD] TITLE DESCRIPTIONS */
+const TITLE_DESCRIPTIONS = {
+  'Initiate': { desc: 'Seven days. Most people quit before this. You did not.', earned: 'Reached a 7-day streak' },
+  'Dedicated': { desc: 'A full month of showing up. You are no longer a tourist.', earned: 'Reached a 30-day streak' },
+  'Habit Maker': { desc: 'Ninety days in. The habit is part of who you are now.', earned: 'Reached a 90-day streak' },
+  'Disciplined': { desc: 'Half a year of discipline. Few make it this far.', earned: 'Reached a 180-day streak' },
+  'Year One': { desc: 'A full year. You know yourself better than most ever will.', earned: 'Reached a 365-day streak' }
+};
+const RANK_FLAVOUR = {
+  D: 'You have begun. This is where most never even start.',
+  C: 'Beyond the basics. The skill is real now.',
+  B: 'Skilled. You can hold your own with anyone.',
+  A: 'Advanced. Almost no one gets here.',
+  S: 'Mastery. There is nothing further to give.'
+};
+const RANK_LEVELS_FOR_TITLES = { D: 10, C: 20, B: 30, A: 40, S: 50 };
+const SUBTYPE_TITLE_NAMES = {
+  language: 'a language', coding: 'coding', business: 'business',
+  reading: 'reading', writing: 'writing', engineering: 'engineering',
+  instrument: 'an instrument', art: 'art', mind: 'mind & focus',
+  publicspeaking: 'public speaking', cooking: 'cooking', custom: 'a custom skill'
+};
+function lookupTitle(title){
+  if (TITLE_DESCRIPTIONS[title]){
+    return { ...TITLE_DESCRIPTIONS[title], category: 'streak' };
+  }
+  for (const [subtype, ranks] of Object.entries(SKILL_TITLES)){
+    for (const [rank, name] of Object.entries(ranks)){
+      if (name === title){
+        const displayName = SUBTYPE_TITLE_NAMES[subtype] || subtype;
+        return {
+          desc: RANK_FLAVOUR[rank] + ` Awarded for reaching Rank ${rank} in ${displayName}.`,
+          earned: `Reached Rank ${rank} in ${displayName} (Level ${RANK_LEVELS_FOR_TITLES[rank]}+)`,
+          category: 'skill'
+        };
+      }
+    }
+  }
+  for (const [detail, ranks] of Object.entries(FITNESS_TITLES)){
+    for (const [rank, name] of Object.entries(ranks)){
+      if (name === title){
+        const displayName = detail === 'default' ? 'fitness' : detail;
+        return {
+          desc: RANK_FLAVOUR[rank] + ` Awarded for reaching Rank ${rank} in ${displayName}.`,
+          earned: `Reached Rank ${rank} in ${displayName} (Level ${RANK_LEVELS_FOR_TITLES[rank]}+)`,
+          category: 'fitness'
+        };
+      }
+    }
+  }
+  return { desc: 'A title earned through achievement.', earned: 'Achievement unlocked.', category: 'unknown' };
+}
+
+/* ═══ THEMES ═══ */
 const THEMES = {
-  default: {
-    name:'Midnight', desc:'The classic blue',
+  default: { name:'Midnight', desc:'The classic blue',
     bg:'#0a0e14', panel:'#111823', line:'#1d2836', btn:'#16202e', input:'#0a0e14',
     txt:'#c8d4e4', dim:'#6b7c93',
-    accent:'#4da6ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#3ddc97', violet:'#a06eff'
-  },
-  sakura: {
-    name:'Sakura', desc:'Soft pink',
+    accent:'#4da6ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#3ddc97', violet:'#a06eff' },
+  sakura: { name:'Sakura', desc:'Soft pink',
     bg:'#1a0f14', panel:'#241620', line:'#3a2330', btn:'#2e1c28', input:'#1a0f14',
     txt:'#e8d8e0', dim:'#9b7f8a',
-    accent:'#ff8ab8', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5'
-  },
-  forest: {
-    name:'Forest', desc:'Earthy green',
+    accent:'#ff8ab8', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5' },
+  forest: { name:'Forest', desc:'Earthy green',
     bg:'#0d1410', panel:'#152019', line:'#233730', btn:'#1c2a22', input:'#0d1410',
     txt:'#c8d8ce', dim:'#6b8478',
-    accent:'#5ec98f', gold:'#ffc857', danger:'#ff5c5c', ok:'#7ee8a7', violet:'#a06eff'
-  },
-  ocean: {
-    name:'Ocean', desc:'Deep sea blue',
+    accent:'#5ec98f', gold:'#ffc857', danger:'#ff5c5c', ok:'#7ee8a7', violet:'#a06eff' },
+  ocean: { name:'Ocean', desc:'Deep sea blue',
     bg:'#081018', panel:'#0f1a25', line:'#1c2e3d', btn:'#152433', input:'#081018',
     txt:'#c8d8e8', dim:'#6b8093',
-    accent:'#5ec8ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#5ee8c8', violet:'#a06eff'
-  },
-  sunset: {
-    name:'Sunset', desc:'Warm amber',
+    accent:'#5ec8ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#5ee8c8', violet:'#a06eff' },
+  sunset: { name:'Sunset', desc:'Warm amber',
     bg:'#1a0f0a', panel:'#251813', line:'#3a2620', btn:'#2e1e18', input:'#1a0f0a',
     txt:'#e8d8cc', dim:'#9b8577',
-    accent:'#ff8f5e', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5'
-  },
-  neon: {
-    name:'Neon', desc:'High contrast',
+    accent:'#ff8f5e', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5' },
+  neon: { name:'Neon', desc:'High contrast',
     bg:'#0a0a0f', panel:'#101018', line:'#1e1e2e', btn:'#161622', input:'#0a0a0f',
     txt:'#f0e8ff', dim:'#7a6f9a',
-    accent:'#ff4dff', gold:'#ffe44d', danger:'#ff3355', ok:'#33ff99', violet:'#bf80ff'
-  }
+    accent:'#ff4dff', gold:'#ffe44d', danger:'#ff3355', ok:'#33ff99', violet:'#bf80ff' }
 };
 function applyTheme(themeKey){
   const t = THEMES[themeKey] || THEMES.default;
@@ -346,16 +388,30 @@ const FITNESS_GOALS = {
     repRange:[8,12], sets:3, rest:'60 s', pct:0.6, holdSec:30, holdSets:3 }
 };
 
-/* ═══ STAT TESTS ═══ */
+/* ═══ STAT TESTS — base + variations ═══ */
 const STAT_TESTS = {
-  STR: { label:'Strength', floor:5,
-    note:'Bodyweight strength. Enter your honest max for each. Leave blank any you can\u2019t or won\u2019t test \u2014 they\u2019re skipped, not zeroed.',
+  STR: {
+    label:'Strength', floor:5,
+    note:'Bodyweight strength. Base tests (pushups, squats, etc.) set your starting tier. Advanced variations (pseudo planches, pistol squats, etc.) let you prove higher tiers directly \u2014 the system uses the highest tier per pattern (push, squat, pull, dip, core) and averages those for STR.',
     tests: [
+      /* Base tests */
       { id:'pushups', label:'Pushups (max reps)', unit:'reps', tiers:[[0,1],[5,5],[15,10],[25,20],[35,30],[45,40],[50,50],[60,60],[75,70],[90,80],[100,90],[120,100]] },
       { id:'squats', label:'Squats (max reps)', unit:'reps', tiers:[[0,1],[15,5],[25,10],[40,20],[50,30],[60,40],[80,50],[100,60],[120,70],[150,80],[200,90],[250,100]] },
       { id:'plank', label:'Plank (max secs)', unit:'sec', tiers:[[0,1],[20,5],[45,10],[60,20],[90,30],[120,40],[180,50],[240,60],[300,70],[360,80],[420,90],[480,100]] },
       { id:'pullups', label:'Pullups (max reps)', unit:'reps', tiers:[[0,1],[1,10],[3,20],[5,30],[8,40],[12,50],[15,60],[20,70],[25,80],[30,90],[35,100]] },
-      { id:'dips', label:'Dips (max reps)', unit:'reps', tiers:[[0,1],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[40,70],[50,80],[60,90],[70,100]] }
+      { id:'dips', label:'Dips (max reps)', unit:'reps', tiers:[[0,1],[5,10],[10,20],[15,30],[20,40],[25,50],[30,60],[40,70],[50,80],[60,90],[70,100]] },
+      /* Advanced variations */
+      { id:'pseudo_planche', label:'Pseudo planche pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,48],[2,50],[3,52],[5,54],[8,56],[12,58]] },
+      { id:'one_arm_pushup', label:'One-arm pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,70],[2,75],[4,80],[6,85],[10,90]] },
+      { id:'wall_hspu', label:'Wall handstand pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,42],[2,44],[4,46],[6,48],[8,50],[12,54],[16,58]] },
+      { id:'freestanding_hspu', label:'Freestanding handstand pushups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,58],[2,60],[3,63],[5,66],[8,70],[12,75]] },
+      { id:'pistol_squats', label:'Pistol squats (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,56],[2,58],[3,60],[5,62],[8,65],[12,68]] },
+      { id:'shrimp_squats', label:'Shrimp squats (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,66],[2,68],[4,70],[6,74],[10,78]] },
+      { id:'archer_pullups', label:'Archer pullups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,52],[2,54],[3,56],[5,58],[8,61],[12,64]] },
+      { id:'one_arm_pullup', label:'One-arm pullups (max reps)', unit:'reps', variation:true, tiers:[[0,1],[1,75],[2,78],[3,82],[5,86],[8,90]] },
+      { id:'weighted_dip_kg', label:'Weighted dips (added kg, 5 reps)', unit:'kg', variation:true, tiers:[[0,1],[5,36],[10,42],[20,48],[30,54],[40,60],[50,66],[60,72]] },
+      { id:'lsit', label:'L-sit hold (max secs)', unit:'sec', variation:true, tiers:[[0,1],[5,36],[10,40],[20,46],[30,50],[45,55],[60,60]] },
+      { id:'dragon_flag', label:'Dragon flag (controlled reps)', unit:'reps', variation:true, tiers:[[0,1],[1,56],[2,58],[3,60],[5,63],[8,66],[12,70]] }
     ]
   },
   AGI: { label:'Agility', floor:5,
@@ -411,7 +467,16 @@ const STAT_TESTS = {
   }
 };
 
-/* ═══ EXERCISE PROGRESSIONS ═══ */
+/* [ADD] STR pattern mapping — each pattern takes max of base + variations */
+const STR_PATTERNS = {
+  push_h: { base: 'pushups', variations: ['pseudo_planche', 'one_arm_pushup'], fallback: null },
+  squat: { base: 'squats', variations: ['pistol_squats', 'shrimp_squats'], fallback: null },
+  pull: { base: 'pullups', variations: ['archer_pullups', 'one_arm_pullup'], fallback: null },
+  dip: { base: 'dips', variations: ['weighted_dip_kg'], fallback: null },
+  core: { base: 'plank', variations: ['lsit', 'dragon_flag'], fallback: null }
+};
+
+/* [ADD] Exercise progressions — science-based named variations */
 const EXERCISE_PROGRESSIONS = {
   push_h: { l: [
     [5,'Wall pushups'],[8,'Incline pushups'],[12,'Knee pushups'],[18,'Standard pushups'],
@@ -439,6 +504,12 @@ const EXERCISE_PROGRESSIONS = {
   core: { l: [
     [5,'Dead bug'],[10,'Plank'],[15,'Side plank'],[20,'Hollow hold'],[28,'Tuck L-sit'],
     [36,'L-sit'],[46,'V-sit'],[56,'Dragon flag negatives'],[66,'Dragon flag']
+  ]},
+  dip: { l: [
+    [5,'Chair dips'],[10,'Bench dips'],[18,'Parallel bar dips'],[26,'Slow tempo dips (3s down)'],
+    [36,'Weighted dips (5kg)'],[42,'Weighted dips (10kg)'],[48,'Weighted dips (20kg)'],
+    [54,'Weighted dips (30kg)'],[60,'Weighted dips (40kg)'],[66,'Weighted dips (50kg)'],
+    [72,'Weighted dips (60kg)']
   ]}
 };
 
@@ -494,7 +565,77 @@ function valueToTier(value, tiers){
   for (const [v, t] of tiers){ if (value >= v) best = t; }
   return best;
 }
+function getSTRTestTier(testId, values){
+  const vals = values || (state.statTestValues && state.statTestValues.STR) || {};
+  const raw = vals[testId];
+  if (raw === undefined || raw === null || raw === '') return null;
+  const spec = STAT_TESTS.STR;
+  const t = spec.tests.find(x => x.id === testId);
+  if (!t) return null;
+  if (t.options){
+    const opt = t.options.find(o => String(o.v) === String(raw));
+    return opt ? opt.tier : null;
+  }
+  const v = parseFloat(raw);
+  if (isNaN(v)) return null;
+  return valueToTier(v, t.tiers);
+}
+function patternTier(pattern, values){
+  const p = STR_PATTERNS[pattern];
+  if (!p) return null;
+  let best = null;
+  if (p.base){
+    const bt = getSTRTestTier(p.base, values);
+    if (bt !== null) best = bt;
+  }
+  (p.variations || []).forEach(v => {
+    const vt = getSTRTestTier(v, values);
+    if (vt !== null && (best === null || vt > best)) best = vt;
+  });
+  if (best === null && p.fallback){
+    const ft = getSTRTestTier(p.fallback, values);
+    if (ft !== null) best = ft;
+  }
+  return best;
+}
+function pushVExplicitTier(values){
+  const wall = getSTRTestTier('wall_hspu', values);
+  const free = getSTRTestTier('freestanding_hspu', values);
+  if (wall === null && free === null) return null;
+  return Math.max(wall || 0, free || 0) || null;
+}
+function pushVTier(values){
+  const explicit = pushVExplicitTier(values);
+  if (explicit !== null) return explicit;
+  return getSTRTestTier('dips', values);
+}
+function computeSTRStat(values){
+  const spec = STAT_TESTS.STR;
+  const tests = [];
+  spec.tests.forEach(t => {
+    const raw = values ? values[t.id] : undefined;
+    if (raw === undefined || raw === null || raw === '') return;
+    if (t.options){
+      const opt = t.options.find(o => String(o.v) === String(raw));
+      if (opt) tests.push({ id: t.id, label: t.label, raw: opt.label, tier: opt.tier });
+    } else {
+      const val = parseFloat(raw);
+      if (isNaN(val)) return;
+      tests.push({ id: t.id, label: t.label, raw: val, unit: t.unit, tier: valueToTier(val, t.tiers) });
+    }
+  });
+  const patternTiers = [];
+  ['push_h', 'squat', 'pull', 'dip', 'core'].forEach(p => {
+    const t = patternTier(p, values);
+    if (t !== null) patternTiers.push(t);
+  });
+  const pv = pushVExplicitTier(values);
+  if (pv !== null) patternTiers.push(pv);
+  const stat = patternTiers.length === 0 ? spec.floor : Math.round(patternTiers.reduce((a,b) => a + b, 0) / patternTiers.length);
+  return { stat, tests };
+}
 function computeStatFromInputs(statKey, values){
+  if (statKey === 'STR') return computeSTRStat(values);
   const spec = STAT_TESTS[statKey];
   if (!spec) return { stat: 5, tests: [] };
   const results = [];
@@ -677,7 +818,6 @@ function showGoalToast(skillName, goals){
   document.body.appendChild(el);
   setTimeout(() => { el.style.transition = 'opacity .4s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 400); }, 4200);
 }
-/* [ADD] Milestone celebration */
 function showMilestoneCelebration(text, xp){
   document.querySelectorAll('.milestone-burst').forEach(e => e.remove());
   const el = document.createElement('div');
@@ -899,6 +1039,21 @@ function pickExerciseFromProgress(pattern, tier){
   }
   return { name: chosen[1], tier: chosen[0] };
 }
+function effectiveRepBase(pattern, exerciseName, baseMax){
+  const p = STR_PATTERNS[pattern];
+  if (!p || !p.variations) return baseMax;
+  const spec = STAT_TESTS.STR;
+  for (const vid of p.variations){
+    const t = spec.tests.find(x => x.id === vid);
+    if (!t) continue;
+    const labelBase = t.label.split(' (')[0].toLowerCase();
+    if (exerciseName.toLowerCase().startsWith(labelBase.slice(0, 20))){
+      const v = getSTRTest(vid, 0);
+      if (v > 0) return v;
+    }
+  }
+  return baseMax;
+}
 function deriveCalisthenicsPlan(skill){
   const strTier = state.stats.STR || 5;
   const goalKey = (skill && skill.config && skill.config.goal) || 'general';
@@ -906,10 +1061,13 @@ function deriveCalisthenicsPlan(skill){
   const budget = state.timeBudget || 30;
   const hasBar = (state.equipment||[]).includes('pullup_bar');
   const hasDipBars = (state.equipment||[]).includes('dip_bars');
+  const hasWeights = (state.equipment || []).some(e => ['dumbbells', 'barbell', 'kettlebell'].includes(e));
+  const vals = state.statTestValues.STR || {};
   const maxPushups = getSTRTest('pushups', 5);
   const maxSquats = getSTRTest('squats', 15);
   const maxPlank = getSTRTest('plank', 20);
   const maxDips = getSTRTest('dips', 0);
+  const weightedDipKg = getSTRTest('weighted_dip_kg', 0);
   const maxPullups = getSTRTest('pullups', 0);
   const repFor = max => {
     const target = Math.round(max * goal.pct);
@@ -917,19 +1075,40 @@ function deriveCalisthenicsPlan(skill){
   };
   const holdFor = sec => Math.max(goal.holdSec, Math.min(goal.holdSec + 30, Math.round(sec * 0.7)));
   const maxExercises = budget <= 15 ? 3 : budget <= 30 ? 4 : budget <= 45 ? 5 : 6;
-  const pullTier = hasBar ? strTier : Math.min(strTier, 15);
-  const push = pickExerciseFromProgress('push_h', strTier);
-  const squat = pickExerciseFromProgress('squat', strTier);
-  const core = pickExerciseFromProgress('core', strTier);
-  const vpush = strTier >= 18 ? pickExerciseFromProgress('push_v', strTier) : null;
+  /* Pattern-based tiers — each pattern uses its own test + variations, max wins */
+  const pushTier = patternTier('push_h', vals) ?? strTier;
+  const squatTier = patternTier('squat', vals) ?? strTier;
+  const coreTier = patternTier('core', vals) ?? strTier;
+  const pullTierRaw = patternTier('pull', vals) ?? strTier;
+  const pullTier = hasBar ? pullTierRaw : Math.min(pullTierRaw, 17);
+  const dipTierRaw = patternTier('dip', vals) ?? strTier;
+  /* Equipment gating: no dip bars → cap at bench dips tier; no weights → cap at slow tempo tier */
+  let effectiveDipTier = dipTierRaw;
+  if (!hasDipBars) effectiveDipTier = Math.min(effectiveDipTier, 17);
+  else if (!hasWeights) effectiveDipTier = Math.min(effectiveDipTier, 35);
+  const vpushTier = pushVTier(vals) ?? strTier;
+  const push = pickExerciseFromProgress('push_h', pushTier);
+  const squat = pickExerciseFromProgress('squat', squatTier);
+  const core = pickExerciseFromProgress('core', coreTier);
+  const vpush = vpushTier >= 18 ? pickExerciseFromProgress('push_v', vpushTier) : null;
   const pull = pickExerciseFromProgress('pull', pullTier);
   const plan = [];
-  if (push) plan.push({ name: push.name, sets: goal.sets, reps: repFor(maxPushups), unit: 'reps' });
-  if (squat) plan.push({ name: squat.name, sets: goal.sets, reps: repFor(maxSquats), unit: 'reps' });
-  if (core) plan.push({ name: core.name, sets: goal.holdSets, reps: holdFor(maxPlank), unit: 'sec' });
-  if (maxDips > 0) plan.push({ name: hasDipBars ? 'Dips' : 'Chair dips', sets: goal.sets, reps: repFor(maxDips), unit: 'reps' });
+  if (push) plan.push({ name: push.name, sets: goal.sets, reps: repFor(effectiveRepBase('push_h', push.name, maxPushups)), unit: 'reps' });
+  if (squat) plan.push({ name: squat.name, sets: goal.sets, reps: repFor(effectiveRepBase('squat', squat.name, maxSquats)), unit: 'reps' });
   if (vpush) plan.push({ name: vpush.name, sets: goal.sets, reps: Math.max(3, repFor(maxPushups)), unit: 'reps' });
-  if (pull) plan.push({ name: pull.name, sets: goal.sets, reps: Math.max(2, repFor(maxPullups || 5)), unit: 'reps' });
+  if (pull) plan.push({ name: pull.name, sets: goal.sets, reps: Math.max(2, repFor(effectiveRepBase('pull', pull.name, maxPullups || 5))), unit: 'reps' });
+  if (core) plan.push({ name: core.name, sets: goal.holdSets, reps: holdFor(maxPlank), unit: 'sec' });
+  const effectiveDipsMax = maxDips > 0 ? maxDips : (weightedDipKg > 0 ? 8 : 0);
+  if (effectiveDipsMax > 0){
+    let dipName;
+    if (hasDipBars){
+      const dp = pickExerciseFromProgress('dip', effectiveDipTier);
+      dipName = dp ? dp.name : 'Parallel bar dips';
+    } else {
+      dipName = 'Chair dips';
+    }
+    plan.push({ name: dipName, sets: goal.sets, reps: repFor(effectiveDipsMax), unit: 'reps' });
+  }
   plan.push({ name: 'Hollow hold (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   plan.push({ name: 'Wall sit (isometric)', sets: goal.holdSets, reps: goal.holdSec, unit: 'sec' });
   return plan.slice(0, maxExercises + 1);
@@ -1046,14 +1225,14 @@ const KEY = 'the-system-v4';
 const DEFAULT_STATS = { STR: 5, AGI: 5, VIT: 5, INT: 5, PER: 1 };
 function defaultState(){
   return {
-    v: 28, onboarded: false, name: '', totalXP: 0,
+    v: 29, onboarded: false, name: '', totalXP: 0,
     telos: '',
     stats: { ...DEFAULT_STATS }, statDates: {},
     statTestValues: { STR:{}, AGI:{}, VIT:{}, INT:{}, PER:{} },
     statTestHistory: {},
     statActiveRoutes: { INT: {}, PER: {} },
     skills: [], streak: 0, lastComplete: null,
-    quests: {}, log: [], titles: [],
+    quests: {}, log: [], titles: [], titleDates: {},
     equipment: [],
     equipmentWeights: { dumbbell: 0, barbell: 0, kettlebell: 0 },
     equipmentConfigured: false,
@@ -1070,11 +1249,8 @@ function defaultState(){
     habits: [],
     reflections: [],
     weeklyReviewNotes: {},
-    /* [ADD] records for personal bests */
     records: {},
-    /* [ADD] theme selection */
     theme: 'default',
-    /* [ADD] streak freeze (misses used in current streak) */
     streakMisses: 0
   };
 }
@@ -1099,6 +1275,7 @@ function load(){
     if (!parsed.records) parsed.records = {};
     if (!parsed.theme) parsed.theme = 'default';
     if (parsed.streakMisses === undefined) parsed.streakMisses = 0;
+    if (!parsed.titleDates) parsed.titleDates = {};
     if (!parsed.startedAt){
       const dates = (parsed.log||[]).map(e=>e.date).filter(Boolean).sort();
       parsed.startedAt = dates[0] || today();
@@ -1143,20 +1320,15 @@ function migrateSkill(s){
   recalcMilestoneXP(s);
   return s;
 }
-/* [ADD] compute personal records on save */
 function updateRecords(){
   if (!state.records) state.records = {};
   const t = today();
-  // Longest streak
   if (state.streak > (state.records.longestStreak || 0)) state.records.longestStreak = state.streak;
-  // Best day XP
   const todayXP = (state.log || []).filter(e => e.date === t).reduce((a,e) => a + (e.xp || 0), 0);
   if (todayXP > (state.records.bestDayXP || 0)) state.records.bestDayXP = todayXP;
-  // Best week XP (last 7 days)
   const weekAgo = dateOffset(-6);
   const weekXP = (state.log || []).filter(e => e.date >= weekAgo).reduce((a,e) => a + (e.xp || 0), 0);
   if (weekXP > (state.records.bestWeekXP || 0)) state.records.bestWeekXP = weekXP;
-  // Best focus day / week
   const todayFocus = (state.focusSessions || []).filter(s => s.date === t && s.mode === 'focus').reduce((a,b) => a + b.minutes, 0);
   if (todayFocus > (state.records.bestFocusDay || 0)) state.records.bestFocusDay = todayFocus;
   const weekFocus = (state.focusSessions || []).filter(s => s.date >= weekAgo && s.mode === 'focus').reduce((a,b) => a + b.minutes, 0);
@@ -1180,8 +1352,6 @@ function addXP(amount, note, skillId, opts){
   if (amount > 0 && !opts.skipStreak && entry.date === today() && !state.paused) markActivity();
   return entry.id;
 }
-
-/* [ADD] Streak with freezes — 1 miss per rolling 7-day window allowed */
 function computeStreakWithFreeze(){
   let activeDays = 0;
   let missesUsed = 0;
@@ -1268,10 +1438,18 @@ function titleForSkill(skill){
 function checkTitles(){
   state.skills.forEach(s => {
     const t = titleForSkill(s);
-    if (t && !state.titles.includes(t)) state.titles.push(t);
+    if (t && !state.titles.includes(t)){
+      state.titles.push(t);
+      if (!state.titleDates) state.titleDates = {};
+      state.titleDates[t] = today();
+    }
   });
   STREAK_TITLES.forEach(({days,title}) => {
-    if (state.streak >= days && !state.titles.includes(title)) state.titles.push(title);
+    if (state.streak >= days && !state.titles.includes(title)){
+      state.titles.push(title);
+      if (!state.titleDates) state.titleDates = {};
+      state.titleDates[title] = today();
+    }
   });
 }
 let lastLevelUpAt = 0;
@@ -1606,7 +1784,7 @@ function doCommit(){
   save();
 }
 
-/* ═══ WEEKLY REVIEW + BENCHMARK HISTORY HELPERS ═══ */
+/* ═══ WEEKLY REVIEW HELPERS ═══ */
 function hasActivityOnDate(key){
   if ((state.log || []).some(e => e.date === key && e.xp > 0)) return true;
   if (Object.keys(state.quests[key] || {}).length > 0) return true;
@@ -1736,8 +1914,6 @@ function viewWeeklyReview(){
     </div>
   `;
 }
-
-/* [ADD] "Almost there" nudges */
 function computeNudges(){
   const nudges = [];
   activeSkills().forEach(s => {
@@ -1746,48 +1922,28 @@ function computeNudges(){
     const gap = nextRank.level - s.level;
     const remaining = Math.max(0, (s.ladder || []).length - (s.ladderDone || []).length);
     if (gap <= 3 && remaining > 0 && remaining <= 3){
-      nudges.push({
-        priority: remaining,
-        text: `${remaining} milestone${remaining===1?'':'s'} to Rank ${nextRank.rank} in ${s.name}`,
-        icon: '🎯',
-        action: `skill:${s.id}`
-      });
+      nudges.push({ priority: remaining, text: `${remaining} milestone${remaining===1?'':'s'} to Rank ${nextRank.rank} in ${s.name}`, icon: '🎯', action: `skill:${s.id}` });
     }
   });
   state.habits.filter(h => !h.archived && !h.formedAt).forEach(h => {
     const total = habitTotal(h);
     const remaining = HABIT_TARGET - total;
     if (remaining > 0 && remaining <= 5){
-      nudges.push({
-        priority: remaining,
-        text: `${remaining} day${remaining===1?'':'s'} to form "${h.name}"`,
-        icon: '🌱',
-        action: 'habits'
-      });
+      nudges.push({ priority: remaining, text: `${remaining} day${remaining===1?'':'s'} to form "${h.name}"`, icon: '🌱', action: 'habits' });
     }
   });
   const nextTitle = STREAK_TITLES.find(t => t.days > state.streak);
   if (nextTitle){
     const remaining = nextTitle.days - state.streak;
     if (remaining <= 7){
-      nudges.push({
-        priority: remaining,
-        text: `${remaining} day${remaining===1?'':'s'} to "${nextTitle.title}" title`,
-        icon: '🔥',
-        action: 'quests'
-      });
+      nudges.push({ priority: remaining, text: `${remaining} day${remaining===1?'':'s'} to "${nextTitle.title}" title`, icon: '🔥', action: 'quests' });
     }
   }
   const prog = xpProgress(state.totalXP);
   if (!prog.isMax){
     const remaining = prog.xpForNext - prog.xpIntoLevel;
     if (remaining <= 50){
-      nudges.push({
-        priority: remaining / 5,
-        text: `${remaining} XP to Level ${prog.level + 1}`,
-        icon: '⚡',
-        action: 'quests'
-      });
+      nudges.push({ priority: remaining / 5, text: `${remaining} XP to Level ${prog.level + 1}`, icon: '⚡', action: 'quests' });
     }
   }
   nudges.sort((a, b) => a.priority - b.priority);
@@ -1826,6 +1982,25 @@ function showRankUp(rank, level){
   requestAnimationFrame(() => el.classList.add('show'));
   setTimeout(dismiss, 3500);
 }
+/* [ADD] Title modal — Solo Leveling style */
+function openTitleModal(title){
+  const info = lookupTitle(title);
+  const date = (state.titleDates || {})[title];
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">‹ Back</button>
+    <div style="text-align:center;padding:16px 0 24px">
+      <div class="small dim" style="letter-spacing:.35em;text-transform:uppercase;font-size:10px;margin-bottom:12px">— Title —</div>
+      <h2 style="font-size:26px;color:var(--gold);margin:0 0 20px;letter-spacing:.12em;font-weight:700">${esc(title)}</h2>
+      <div style="font-size:15px;line-height:1.6;color:var(--txt);padding:0 12px;font-style:italic">"${esc(info.desc)}"</div>
+    </div>
+    <div class="card" style="background:var(--gold-bg);border-color:var(--gold-border);text-align:center">
+      <div class="small dim" style="letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">How earned</div>
+      <div style="font-size:13px;color:var(--txt)">${esc(info.earned)}</div>
+      ${date ? `<div class="small dim" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--gold-border)">Unlocked ${fmtDate(date)}</div>` : ''}
+    </div>
+    <button class="primary" style="width:100%" onclick="closeModal()">Close</button>
+  `);
+}
 function activityCountForDate(key){
   const q = state.quests[key] || {};
   const logForDate = state.log.filter(e => e.date === key && e.xp > 0);
@@ -1834,7 +2009,6 @@ function activityCountForDate(key){
 
 /* ═══ NAV ═══ */
 let tab = 'status', moreView = 'menu', statusSub = null;
-/* [ADD] log search state */
 let logSearchQuery = '';
 let logSearchRange = 'all';
 function render(){
@@ -1890,7 +2064,10 @@ function viewStatus(){
       <span class="small mono dim" style="white-space:nowrap;margin-left:8px">${rankOf(s.level)} · Lv ${s.level}</span>
     </div>`;
   }).join('') || '<div class="dim small" style="padding:8px 0">No active skills yet.</div>';
-  const titlesHtml = state.titles.length ? state.titles.map(t => `<span class="skill-title" style="margin:2px">${esc(t)}</span>`).join('') : '<span class="dim small">None yet.</span>';
+  /* [ADD] titles are now clickable → modal with description */
+  const titlesHtml = state.titles.length
+    ? state.titles.map(t => `<span class="skill-title clickable" data-title="${esc(t)}" style="margin:2px">${esc(t)}</span>`).join('')
+    : '<span class="dim small">None yet.</span>';
   const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in Settings.</div>` : '';
   const staleStats = ['STR','AGI','VIT','INT','PER'].filter(k => {
     const d = daysSinceDate(state.statDates[k]);
@@ -1902,7 +2079,6 @@ function viewStatus(){
       <span style="color:var(--accent);font-weight:600">Retest →</span>
     </div>
   </div>` : '';
-  /* [ADD] Nudges */
   const nudges = computeNudges();
   const nudgeHtml = nudges.length ? `<h2>Next up</h2>
     <div class="card" style="padding:4px 14px">
@@ -1912,7 +2088,6 @@ function viewStatus(){
         <span class="arr">→</span>
       </div>`).join('')}
     </div>` : '';
-  /* [ADD] Streak with freeze indicator */
   const streakMisses = state.streakMisses || 0;
   const streakTitle = `Streak · ${state.streak} day${state.streak===1?'':'s'}${streakMisses > 0 ? ' · ' + streakMisses + ' protected' : ''}`;
   return `
@@ -1993,7 +2168,6 @@ function viewQuests(){
     body += `</div>`;
   });
   if (!body) body = `<div class="notice">No quests today — either a rest day, or you haven't added a skill yet. Rest days are intentional. Set your workout days in the skill detail if you want to train more.</div>`;
-  /* [ADD] Attempt day PR banner */
   const hasAttempt = qs.some(q => q.kind === 'attempt');
   const r = state.records || {};
   const bests = [];
@@ -2276,19 +2450,19 @@ function viewStatsSub(){
           ${metricDeltas.length ? `<div class="small dim" style="margin-top:6px">${metricDeltas.join(' · ')}</div>` : ''}
         </div>`;
     }
+    const statSourceLabel = k === 'STR' ? 'pattern-based' : 'avg';
     return `<div class="card">
       <div class="row between" style="margin-bottom:8px">
         <div><b>${k} · ${spec.label}</b><div class="small ${stale?'':'dim'}">${days===null?'Untested':days===0?'Tested today':`${days}d ago`}</div></div>
         <span class="mono big" style="font-size:26px">${cur}</span>
       </div>
       <div class="bar"><i style="width:${Math.min(100, cur)}%"></i></div>
-      <div class="small dim" style="margin-top:6px">${cur} / 100 · avg of ${result.tests.length} test${result.tests.length===1?'':'s'}</div>
+      <div class="small dim" style="margin-top:6px">${cur} / 100 · ${statSourceLabel} · ${result.tests.length} test${result.tests.length===1?'':'s'}</div>
       ${chartHtml}
       <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">${testRows}</div>
       <button class="sm ghost" style="width:100%;margin-top:10px" data-stat-test="${k}">Update ${k} tests</button>
     </div>`;
   }).join('');
-  /* [ADD] Personal records */
   const rec = state.records || {};
   const recordRows = [];
   if (rec.longestStreak) recordRows.push(['Longest streak', `${rec.longestStreak} days`]);
@@ -2308,10 +2482,10 @@ function viewStatsSub(){
           <span>${esc(label)}</span><b class="mono">${esc(String(val))}</b>
         </div>`).join('')}
     </div>` : '';
-  return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">Each stat = average of the individual tests you complete. Blank tests are skipped.</p>${cards}${recordHtml}`;
+  return `<h1>Stats &amp; Tests</h1><p class="small dim" style="margin-top:8px">STR is pattern-based (highest tier per pattern, then averaged). Other stats are averages. Blank tests are skipped.</p>${cards}${recordHtml}`;
 }
 
-/* [ADD] log rendering helpers */
+/* ═══ LOG SUB ═══ */
 function renderLogRows(){
   let log = state.log || [];
   if (logSearchQuery){
@@ -2402,7 +2576,6 @@ function viewCommitmentSub(){
     </div>`;
 }
 function viewSettingsSub(){
-  /* [ADD] theme picker */
   const themePicker = `
     <h2 style="margin-top:20px">Appearance</h2>
     <div class="theme-picker">
@@ -2514,7 +2687,6 @@ function bind(){
     location.reload();
   };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
-  /* [ADD] theme picker */
   document.querySelectorAll('[data-set-theme]').forEach(el => {
     el.onclick = () => {
       state.theme = el.dataset.setTheme;
@@ -2522,7 +2694,6 @@ function bind(){
       save();
     };
   });
-  /* [ADD] nudge actions */
   document.querySelectorAll('[data-nudge-action]').forEach(el => {
     el.onclick = () => {
       const act = el.dataset.nudgeAction;
@@ -2534,7 +2705,10 @@ function bind(){
       else if (act === 'quests'){ navTo('quests'); }
     };
   });
-  /* [ADD] log search + range */
+  /* [ADD] title chip click */
+  document.querySelectorAll('[data-title]').forEach(el => {
+    el.onclick = () => openTitleModal(el.dataset.title);
+  });
   const logSearchEl = document.getElementById('log-search');
   if (logSearchEl) logSearchEl.oninput = () => {
     logSearchQuery = logSearchEl.value;
@@ -2549,12 +2723,12 @@ function bind(){
   };
 }
 
-/* ═══ STAT TEST MODAL ═══ */
+/* ═══ STAT TEST MODAL — base + variations ═══ */
 function openStatTestModal(statKey){
   const spec = STAT_TESTS[statKey];
   const values = state.statTestValues[statKey] || {};
   const initial = computeStatFromInputs(statKey, values);
-  const testHtml = spec.tests.map(t => {
+  const renderInput = (t) => {
     if (t.options){
       return `<div class="field"><label>${esc(t.label)}</label>
         <select data-stat-input="${t.id}">
@@ -2562,23 +2736,35 @@ function openStatTestModal(statKey){
           ${t.options.map(o => `<option value="${o.v}" ${String(values[t.id])===String(o.v)?'selected':''}>${esc(o.label)}</option>`).join('')}
         </select></div>`;
     }
-    /* [ADD] Show previous PR for STR tests */
     const pr = statKey === 'STR' ? (state.records || {})[t.id] : null;
-    const prNote = pr ? `<span class="small dim" style="margin-left:6px">· best ever: ${pr}</span>` : '';
+    const prNote = pr && !t.variation ? `<span class="small dim" style="margin-left:6px">· best ever: ${pr}</span>` : '';
     return `<div class="stat-test-row">
       <label>${esc(t.label)}${prNote}</label>
       <input type="number" step="0.1" data-stat-input="${t.id}" value="${values[t.id] ?? ''}" placeholder="${t.unit}">
       <span class="tier" data-tier-for="${t.id}">${values[t.id] !== undefined && values[t.id] !== '' ? '→T'+valueToTier(parseFloat(values[t.id]), t.tiers) : ''}</span>
     </div>`;
-  }).join('');
+  };
+  const baseTests = spec.tests.filter(t => !t.variation);
+  const varTests = spec.tests.filter(t => t.variation);
+  const hasVarValues = varTests.some(t => values[t.id] !== undefined && values[t.id] !== '');
+  const baseHtml = baseTests.map(renderInput).join('');
+  const varHtml = varTests.map(renderInput).join('');
+  const varSection = varTests.length ? `
+    <details class="var-test-details" ${hasVarValues ? 'open' : ''}>
+      <summary>Advanced variations (optional) — prove higher tiers directly</summary>
+      <div style="padding-top:8px">${varHtml}</div>
+    </details>` : '';
+  const patternHint = statKey === 'STR' ? `<div class="notice" style="margin-bottom:12px;font-size:12px">Base tests set your starting tier. Advanced variations let you prove higher tiers directly — the system uses the highest tier per pattern (push, squat, pull, dip, core) and averages those for STR. Leave any test blank to skip it.</div>` : '';
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${statKey} · ${spec.label}</h2>
     <p class="small dim">${spec.note}</p>
-    <div class="card" style="padding:10px">${testHtml}</div>
+    ${patternHint}
+    <div class="card" style="padding:10px">${baseHtml}</div>
+    ${varSection}
     <div class="notice ok" style="margin-top:12px">
       <div class="row between"><span>Computed ${statKey}</span><b class="mono" style="font-size:20px" id="live-stat">${initial.stat}</b></div>
-      <div class="small dim" style="margin-top:4px">${initial.tests.length} test${initial.tests.length===1?'':'s'} counted. Blank fields are skipped.</div>
+      <div class="small dim" style="margin-top:4px">${initial.tests.length} test${initial.tests.length===1?'':'s'} filled. Blank fields are skipped.</div>
     </div>
     <div class="row" style="gap:8px;margin-top:16px">
       <button class="ghost" style="flex:1" onclick="closeModal()">Cancel</button>
@@ -2619,7 +2805,6 @@ function openStatTestModal(statKey){
       hist.push(entry);
       if (hist.length > 50) state.statTestHistory[statKey] = hist.slice(-50);
     }
-    /* [ADD] Track STR records */
     if (statKey === 'STR'){
       if (!state.records) state.records = {};
       ['pushups', 'pullups', 'dips', 'squats', 'plank'].forEach(id => {
@@ -2874,7 +3059,7 @@ function openSkillDetailModal(skill){
       <div style="font-size:13px;line-height:1.8">
         ${deriveExercisesForSkill(skill).map(e => `<div class="row between"><span>${esc(e.name)}</span><span class="mono" style="color:var(--accent)">${e.sets} × ${e.reps}${e.unit==='sec'?'s':''}</span></div>`).join('')}
       </div>
-      <div class="small dim" style="margin-top:8px">Derived from your STR stat tier (${state.stats.STR || 5}). Progressions scale with your test scores. Isometric holds are included 3×/week for tendon health.</div>
+      <div class="small dim" style="margin-top:8px">Derived from your per-pattern tiers. Advanced variations override the base test for that pattern. Isometric holds are included 3×/week for tendon health.</div>
     </div>
   ` : '';
   openModal(`
@@ -3052,7 +3237,8 @@ function renderOnboarding(){
       const spec = STAT_TESTS[k];
       const vals = onboardDraft.statTestValues[k];
       const live = computeStatFromInputs(k, vals);
-      const rows = spec.tests.map(t => {
+      const baseTests = spec.tests.filter(t => !t.variation);
+      const rows = baseTests.map(t => {
         if (t.options){
           return `<div class="field"><label>${esc(t.label)}</label>
             <select data-ob-stat="${k}|${t.id}">
@@ -3066,12 +3252,13 @@ function renderOnboarding(){
           <span class="tier" id="ob-tier-${k}-${t.id}">${vals[t.id] !== undefined && vals[t.id] !== '' ? '→T'+valueToTier(parseFloat(vals[t.id]), t.tiers) : ''}</span>
         </div>`;
       }).join('');
+      const note = k === 'STR' ? 'Base tests only during onboarding. You can add advanced variations later from Status → Stats.' : spec.note;
       return `<div class="card">
         <div class="row between" style="margin-bottom:8px">
           <b>${k} · ${spec.label}</b>
           <span class="mono" style="color:var(--accent);font-size:18px" id="ob-live-${k}">${live.stat}</span>
         </div>
-        <p class="small dim" style="margin-bottom:12px">${spec.note}</p>
+        <p class="small dim" style="margin-bottom:12px">${note}</p>
         ${rows}
       </div>`;
     }).join('');
@@ -3286,7 +3473,6 @@ function finalizeOnboarding(){
       }
     }
   });
-  /* [ADD] Seed STR records from onboarding */
   if (!state.records) state.records = {};
   ['pushups', 'pullups', 'dips', 'squats', 'plank'].forEach(id => {
     const v = parseFloat(onboardDraft.statTestValues.STR[id]);

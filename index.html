@@ -527,6 +527,7 @@ const QUEST_POOLS = {
 };
 
 /* ═══ HELPERS ═══ */
+const QUEST_REG = {};
 const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const pad = n => String(n).padStart(2, '0');
 function today(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
@@ -2246,9 +2247,10 @@ function viewQuests(){
     grouped[sid].forEach(q => {
       const done = state.quests[today()] && state.quests[today()][q.id];
       const info = { id:q.id, skillId:q.skillId, kind:q.kind, text:q.text, xp:q.xp };
+      QUEST_REG[q.id] = info;
       body += `<div class="quest">
-        <div class="chk ${done?'done':''}" data-quest='${JSON.stringify(info)}'>${done?'\u2713':''}</div>
-        <div class="quest-info" style="flex:1;min-width:0" data-quest-info='${JSON.stringify(info)}' title="Tap for details">
+        <div class="chk ${done?'done':''}" data-quest-chk="${esc(q.id)}">${done?'\u2713':''}</div>
+        <div class="quest-info" style="flex:1;min-width:0" data-quest-open="${esc(q.id)}" title="Tap for details">
           <div style="font-size:14px;display:flex;align-items:center;gap:8px">
             <span style="flex:1;min-width:0">${esc(q.text)}</span>
             <span style="color:var(--dim);font-size:16px;flex:0 0 auto">›</span>
@@ -2725,13 +2727,6 @@ function bind(){
       save();
     };
   });
-  document.querySelectorAll('[data-quest]').forEach(el => { el.onclick = () => toggleQuest(JSON.parse(el.dataset.quest)); });
-  document.querySelectorAll('[data-quest-info]').forEach(el => {
-    el.onclick = (e) => {
-      e.stopPropagation();
-      openQuestDetailModal(JSON.parse(el.dataset.questInfo));
-    };
-  });
   document.querySelectorAll('[data-fmode]').forEach(b => b.onclick = () => setFocusMode(b.dataset.fmode));
   const tstart = document.getElementById('timer-start'); if (tstart) tstart.onclick = startTimer;
   const tpause = document.getElementById('timer-pause'); if (tpause) tpause.onclick = pauseTimer;
@@ -2803,9 +2798,6 @@ function bind(){
       } else if (act === 'habits'){ navTo('habits'); }
       else if (act === 'quests'){ navTo('quests'); }
     };
-  });
-  document.querySelectorAll('[data-title]').forEach(el => {
-    el.onclick = () => openTitleModal(el.dataset.title);
   });
   const logSearchEl = document.getElementById('log-search');
   if (logSearchEl) logSearchEl.oninput = () => {
@@ -3596,6 +3588,31 @@ function finalizeOnboarding(){
   save();
   tab = 'status'; onboardStep = 1;
 }
+
+/* ═══ DELEGATED TAPS (quests + titles) ═══ */
+document.addEventListener('click', function(e){
+  const el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
+  if (!el) return;
+  try {
+    const chk = el.closest('[data-quest-chk]');
+    if (chk){
+      const q = QUEST_REG[chk.getAttribute('data-quest-chk')];
+      if (q) toggleQuest(q);
+      return;
+    }
+    const open = el.closest('[data-quest-open]');
+    if (open){
+      const q = QUEST_REG[open.getAttribute('data-quest-open')];
+      if (q) openQuestDetailModal(q);
+      return;
+    }
+    const ttl = el.closest('[data-title]');
+    if (ttl){ openTitleModal(ttl.getAttribute('data-title')); return; }
+  } catch (err){
+    console.error(err);
+    showToast('Error: ' + (err && err.message ? err.message : err), 'var(--danger)');
+  }
+});
 
 /* ═══ INIT ═══ */
 applyTheme(state.theme || 'default');

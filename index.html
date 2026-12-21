@@ -228,6 +228,17 @@ details[open]>summary::after{content:'−'}
 .set-btn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-weight:700;font-family:ui-monospace,monospace;background:var(--btn);border:2px solid var(--line);color:var(--dim)}
 .set-btn.on{background:var(--accent);border-color:var(--accent);color:#06121f}
 .how{font-size:12px;line-height:1.5;color:var(--dim)}
+.log-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.log-row label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;flex:1 1 100%}
+.log-row input{width:100px;min-height:38px;padding:6px 8px}
+.heat{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
+.heat i{display:block;aspect-ratio:1;border-radius:3px;background:var(--input);border:1px solid var(--line)}
+.heat i.h1{background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.heat i.h2{background:color-mix(in srgb,var(--accent) 50%,transparent)}
+.heat i.h3{background:color-mix(in srgb,var(--accent) 75%,transparent)}
+.heat i.h4{background:var(--accent)}
+.pill-row{grid-template-columns:repeat(5,1fr)!important}
+.tool-btn{width:100%;margin-top:6px}
 .style-box{background:var(--violet-bg);border:1px solid var(--violet-border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
 body{font-family:var(--ff,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif)}
 #app{zoom:var(--zoom,1)}
@@ -910,6 +921,23 @@ const DETAIL_LADDERS = {
     'Software': ['Programming basics — pick one language and stick with it','Data structures — arrays, lists, trees, hash maps','Algorithms — sorting, searching, complexity','Paradigms — object-oriented and functional','Databases — SQL, schema design, indices','Networks — TCP/IP, HTTP, DNS','Operating systems basics — processes, memory, files','Systems design — scaling, caching, queues','Testing & quality — unit, integration, end-to-end','Version control & CI/CD','A significant project, deployed and used by others','Open source contribution — one merged pull request','Portfolio project to professional standard','Teach or tutor someone on a topic you\u2019ve learned']
   }
 };
+
+DETAIL_LADDERS.instrument = {
+  'Guitar': ['Hold the guitar, tune it, and play open strings','Learn 3 open chords (Em, Am, D)','Switch between 2 chords cleanly','Learn the first 4 open chords','Strum a steady pattern for 1 minute','Play a simple song with 3\u20134 chords','Learn the pentatonic scale in one position','Learn a barre chord (F or Bm)','Play 5 songs from memory','Play along with a backing track','Learn a simple riff or solo','Play with another musician','First performance (any setting)','Compose or improvise a short piece','Teach a beginner the basics'],
+  'Piano': ['Find middle C and learn the note names','Play a C major scale with the right hand','Play a C major scale with both hands','Learn 3 major chords (C, F, G)','Play a simple melody with the right hand','Play a melody with chords in the left hand','Learn a minor scale and its chord','Read simple sheet music in the treble clef','Play a full easy piece end-to-end','Learn 5 pieces','Play with correct dynamics (soft to loud)','Learn a piece at a performance tempo','Play with another musician','First performance (any setting)','Compose or improvise a short piece'],
+  'Drums': ['Learn the kit layout and a good grip','Play a steady beat on the hi-hat at 60 BPM','Play a basic rock beat (kick, snare, hi-hat)','Play the beat at 80 BPM without stopping','Learn a simple fill into a crash','Learn single-stroke and double-stroke rolls','Play along with a simple song','Learn 3 different grooves','Play 5 songs from memory','Use a metronome at 100\u2013120 BPM','Learn a more complex fill','Play with other musicians','First performance (any setting)','Record yourself and review it','Teach a beginner']
+};
+DETAIL_LADDERS.art = {
+  'Drawing': ['Draw basic shapes and lines with control','Draw a simple still life from observation','Learn basic proportion and measuring','Practise shading with 5 values','Draw 10 gesture sketches in one session','Draw a portrait with correct proportions','Draw a scene using one-point perspective','Complete 30 drawings','Complete a coherent series of 10','Share your work publicly','Draw a detailed piece (3+ hours)','Develop a recognisable style','Teach someone a basic technique'],
+  'Painting': ['Set up your materials and mix 5 colours','Paint a simple colour wheel','Paint a simple still life','Learn values: paint in one colour','Paint a landscape study','Paint a portrait study','Learn colour harmony and temperature','Complete 10 small studies','Complete a finished piece','Complete a series of 5','Share your work publicly','Sell or exhibit a piece','Teach someone a basic technique'],
+  'Digital art': ['Set up your software and tablet or pen','Learn layers, brushes and undo','Draw a simple object with clean lines','Colour a piece using flat colours','Learn shading and lighting basics','Complete a character sketch','Complete a full illustration','Learn colour palettes','Complete 10 finished pieces','Develop a recognisable style','Share your work publicly','Take a first commission or sale','Teach someone a basic technique'],
+  'Photography': ['Learn exposure: aperture, shutter, ISO','Learn the rule of thirds and framing','Take 30 photos in one outing','Shoot in manual mode','Practise light: golden hour and shade','Photograph a portrait','Photograph a landscape','Learn basic editing','Complete a series of 10 photos','Share your work publicly','Create a simple portfolio','Take a first paid or commissioned shoot','Teach someone a basic technique']
+};
+DETAIL_LADDERS.writing = {
+  'Fiction': ['Write a one-paragraph premise','Create your main character with a want and a flaw','Outline your story in 10 beats','Write the opening scene','Write 5,000 words','Write 10,000 words','Complete Act 1','Reach the midpoint','Write 30,000 words','Complete Act 2','Finish the first draft','Rest, then reread the draft','Revise the structure','Line edit','Beta readers read it','Final revision','Submit, query or self-publish'],
+  'Non-fiction': ['Write the one-sentence promise of the book','Outline the chapters','Write the introduction','Write chapter 1','Write 5,000 words','Write 10,000 words','Write 20,000 words','Write 30,000 words','Finish the first draft','Rest, then reread the draft','Revise the structure','Add examples and sources','Line edit','Get feedback from readers','Final revision','Publish or pitch']
+};
+
 function defaultLadderFor(subtype, detail){
   if (detail && DETAIL_LADDERS[subtype] && DETAIL_LADDERS[subtype][detail]){
     return [...DETAIL_LADDERS[subtype][detail]];
@@ -1195,7 +1223,39 @@ function deriveExercisesForSkill(skill){
     if (skill.detail === 'Weightlifting') return deriveWeightliftingPlan(skill);
     if (skill.detail === 'Running') return deriveRunningPlan(skill);
   }
+  if (skill.subtype === 'fitness' && (skill.detail === 'Yoga' || skill.detail === 'Pilates')) return deriveFlowPlan(skill);
   return deriveCalisthenicsPlan(skill);
+}
+function deriveFlowPlan(skill){
+  const budget = state.timeBudget || 30;
+  const lvl = skill.level || 1;
+  const max = budget <= 15 ? 4 : budget <= 30 ? 6 : 8;
+  let list;
+  if (skill.detail === 'Yoga'){
+    list = [
+      { name:'Cat-cow', sets:2, reps:8, unit:'reps' },
+      { name:'Downward dog hold', sets:3, reps:30, unit:'sec' },
+      { name:'Low lunge hold (each side)', sets:2, reps:30, unit:'sec' },
+      { name:'Warrior II hold (each side)', sets:2, reps:30, unit:'sec' },
+      { name:'Sun salutation flow', sets:3, reps:5, unit:'reps' },
+      { name:'Child\u2019s pose hold', sets:2, reps:45, unit:'sec' }
+    ];
+    if (lvl >= 10) list.splice(4, 0, { name:'Chair pose hold', sets:3, reps:30, unit:'sec' }, { name:'Tree pose hold (each side)', sets:2, reps:30, unit:'sec' });
+    if (lvl >= 20) list.splice(5, 0, { name:'Crow pose attempts', sets:3, reps:15, unit:'sec' }, { name:'Wheel pose hold', sets:2, reps:20, unit:'sec' });
+    list.push({ name:'Seated forward fold hold', sets:2, reps:45, unit:'sec' });
+  } else {
+    list = [
+      { name:'Pilates hundred', sets:1, reps:100, unit:'reps' },
+      { name:'Roll-up', sets:2, reps:8, unit:'reps' },
+      { name:'Single-leg stretch', sets:2, reps:10, unit:'reps' },
+      { name:'Glute bridge', sets:2, reps:12, unit:'reps' },
+      { name:'Side-lying leg lift (each side)', sets:2, reps:12, unit:'reps' },
+      { name:'Forearm plank hold', sets:3, reps:30, unit:'sec' }
+    ];
+    if (lvl >= 10) list.splice(3, 0, { name:'Criss-cross', sets:2, reps:16, unit:'reps' }, { name:'Swimming hold', sets:3, reps:20, unit:'sec' });
+    if (lvl >= 20) list.splice(4, 0, { name:'Teaser', sets:2, reps:6, unit:'reps' });
+  }
+  return list.slice(0, max);
 }
 
 /* ═══ SKILL SUGGESTIONS ═══ */
@@ -1228,7 +1288,7 @@ function makeSkillFromTemplate(sug, detail, config){
   config = config || {};
   const subtype = sug.subtype || 'custom';
   const name = smartSkillName(sug, detail);
-  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Mixed fitness'].includes(detail);
+  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'].includes(detail);
   const workoutDays = Array.isArray(config.workoutDays) ? config.workoutDays : [1,3,5];
   const attemptDay = config.attemptDay !== undefined ? config.attemptDay : null;
   const cardioEnabled = config.cardioEnabled === true;
@@ -1341,6 +1401,11 @@ function migrateSkill(s){
   s.config = s.config || {};
   if (s.plan && s.plan.cardioEnabled === undefined){ s.plan.cardioEnabled = (s.cardioEnabled === true); }
   if (s.subtype === 'fitness' && !s.config.goal){ s.config.goal = defaultGoalFor(s.detail); }
+  if (s.subtype === 'fitness' && (s.detail === 'Yoga' || s.detail === 'Pilates') && s.type !== 'workout'){
+    s.type = 'workout'; s.config.goal = 'general';
+    s.plan = s.plan || { workoutDays: [1,3,5], attemptDay: null, cardioEnabled: false };
+  }
+  s.exLog = s.exLog || {}; s.runs = s.runs || []; s.vocab = s.vocab || []; s.books = s.books || []; s.wordLog = s.wordLog || {}; s.progDates = s.progDates || {};
   if (s.subtype && s.detail && DETAIL_LADDERS[s.subtype] && DETAIL_LADDERS[s.subtype][s.detail] && (!s.ladderDone || s.ladderDone.length === 0)){
     s.ladder = [...DETAIL_LADDERS[s.subtype][s.detail]];
   }
@@ -1650,8 +1715,8 @@ function toggleHabit(h){
   }
   save();
 }
-function addHabit(name, icon, linkedSkillId){
-  state.habits.push({ id: newId(), name, icon: icon || '\u2728', linkedSkillId: linkedSkillId || null, checks: {}, createdAt: today(), formedAt: null, archived: false, lastLogId: null, lastLogXp: 0 });
+function addHabit(name, icon, linkedSkillId, cue){
+  state.habits.push({ id: newId(), name, cue: cue || '', icon: icon || '\u2728', linkedSkillId: linkedSkillId || null, checks: {}, createdAt: today(), formedAt: null, archived: false, lastLogId: null, lastLogXp: 0 });
   save();
 }
 
@@ -1699,7 +1764,9 @@ function questsForToday(){
     } else {
       ensureMilestoneQuests(skill);
       const idx = currentMilestoneIdx(skill);
-      if (idx >= 0 && skill.milestoneQuests[idx]){
+      if (((skill.config && skill.config.restDays) || []).includes(day)){
+        list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 3 });
+      } else if (idx >= 0 && skill.milestoneQuests[idx]){
         skill.milestoneQuests[idx].forEach(q => list.push({ id: `${skill.id}:${q.id}`, skillId: skill.id, kind: 'standard', text: q.text, xp: q.xp }));
       }
     }
@@ -1859,16 +1926,7 @@ function openQuestDetailModal(quest){
     `);
     return;
   }
-  const idx = currentMilestoneIdx(skill);
-  const milestone = idx >= 0 && skill.ladder ? skill.ladder[idx] : null;
-  openModal(`
-    <button class="back-btn" onclick="closeModal()">‹ Back</button>
-    <h2>${esc(quest.text)}</h2>
-    <div class="notice">${esc(skill.name)} · daily quest</div>
-    ${milestone ? `<p class="small dim">Current milestone: <b>${esc(milestone)}</b></p>` : ''}
-    <p class="small dim">Complete the action above, then tick the quest. If you only did part of it, mark Partial when prompted — XP is adjusted accordingly.</p>
-    <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
-  `);
+  openRoutineModal(skill, quest);
 }
 
 
@@ -1881,6 +1939,24 @@ const GOAL_STYLE = {
 };
 function howToExercise(name, unit){
   const n = name.toLowerCase();
+  if (unit === 'run') return /hill/.test(n) ? 'Warm up 10 min easy. Sprint uphill hard for 20 s, walk down to recover.' : /interval/.test(n) ? 'Warm up 10 min easy. Run each 400 m fast but controlled, jog 90 s between.' : 'Keep the pace easy enough to talk in full sentences. Log distance and time below.';
+  if (/cat-cow/.test(n)) return 'On hands and knees, inhale to arch and lift the chest, exhale to round the spine. Move with your breath.';
+  if (/downward dog/.test(n)) return 'Hips high, heels reaching down, press the floor away, long spine. Breathe slowly.';
+  if (/lunge hold/.test(n)) return 'Back knee down or lifted, front knee over ankle, hips sink forward. Do both sides.';
+  if (/warrior/.test(n)) return 'Front knee over ankle, hips open to the side, arms long. Do both sides.';
+  if (/sun salutation/.test(n)) return 'Link the poses with your breath: reach up, fold, plank, cobra or up-dog, down dog, step forward, rise.';
+  if (/child/.test(n)) return 'Knees wide, hips back toward heels, forehead down, arms long. Let your breath slow down.';
+  if (/chair pose/.test(n)) return 'Sit hips back, weight in heels, chest lifted, arms reaching up.';
+  if (/tree pose/.test(n)) return 'Stand tall, foot on calf or thigh (never the knee), hands at heart. Fix your eyes on one point. Do both sides.';
+  if (/crow|wheel/.test(n)) return 'Go only as far as feels safe. Use a cushion for crow and warm up wrists and shoulders first.';
+  if (/forward fold/.test(n)) return 'Hinge from the hips, long spine, soften the knees if needed. No bouncing.';
+  if (/hundred/.test(n)) return 'Head and shoulders lifted, legs at tabletop or lower, pump arms 5 counts in, 5 counts out. Keep your lower back down.';
+  if (/roll-up/.test(n)) return 'Roll up one vertebra at a time, reach past your toes, roll down slowly with control.';
+  if (/single-leg stretch/.test(n)) return 'Head and shoulders lifted, switch legs smoothly, keep the core braced.';
+  if (/criss-cross/.test(n)) return 'Rotate from the ribcage, not just the elbows. Keep the lower back pressed down.';
+  if (/side-lying/.test(n)) return 'Keep the hips stacked and the movement small and slow. Do both sides.';
+  if (/swimming/.test(n)) return 'Lie face down, lift arms and legs a little, flutter with control. Keep the neck long.';
+  if (/teaser/.test(n)) return 'Lift legs and torso into a V, reach toward your toes, lower with control.';
   if (/one-arm pull/.test(n)) return 'Use a band or the negative only if needed. Full hang to chin over bar, lower for 3+ seconds.';
   if (/pull-up|chin-up|pullup|chinup/.test(n)) return 'Start from a full hang, shoulders down. Pull until chin clears the bar, lower slowly. No kipping.';
   if (/row/.test(n)) return 'Keep body straight, pull chest to the edge, squeeze shoulder blades, lower under control.';
@@ -1907,35 +1983,120 @@ function workoutProgress(questId){
   return state.workoutProgress[t][questId];
 }
 let curWorkoutQuest = null;
+function exBase(name){ return String(name).replace(/\s*\(.*?\)\s*$/, '').trim(); }
+function exLogStats(skill, base){
+  const arr = (skill.exLog && skill.exLog[base]) || [];
+  const today_ = today();
+  const prev = arr.filter(x => x.d !== today_);
+  const last = prev.length ? prev[prev.length - 1].v : null;
+  const best = arr.length ? Math.max(...arr.map(x => x.v)) : null;
+  const cur = arr.find(x => x.d === today_);
+  return { last, best, cur: cur ? cur.v : '' };
+}
 function openWorkoutModal(skill, quest){
   curWorkoutQuest = quest;
   const exercises = deriveExercisesForSkill(skill);
   const goalKey = (skill.config && skill.config.goal) || 'general';
   const goal = goalOf(skill);
-  const style = GOAL_STYLE[goalKey] || GOAL_STYLE.general;
+  let style = GOAL_STYLE[goalKey] || GOAL_STYLE.general;
+  if (skill.detail === 'Yoga') style = { name:'Flow', how:'Move through the poses in order, breathing slowly through the nose. Hold each pose for the time shown, then tick the set. Never push into sharp pain; ease off if it pinches.' };
+  else if (skill.detail === 'Pilates') style = { name:'Controlled reps', how:'Move slowly and keep your core braced throughout. Quality of movement matters more than speed or count.' };
+  else if (skill.detail === 'Running') style = { name:'Easy effort', how:'Most of your running should feel easy and conversational. Log distance and time after each run so progress shows.' };
   const prog = workoutProgress(quest.id);
+  const isLift = skill.detail === 'Weightlifting';
   const cards = exercises.map((e, ei) => {
     const marks = prog[ei] || [];
-    const sets = Array.from({ length: e.sets }, (_, si) =>
-      `<button class="set-btn ${marks[si] ? 'on' : ''}" data-set="${ei}:${si}" aria-label="Set ${si+1}">${si+1}</button>`).join('');
-    const target = `${e.sets} \u00D7 ${e.reps}${e.unit === 'sec' ? 's' : ' reps'}`;
-    const allDone = e.sets > 0 && marks.filter(Boolean).length >= e.sets;
+    const nSets = e.unit === 'run' ? 1 : e.sets;
+    const sets = Array.from({ length: nSets }, (_, si) =>
+      `<button class="set-btn ${marks[si] ? 'on' : ''}" data-set="${ei}:${si}" aria-label="Set ${si+1}">${e.unit === 'run' ? '\u2713' : si+1}</button>`).join('');
+    const target = e.unit === 'run' ? 'run' : `${e.sets} \u00D7 ${e.reps}${e.unit === 'sec' ? 's' : ' reps'}`;
+    const allDone = nSets > 0 && marks.filter(Boolean).length >= nSets;
+    let logRow = '';
+    if (e.unit !== 'run'){
+      const base = exBase(e.name);
+      const st = exLogStats(skill, base);
+      const unitL = isLift ? 'kg' : e.unit === 'sec' ? 'sec' : 'reps';
+      const label = isLift ? 'Top set weight (kg)' : e.unit === 'sec' ? 'Longest hold (sec)' : 'Best set (reps)';
+      logRow = `<div class="log-row"><label>${label}</label><input type="number" inputmode="decimal" min="0" step="${isLift ? 0.5 : 1}" value="${st.cur}" data-exlog="${ei}" placeholder="${st.last !== null ? st.last : ''}"><span class="small dim">${st.last !== null ? 'Last ' + st.last + unitL : 'No history'}${st.best !== null ? ' \u00B7 Best ' + st.best + unitL : ''}</span></div>`;
+    }
     return `<div class="ex-card ${allDone ? 'done' : ''}" id="ex-${ei}">
       <div class="ex-head"><b>${esc(e.name)}</b><span class="ex-target">${target}</span></div>
       <div class="set-row">${sets}</div>
       <div class="how">${esc(howToExercise(e.name, e.unit))}</div>
+      ${logRow}
     </div>`;
   }).join('');
+  let runBlock = '';
+  if (skill.detail === 'Running'){
+    const runs = skill.runs || [];
+    const cur = runs.find(r => r.d === today()) || {};
+    const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${r.km} km in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (r.min / r.km).toFixed(1) + ' min/km' : ''}</div>`).join('');
+    runBlock = `<div class="card" style="padding:12px"><b>Log today\u2019s run</b>
+      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" value="${cur.km || ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
+      <div style="margin-top:8px">${rows || '<div class="small dim">No earlier runs logged.</div>'}</div></div>`;
+  }
   const done = state.quests[today()] && state.quests[today()][quest.id];
+  const restLine = skill.detail === 'Yoga' || skill.detail === 'Pilates' ? '' : ` \u00B7 rest ${esc(goal.rest)}`;
+  const nameLine = skill.detail === 'Yoga' || skill.detail === 'Pilates' || skill.detail === 'Running' ? esc(skill.detail) : esc(goal.label) + ' goal';
   openModal(`
     <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
     <h2>Today\u2019s workout</h2>
-    <div class="notice">${esc(skill.name)} \u00B7 ${esc(goal.label)} goal \u00B7 rest ${esc(goal.rest)}</div>
+    <div class="notice">${esc(skill.name)} \u00B7 ${nameLine}${restLine}</div>
     <div class="style-box"><b>How to run it: ${esc(style.name)}</b><br>${esc(style.how)}</div>
-    <p class="small dim" style="margin-bottom:12px">Tap a numbered circle after finishing each set. Stop 1\u20132 reps shy of failure on normal days.</p>
+    <p class="small dim" style="margin-bottom:12px">Tap a numbered circle after finishing each set. Enter your result if you like \u2014 the app tracks your best.</p>
     ${cards}
+    ${runBlock}
+    <button class="ghost" style="width:100%;margin-top:4px" data-focus-skill="${esc(skill.id)}">Start a focus timer for this</button>
     <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Workout already ticked \u2713' : 'Finish workout & tick quest'}</button>
   `);
+}
+function saveExLog(ei, val){
+  if (!curWorkoutQuest) return;
+  const skill = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!skill) return;
+  const ex = deriveExercisesForSkill(skill)[ei]; if (!ex) return;
+  const base = exBase(ex.name);
+  skill.exLog = skill.exLog || {};
+  const arr = (skill.exLog[base] = skill.exLog[base] || []);
+  const idx = arr.findIndex(x => x.d === today());
+  const v = parseFloat(val);
+  if (isNaN(v) || v <= 0){ if (idx >= 0) arr.splice(idx, 1); }
+  else if (idx >= 0) arr[idx].v = v; else arr.push({ d: today(), v });
+  if (arr.length > 60) arr.splice(0, arr.length - 60);
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function saveRunLog(field, val){
+  if (!curWorkoutQuest) return;
+  const skill = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!skill) return;
+  skill.runs = skill.runs || [];
+  let r = skill.runs.find(x => x.d === today());
+  if (!r){ r = { d: today(), km: 0, min: 0 }; skill.runs.push(r); }
+  r[field] = Math.max(0, parseFloat(val) || 0);
+  if (!r.km && !r.min) skill.runs = skill.runs.filter(x => x !== r);
+  if (skill.runs.length > 100) skill.runs.splice(0, skill.runs.length - 100);
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+function applyProgression(skill, quest){
+  if (!skill || skill.detail !== 'Weightlifting') return;
+  const cfg = skill.config = skill.config || {};
+  const weights = cfg.weights = cfg.weights || {};
+  skill.progDates = skill.progDates || {};
+  const prog = workoutProgress(quest.id);
+  const ex = deriveExercisesForSkill(skill);
+  const bumped = [];
+  ex.forEach((e, ei) => {
+    if (e.unit !== 'reps') return;
+    const lift = exBase(e.name);
+    const key = [lift.toLowerCase().replace(/\s+/g, '_'), lift].find(k => weights[k] > 0);
+    if (!key || skill.progDates[key] === today()) return;
+    const ticked = (prog[ei] || []).filter(Boolean).length;
+    if (ticked >= e.sets){
+      const inc = /squat|deadlift|leg/i.test(lift) ? 5 : 2.5;
+      weights[key] = Math.round((weights[key] + inc) * 2) / 2;
+      skill.progDates[key] = today();
+      bumped.push(`${lift} +${inc} kg`);
+    }
+  });
+  if (bumped.length) setTimeout(() => showToast('Next time: ' + bumped.join(', '), 'var(--ok)'), 400);
 }
 function toggleWorkoutSet(ei, si){
   if (!curWorkoutQuest) return;
@@ -1968,6 +2129,7 @@ function nextSessionText(skill){
   return '';
 }
 function openRestModal(skill, quest){
+  if (skill.subtype !== 'fitness') return openSimpleRestModal(skill, quest);
   curWorkoutQuest = quest;
   const next = nextSessionText(skill);
   const done = state.quests[today()] && state.quests[today()][quest.id];
@@ -2007,6 +2169,247 @@ function openRestModal(skill, quest){
       A 20-minute walk, light mobility work or an easy stretch for comfort all count. Keep it gentle enough that you could hold a conversation.
     </div></div>
 
+    <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Rest day already ticked \u2713' : 'Done \u2014 I rested'}</button>
+  `);
+}
+
+
+/* ═══ ROUTINES FOR NON-FITNESS SKILLS ═══ */
+const ROUTINES = {
+  instrument: { mini:'Just do the warm-up and one pass of your piece.', steps:[
+    { n:'Warm-up (3\u20135 min)', how:'Slow scales or finger exercises with a metronome. Relaxed hands, no tension.' },
+    { n:'Technique (5 min)', how:'Pick one weak spot (a chord change, a rhythm, a stretch) and repeat it slowly until it is clean three times in a row.' },
+    { n:'Repertoire (10 min)', how:'Work the hardest bars slowly, then play the whole piece through. Raise the tempo only when it is clean.' },
+    { n:'Play for fun (3 min)', how:'Play anything you enjoy. Enjoyment keeps the habit alive.' } ] },
+  art: { mini:'Do five 1-minute gesture sketches.', steps:[
+    { n:'Warm-up (3 min)', how:'Quick gesture sketches, 30\u201360 seconds each. Loose arm, no erasing.' },
+    { n:'Block in (5 min)', how:'Lay down the big shapes and proportions first. Check angles and relationships before any detail.' },
+    { n:'Build (10\u201320 min)', how:'Add values (light and dark), then edges. Squint to check contrast.' },
+    { n:'Review (2 min)', how:'Compare to your reference. Write down one thing to fix next time.' } ] },
+  cooking: { mini:'Cook something simple and taste as you go.', steps:[
+    { n:'Read and prep', how:'Read the whole recipe, then chop and measure everything before you heat the pan (mise en place).' },
+    { n:'Cook', how:'Control the heat, taste and season as you go, and keep a clean workspace.' },
+    { n:'Plate and taste', how:'Taste it properly. Is it missing salt, acid, fat or heat?' },
+    { n:'Note one improvement', how:'Write one thing you would change next time.' } ] },
+  writing: { mini:'Write 100 words. Any 100 words.', steps:[
+    { n:'Plan (2 min)', how:'Write one sentence describing what has to happen in today\u2019s scene or section.' },
+    { n:'Write (15\u201325 min)', how:'Do not edit while drafting. If you get stuck, write the next sentence badly and move on.' },
+    { n:'Log your word count', how:'Enter your words below. Seeing the total grow is motivating.' },
+    { n:'Leave a note', how:'Mark one line to fix tomorrow, then stop. Stopping mid-flow makes it easier to restart.' } ] },
+  language: { mini:'Do your due vocab review only.', steps:[
+    { n:'Review due words (5 min)', how:'Use the Vocab trainer below. Cards you miss come back sooner.' },
+    { n:'Learn new words (10 min)', how:'Add each word with a short example sentence, not just a translation.' },
+    { n:'Speak out loud (5 min)', how:'Read your sentences aloud or shadow a native speaker, copying rhythm and sound.' },
+    { n:'Listen (5\u201310 min)', how:'Podcast, video or song in the language. Aim to catch words you know.' } ] },
+  reading: { mini:'Read for 10 minutes with your phone away.', steps:[
+    { n:'Read (25\u201330 min)', how:'Phone in another room. Read actively, underline or note anything surprising.' },
+    { n:'Write 3 sentences', how:'Summarise what you read in your own words.' },
+    { n:'Update your book', how:'Use the Books tracker below to log your current page.' } ] },
+  coding: { mini:'Write one small piece that runs.', steps:[
+    { n:'Define the outcome (2 min)', how:'Write the smallest result that would count as done today.' },
+    { n:'Build (25 min)', how:'Use a timer, no distractions. Get something working before making it clean.' },
+    { n:'Test and save', how:'Run it, fix the obvious bug, and commit your work.' },
+    { n:'Note the next step', how:'Write what you will do next time so you can start instantly.' } ] },
+  business: { mini:'Do one action that could bring in a customer.', steps:[
+    { n:'Pick the one action', how:'Choose the single thing closest to money today: an outreach message, an offer, a follow-up.' },
+    { n:'Do it (25\u201330 min)', how:'No admin, no tidying. Do the revenue-facing action.' },
+    { n:'Record the result', how:'Write down the number: messages sent, replies, calls, sales.' },
+    { n:'Decide what is next', how:'One line on what to repeat or change tomorrow.' } ] },
+  engineering: { mini:'Solve one problem from your textbook.', steps:[
+    { n:'Learn it (20 min)', how:'Read or derive one idea from first principles in your own words.' },
+    { n:'Practise (2 problems)', how:'Solve without looking at the solution first.' },
+    { n:'Check and log', how:'Compare with the answer and write down every mistake and why you made it.' } ] },
+  publicspeaking: { mini:'Record yourself for 1 minute.', steps:[
+    { n:'Outline (3 min)', how:'Three points: opening, main idea, close.' },
+    { n:'Record (2 min)', how:'Speak to the camera, slowly, with pauses.' },
+    { n:'Watch it back', how:'Note one thing to improve (pace, filler words, eye contact).' },
+    { n:'Redo it', how:'Record again with that one fix.' } ] },
+  mind: { mini:'Do 5 minutes.', steps:[
+    { n:'Set a timer', how:'Choose a length you can actually keep. Consistency beats length.' },
+    { n:'Practise', how:'Sit, breathe, and gently bring your attention back each time it wanders.' },
+    { n:'Note how it felt', how:'One line. Over weeks this builds a useful record.' } ] },
+  custom: { mini:'Do 10 minutes.', steps:[
+    { n:'Set a clear target', how:'Decide exactly what you will work on and what finished looks like.' },
+    { n:'Focused block (25 min)', how:'Timer on, distractions off.' },
+    { n:'Log what you did', how:'One line. It becomes your progress record.' } ] }
+};
+function openRoutineModal(skill, quest){
+  curWorkoutQuest = quest;
+  const r = ROUTINES[skill.subtype] || ROUTINES.custom;
+  const prog = workoutProgress(quest.id);
+  const idx = currentMilestoneIdx(skill);
+  const milestone = idx >= 0 && skill.ladder ? skill.ladder[idx] : null;
+  const cards = r.steps.map((s, i) => {
+    const on = (prog[i] || [])[0];
+    return `<div class="ex-card ${on ? 'done' : ''}" id="ex-${i}">
+      <div class="ex-head"><b>${esc(s.n)}</b></div>
+      <div class="set-row"><button class="set-btn ${on ? 'on' : ''}" data-set="${i}:0" aria-label="Done">\u2713</button></div>
+      <div class="how">${esc(s.how)}</div></div>`;
+  }).join('');
+  let tools = '';
+  if (skill.subtype === 'language') tools += `<button class="ghost tool-btn" data-vocab="${esc(skill.id)}">Vocab trainer (${dueVocab(skill).length} due)</button>`;
+  if (skill.subtype === 'reading') tools += `<button class="ghost tool-btn" data-books="${esc(skill.id)}">Books tracker</button>`;
+  if (skill.subtype === 'writing'){
+    const total = Object.values(skill.wordLog || {}).reduce((a, b) => a + b, 0);
+    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Words written today</b>
+      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="numeric" min="0" step="10" value="${(skill.wordLog || {})[today()] || ''}" data-wordlog="1" placeholder="0"></div>
+      <div class="small dim" style="margin-top:6px">Total logged: ${total.toLocaleString()} words</div></div>`;
+  }
+  if (skill.subtype === 'cooking'){
+    const q = encodeURIComponent((quest.text || '').replace(/^[^:]+:\s*Cook\s*/i, '') + ' recipe');
+    tools += `<a class="tool-btn" style="display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none;margin-top:6px" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Find a recipe online</a>`;
+  }
+  const done = state.quests[today()] && state.quests[today()][quest.id];
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>${esc(quest.text)}</h2>
+    <div class="notice">${esc(skill.name)} \u00B7 daily quest</div>
+    ${milestone ? `<p class="small dim">Current milestone: <b>${esc(milestone)}</b></p>` : ''}
+    <div class="style-box"><b>Short on time?</b><br>${esc(r.mini)} Use Partial when you tick the quest and you still keep your streak.</div>
+    <p class="small dim" style="margin-bottom:10px">Work through the steps and tick each as you go.</p>
+    ${cards}
+    ${tools}
+    <button class="ghost tool-btn" data-focus-skill="${esc(skill.id)}">Start a 25-minute focus timer</button>
+    <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Quest already ticked \u2713' : 'Complete quest & tick'}</button>
+  `);
+}
+function startFocusFor(skillId){
+  closeModal();
+  if (!focusTimer.running){
+    focusTimer.mode = 'focus';
+    focusTimer.duration = focusDur('focus');
+    focusTimer.remaining = focusTimer.duration;
+    focusTimer.startedAt = null;
+    focusTimer.skillId = skillId;
+  }
+  navTo('focus');
+  if (!focusTimer.running) startTimer();
+}
+
+/* ═══ VOCAB TRAINER (spaced repetition) ═══ */
+const VOCAB_GAPS = [1, 3, 7, 14, 30, 60];
+let vocabSession = null;
+function dueVocab(skill){ return (skill.vocab || []).filter(c => c.due <= today()); }
+function openVocabModal(skillId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  const due = dueVocab(skill);
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>Vocab \u2014 ${esc(skill.name)}</h2>
+    <div class="notice">${(skill.vocab || []).length} words \u00B7 ${due.length} due today</div>
+    <button class="primary" style="width:100%;margin-bottom:12px" data-vocab-start="${esc(skillId)}" ${due.length ? '' : 'disabled'}>${due.length ? 'Review ' + due.length + ' due words' : 'Nothing due \u2014 add words below'}</button>
+    <div class="card"><div class="field"><label>Word or phrase</label><input id="v-word" maxlength="80"></div>
+    <div class="field"><label>Meaning (and example sentence)</label><input id="v-mean" maxlength="160"></div>
+    <button class="ghost" style="width:100%" data-vocab-add="${esc(skillId)}">Add word</button></div>
+    ${(skill.vocab || []).slice(-8).reverse().map(c => `<div class="logrow"><span>${esc(c.w)} \u2014 <span class="dim">${esc(c.m)}</span></span><span class="small dim">box ${c.box + 1}</span></div>`).join('')}
+  `);
+}
+function vocabAdd(skillId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  const w = document.getElementById('v-word').value.trim(), m = document.getElementById('v-mean').value.trim();
+  if (!w || !m) return;
+  skill.vocab = skill.vocab || [];
+  skill.vocab.push({ id: newId(), w, m, box: 0, due: today() });
+  localStorage.setItem(KEY, JSON.stringify(state));
+  openVocabModal(skillId);
+}
+function vocabStart(skillId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  vocabSession = { skillId, queue: dueVocab(skill).map(c => c.id), shown: false, count: 0 };
+  renderVocabCard();
+}
+function renderVocabCard(){
+  const sess = vocabSession; if (!sess) return;
+  const skill = state.skills.find(s => s.id === sess.skillId); if (!skill) return;
+  if (!sess.queue.length){ vocabFinish(skill); return; }
+  const card = skill.vocab.find(c => c.id === sess.queue[0]);
+  if (!card){ sess.queue.shift(); renderVocabCard(); return; }
+  openModal(`
+    <button class="back-btn" onclick="vocabSession=null;openVocabModal('${esc(skill.id)}')">\u2039 Stop</button>
+    <div class="small dim" style="text-align:center">${sess.queue.length} left</div>
+    <div class="card" style="text-align:center;padding:32px 16px;margin-top:12px"><div style="font-size:24px;font-weight:600">${esc(card.w)}</div>
+    ${sess.shown ? `<div style="margin-top:16px;font-size:16px;color:var(--accent)">${esc(card.m)}</div>` : ''}</div>
+    ${sess.shown ? `<div class="row" style="gap:8px"><button class="ghost" style="flex:1" data-vocab-miss="1">Missed</button><button class="primary" style="flex:1" data-vocab-know="1">Knew it</button></div>` : `<button class="primary" style="width:100%" data-vocab-show="1">Show answer</button>`}
+  `);
+}
+function vocabAnswer(knew){
+  const sess = vocabSession; if (!sess) return;
+  const skill = state.skills.find(s => s.id === sess.skillId); if (!skill) return;
+  const id = sess.queue.shift();
+  const card = skill.vocab.find(c => c.id === id);
+  if (card){
+    if (knew){ card.box = Math.min(card.box + 1, VOCAB_GAPS.length - 1); card.due = addDaysStr(today(), VOCAB_GAPS[card.box]); sess.count++; }
+    else { card.box = 0; sess.queue.push(id); }
+  }
+  sess.shown = false;
+  localStorage.setItem(KEY, JSON.stringify(state));
+  renderVocabCard();
+}
+function vocabFinish(skill){
+  const n = vocabSession ? vocabSession.count : 0;
+  vocabSession = null;
+  if (n > 0 && skill.vocabXpDate !== today()){
+    skill.vocabXpDate = today();
+    const old = rankOf(skill.level);
+    addXP(3, `${skill.name}: Vocab review (${n} words)`, skill.id, { finished: true });
+    addSkillXP(skill, 3);
+    if (rankOf(skill.level) !== old) addXP(0, `${skill.name} \u2014 Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true });
+  }
+  save();
+  openModal(`<h2>Review complete</h2><p>${n} word${n === 1 ? '' : 's'} reviewed. Missed words will come back sooner.</p><button class="primary" style="width:100%" onclick="closeModal()">Done</button>`);
+}
+
+/* ═══ BOOK TRACKER ═══ */
+function openBooksModal(skillId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  skill.books = skill.books || [];
+  const cur = skill.books.filter(b => !b.done), fin = skill.books.filter(b => b.done);
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>Books \u2014 ${esc(skill.name)}</h2>
+    <div class="notice">${fin.length} finished \u00B7 ${cur.length} in progress</div>
+    ${cur.map(b => { const pct = b.pages > 0 ? Math.min(100, Math.round(b.page / b.pages * 100)) : 0; return `<div class="card">
+      <b>${esc(b.title)}</b><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="row" style="gap:8px;margin-top:8px"><span class="small dim">Page</span><input type="number" inputmode="numeric" min="0" style="width:90px" value="${b.page}" data-bookpage="${esc(skillId)}|${b.id}"><span class="small dim">of ${b.pages}</span>
+      <button class="sm primary" style="margin-left:auto" data-bookfin="${esc(skillId)}|${b.id}">Finished</button></div></div>`; }).join('')}
+    <div class="card"><div class="field"><label>Book title</label><input id="b-title" maxlength="100"></div>
+    <div class="field"><label>Total pages</label><input id="b-pages" type="number" inputmode="numeric" min="1"></div>
+    <button class="ghost" style="width:100%" data-bookadd="${esc(skillId)}">Add book</button></div>
+    ${fin.length ? `<h2>Finished</h2>${fin.slice(-10).reverse().map(b => `<div class="logrow"><span>${esc(b.title)}</span><span class="small dim">${esc(b.finished || '')}</span></div>`).join('')}` : ''}
+  `);
+}
+function bookAdd(skillId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  const title = document.getElementById('b-title').value.trim(), pages = parseInt(document.getElementById('b-pages').value, 10) || 0;
+  if (!title) return;
+  skill.books.push({ id: newId(), title, pages, page: 0, done: false });
+  localStorage.setItem(KEY, JSON.stringify(state)); openBooksModal(skillId);
+}
+function bookFinish(skillId, bookId){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  const b = skill.books.find(x => x.id === bookId); if (!b || b.done) return;
+  b.done = true; b.page = b.pages; b.finished = today();
+  const old = rankOf(skill.level);
+  addXP(20, `${skill.name}: Finished \u201C${b.title}\u201D`, skill.id, { finished: true });
+  addSkillXP(skill, 20);
+  if (rankOf(skill.level) !== old) addXP(0, `${skill.name} \u2014 Rank ${rankOf(skill.level)}`, skill.id, { skipStreak: true });
+  save(); openBooksModal(skillId);
+}
+
+/* ═══ REST DAYS FOR ANY SKILL ═══ */
+function openSimpleRestModal(skill, quest){
+  curWorkoutQuest = quest;
+  const done = state.quests[today()] && state.quests[today()][quest.id];
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>Rest day</h2>
+    <div class="notice">${esc(skill.name)}</div>
+    <p class="small dim">Skills settle in while you rest. Sleep helps memory and motor learning, and a planned day off protects you from burnout. A rest day does not break your streak.</p>
+    <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
+      \u2022 Keep the skill light: a short video, a page of notes, or just thinking about it.<br>
+      \u2022 Get enough sleep tonight.<br>
+      \u2022 Note one thing you want to try on your next session.
+    </div></div>
     <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Rest day already ticked \u2713' : 'Done \u2014 I rested'}</button>
   `);
 }
@@ -2273,6 +2676,7 @@ function render(){
     else if (statusSub === 'stats') app.innerHTML = viewStatusWrap(viewStatsSub());
     else if (statusSub === 'log') app.innerHTML = viewStatusWrap(viewLogSub());
     else if (statusSub === 'review') app.innerHTML = viewStatusWrap(viewWeeklyReview());
+    else if (statusSub === 'progress') app.innerHTML = viewStatusWrap(viewProgress());
     else app.innerHTML = viewStatus();
   }
   if (tab === 'quests') app.innerHTML = viewQuests();
@@ -2344,6 +2748,7 @@ function viewStatus(){
   return `
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
+    ${backupBanner()}
     <div class="card" style="margin-top:12px">
       <div class="row between">
         <div><div class="small dim" style="letter-spacing:.15em">LEVEL</div><div class="big">${lvl}</div></div>
@@ -2360,6 +2765,7 @@ function viewStatus(){
       <div class="pill-btn" id="pill-stats"><span class="icon">📊</span>Stats</div>
       <div class="pill-btn" id="pill-log"><span class="icon">📜</span>Log</div>
       <div class="pill-btn" id="pill-review"><span class="icon">🗓</span>Week</div>
+      <div class="pill-btn" id="pill-progress"><span class="icon">📉</span>Progress</div>
     </div>
     ${statNudge}
     ${nudgeHtml}
@@ -2527,6 +2933,7 @@ function viewHabits(){
             <div class="habit-icon">${h.icon || '\u2728'}</div>
             <div style="min-width:0">
               <div class="habit-name">${esc(h.name)}</div>
+              ${h.cue ? `<div class="small dim">${esc(h.cue)}</div>` : ''}
               ${linked?`<div class="small dim">Linked: ${esc(linked.name)}</div>`:''}
             </div>
           </div>
@@ -2620,6 +3027,58 @@ function viewMore(){
   if (moreView === 'appearance') return back + viewAppearanceSub();
   if (moreView === 'settings') return back + viewSettingsSub();
   return '';
+}
+
+
+/* ═══ PROGRESS VIEW ═══ */
+function weekKeyOf(ds){ return weekStartOf(ds); }
+function activeDateSet(days){
+  const set = [];
+  for (let i = 0; i < days; i++){ const k = dateOffset(-i); if (hasActivityOnDate(k)) set.push(k); }
+  return set;
+}
+function viewProgress(){
+  const target = state.weeklyTarget || 3;
+  const dates = activeDateSet(200);
+  const wkStreak = consecutiveWeeksWithMin(dates, target);
+  const thisWeek = dates.filter(d => weekStartOf(d) === weekStartOf(today())).length;
+  const weeks = [];
+  const ws = weekStartOf(today());
+  for (let i = 7; i >= 0; i--) weeks.push(addDaysStr(ws, -7 * i));
+  const xpBy = {}; (state.log || []).forEach(e => { if (e.xp > 0){ const w = weekStartOf(e.date); xpBy[w] = (xpBy[w] || 0) + e.xp; } });
+  const maxXp = Math.max(1, ...weeks.map(w => xpBy[w] || 0));
+  const bars = weeks.map(w => { const v = xpBy[w] || 0; return `<div class="col ${v ? 'filled' : ''}" style="height:${Math.max(4, Math.round(v / maxXp * 60))}px"><span class="lbl">${v || ''}</span></div>`; }).join('');
+  const start = addDaysStr(ws, -7 * 11);
+  const cells = [];
+  for (let i = 0; i < 84; i++){
+    const k = addDaysStr(start, i);
+    const future = k > today();
+    const c = future ? 0 : activityCountForDate(k);
+    cells.push(`<i class="${c >= 6 ? 'h4' : c >= 4 ? 'h3' : c >= 2 ? 'h2' : c >= 1 ? 'h1' : ''}" ${future ? 'style="opacity:.25"' : ''} title="${k}: ${c}"></i>`);
+  }
+  const r = state.records || {};
+  const pbs = [
+    ['Longest streak', r.longestStreak ? r.longestStreak + ' days' : null],
+    ['Best day XP', r.bestDayXP], ['Best week XP', r.bestWeekXP],
+    ['Best focus day', r.bestFocusDay ? r.bestFocusDay + ' min' : null],
+    ['Best focus week', r.bestFocusWeek ? r.bestFocusWeek + ' min' : null],
+    ['Pushups', r.pushups], ['Pullups', r.pullups], ['Dips', r.dips], ['Squats', r.squats], ['Plank', r.plank ? r.plank + 's' : null]
+  ].filter(x => x[1]);
+  const since = dateOffset(-29);
+  const bySkill = {}; (state.log || []).forEach(e => { if (e.skillId && e.xp > 0 && e.date >= since) bySkill[e.skillId] = (bySkill[e.skillId] || 0) + e.xp; });
+  const skillRows = state.skills.filter(s => bySkill[s.id]).sort((a, b) => bySkill[b.id] - bySkill[a.id]).map(s => `<div class="logrow"><span>${esc(s.name)}</span><span class="xp">+${bySkill[s.id]}</span></div>`).join('') || '<div class="small dim">No skill XP in the last 30 days.</div>';
+  const personal = [];
+  state.skills.forEach(s => { Object.keys(s.exLog || {}).forEach(k => { const arr = s.exLog[k]; if (arr.length) personal.push([`${k}`, Math.max(...arr.map(x => x.v))]); }); (s.runs || []).length && personal.push([`${s.name}: total distance`, Math.round(s.runs.reduce((a, b) => a + b.km, 0) * 10) / 10 + ' km']); });
+  return `<h1>Progress</h1>
+    <div class="card" style="margin-top:12px">
+      <div class="row between"><b>Weekly consistency</b><span class="mono" style="color:var(--accent)">${wkStreak} wk streak</span></div>
+      <p class="small dim" style="margin:6px 0">This week: <b>${thisWeek}</b> of ${target} active days. A week counts when you are active on at least ${target} days, so a missed day does not wipe your progress.</p>
+      <div class="seg-row" style="grid-template-columns:repeat(6,1fr);margin:8px 0 0">${[2,3,4,5,6,7].map(n => `<button class="seg ${n === target ? 'on' : ''}" data-wt="${n}">${n}</button>`).join('')}</div>
+    </div>
+    <h2>XP per week</h2><div class="card"><div class="bar-chart" style="margin-bottom:22px">${bars}</div><div class="small dim">Last 8 weeks, oldest to newest.</div></div>
+    <h2>Activity, last 12 weeks</h2><div class="card"><div class="heat">${cells.join('')}</div><div class="small dim" style="margin-top:8px">Each column is a week (Mon\u2013Sun). Darker means more activity.</div></div>
+    <h2>Personal bests</h2><div class="card">${pbs.length ? pbs.map(p => `<div class="logrow"><span>${esc(p[0])}</span><b class="mono">${esc(p[1])}</b></div>`).join('') : '<div class="small dim">Bests appear as you train.</div>'}${personal.map(p => `<div class="logrow"><span>${esc(p[0])}</span><b class="mono">${esc(p[1])}</b></div>`).join('')}</div>
+    <h2>Skill XP, last 30 days</h2><div class="card">${skillRows}</div>`;
 }
 
 /* ═══ SKILLS SUB ═══ */
@@ -2981,6 +3440,7 @@ function viewSettingsSub(){
       <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
       <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
+    ${appStatusHtml()}
     <div class="card">
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
@@ -3218,7 +3678,7 @@ function openAddSkillModal(){
 }
 function openSkillConfigModal(sug, detail, onSave){
   const sub = sug.subtype;
-  const isWorkoutDetail = sub === 'fitness' && ['Calisthenics','Weightlifting','Running','Mixed fitness'].includes(detail);
+  const isWorkoutDetail = sub === 'fitness' && ['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'].includes(detail);
   let body = '';
   const config = {};
   const workoutDays = new Set([1,3,5]);
@@ -3254,6 +3714,8 @@ function openSkillConfigModal(sug, detail, onSave){
         <select id="cfg-pace">
           <option>7+ min</option><option>6–7 min</option><option>5–6 min</option><option>Under 5 min</option>
         </select></div>`;
+  } else if (sub === 'fitness' && (detail === 'Yoga' || detail === 'Pilates')){
+    body = `<div class="field"><label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="mat"> I have a mat</label></div>`;
   } else if (sub === 'fitness'){
     body = `
       <div class="field"><label>Equipment you have</label>
@@ -3401,7 +3863,7 @@ function openSkillDetailModal(skill){
   }).join('');
   const isWorkout = skill.type === 'workout' && skill.plan;
   const goal = isWorkout ? goalOf(skill) : null;
-  const goalSection = isWorkout ? `
+  const goalSection = isWorkout && !['Yoga','Pilates'].includes(skill.detail) ? `
     <div class="card">
       <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Primary goal</div>
       <select data-m-goal>
@@ -3431,6 +3893,12 @@ function openSkillDetailModal(skill){
       <div class="small dim" style="margin-top:8px">Currently: ${(skill.plan.workoutDays||[]).map(dayShort).join(' ') || 'no days'}${skill.plan.attemptDay !== null && skill.plan.attemptDay !== undefined ? ` · test ${dayShort(skill.plan.attemptDay)}` : ''}${skill.plan.cardioEnabled?' · cardio':''}</div>
     </div>
   ` : '';
+  const restSection = !isWorkout ? `
+    <div class="card">
+      <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Rest days (optional)</div>
+      <div class="day-picker">${[0,1,2,3,4,5,6].map(d => { const on = ((skill.config && skill.config.restDays) || []).includes(d); return `<button type="button" class="${on ? 'primary' : 'ghost'}" data-restday="${skill.id}|${d}">${dayShort(d)}</button>`; }).join('')}</div>
+      <div class="small dim" style="margin-top:8px">On rest days this skill shows a rest quest instead of practice.</div>
+    </div>` : '';
   const planDisplay = isWorkout ? `
     <div class="card">
       <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Current plan</div>
@@ -3449,6 +3917,7 @@ function openSkillDetailModal(skill){
     </div>
     ${goalSection}
     ${scheduleSection}
+    ${restSection}
     ${planDisplay}
     <div style="margin-bottom:10px">
       <div class="small dim" style="margin-bottom:6px">Rank roadmap</div>
@@ -3528,6 +3997,7 @@ function openAddHabitModal(){
     <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>New habit</h2>
     <div class="field"><label>Name</label><input id="new-habit-name" placeholder="e.g. Read 10 pages" maxlength="60"></div>
+    <div class="field"><label>When? (your cue)</label><input id="new-habit-cue" placeholder="e.g. After breakfast, at my desk" maxlength="80"></div>
     <div class="field"><label>Link to skill (optional)</label>
       <select id="new-habit-skill"><option value="">None</option>${state.skills.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
     </div>
@@ -3539,13 +4009,31 @@ function openAddHabitModal(){
   document.getElementById('new-habit-add').onclick = () => {
     const n = document.getElementById('new-habit-name').value.trim();
     if (!n) return;
-    addHabit(n, '\u2728', document.getElementById('new-habit-skill').value || null);
+    addHabit(n, '\u2728', document.getElementById('new-habit-skill').value || null, document.getElementById('new-habit-cue').value.trim());
     closeModal();
   };
 }
 
 /* ═══ BACKUP ═══ */
+
+/* ═══ BACKUP HELPERS ═══ */
+function backupBanner(){
+  if (!state.onboarded || !(state.totalXP > 0)) return '';
+  const d = state.lastBackup ? daysSinceDate(state.lastBackup) : null;
+  if (d !== null && d < 7) return '';
+  return `<div class="notice warn"><div class="row between"><span>${d === null ? 'You have never backed up your data.' : 'Last backup was ' + d + ' days ago.'}</span><button class="sm primary" id="backup-now">Back up</button></div></div>`;
+}
+function appStatusHtml(){
+  const online = navigator.onLine ? 'Online' : 'Offline';
+  const sw = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'Offline mode ready' : 'Offline mode not active yet';
+  return `<div class="card"><div class="logrow"><span>Connection</span><b>${online}</b></div><div class="logrow"><span>Offline support</span><b>${sw}</b></div><div class="logrow"><span>Last backup</span><b>${state.lastBackup ? esc(fmtDate(state.lastBackup)) : 'Never'}</b></div></div>`;
+}
+if (navigator.storage && navigator.storage.persist){ try { navigator.storage.persist(); } catch(e){} }
+window.addEventListener('online', () => { if (tab === 'more') render(); });
+window.addEventListener('offline', () => { if (tab === 'more') render(); });
 function exportBackup(){
+  state.lastBackup = today();
+  localStorage.setItem(KEY, JSON.stringify(state));
   const data = JSON.stringify(state, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -3568,7 +4056,8 @@ function importBackup(){
       try {
         const data = JSON.parse(reader.result);
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad');
-        if (!confirm('Replace current data with this backup?')){ input.remove(); return; }
+        const summ = `XP ${data.totalXP || 0}, ${(data.skills || []).length} skills, ${(data.log || []).length} log entries`;
+        if (!confirm('Replace current data with this backup (' + summ + ')?')){ input.remove(); return; }
         if (data.onboarded === undefined && ((data.skills && data.skills.length) || data.totalXP)) data.onboarded = true;
         localStorage.setItem(KEY, JSON.stringify(data));
         localStorage.setItem('the-system-post-import', '1');
@@ -3892,6 +4381,25 @@ document.addEventListener('click', function(e){
   const el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
   if (!el) return;
   try {
+    let x;
+    if ((x = el.closest('[data-focus-skill]'))){ startFocusFor(x.getAttribute('data-focus-skill')); return; }
+    if ((x = el.closest('[data-vocab-start]'))){ vocabStart(x.getAttribute('data-vocab-start')); return; }
+    if ((x = el.closest('[data-vocab-add]'))){ vocabAdd(x.getAttribute('data-vocab-add')); return; }
+    if (el.closest('[data-vocab-show]')){ if (vocabSession){ vocabSession.shown = true; renderVocabCard(); } return; }
+    if (el.closest('[data-vocab-know]')){ vocabAnswer(true); return; }
+    if (el.closest('[data-vocab-miss]')){ vocabAnswer(false); return; }
+    if ((x = el.closest('[data-vocab]'))){ openVocabModal(x.getAttribute('data-vocab')); return; }
+    if ((x = el.closest('[data-bookadd]'))){ bookAdd(x.getAttribute('data-bookadd')); return; }
+    if ((x = el.closest('[data-bookfin]'))){ const p = x.getAttribute('data-bookfin').split('|'); bookFinish(p[0], p[1]); return; }
+    if ((x = el.closest('[data-books]'))){ openBooksModal(x.getAttribute('data-books')); return; }
+    if ((x = el.closest('[data-restday]'))){
+      const p = x.getAttribute('data-restday').split('|'); const sk = state.skills.find(s => s.id === p[0]);
+      if (sk){ sk.config = sk.config || {}; const arr = sk.config.restDays = sk.config.restDays || []; const d = +p[1]; const ix = arr.indexOf(d); if (ix >= 0) arr.splice(ix, 1); else arr.push(d); save(); openSkillDetailModal(sk); }
+      return;
+    }
+    if (el.closest('#pill-progress')){ statusSub = 'progress'; render(); window.scrollTo(0, 0); return; }
+    if (el.closest('#backup-now')){ exportBackup(); save(); return; }
+    if ((x = el.closest('[data-wt]'))){ state.weeklyTarget = +x.getAttribute('data-wt'); save(); return; }
     const apBtn = el.closest('[data-ap]');
     if (apBtn){
       const raw = apBtn.getAttribute('data-ap'); const k = raw.slice(0, raw.indexOf('|')); let v = raw.slice(raw.indexOf('|') + 1);
@@ -3904,7 +4412,11 @@ document.addEventListener('click', function(e){
     if (setBtn){ const p = setBtn.getAttribute('data-set').split(':'); toggleWorkoutSet(+p[0], +p[1]); return; }
     if (el.closest('#finish-workout')){
       const q = curWorkoutQuest; closeModal();
-      if (q && !(state.quests[today()] && state.quests[today()][q.id])) toggleQuest(q);
+      if (q && !(state.quests[today()] && state.quests[today()][q.id])){
+        const sk = state.skills.find(s => s.id === q.skillId);
+        if (q.kind === 'workout') applyProgression(sk, q);
+        toggleQuest(q);
+      }
       return;
     }
     const chk = el.closest('[data-quest-chk]');
@@ -3917,6 +4429,24 @@ document.addEventListener('click', function(e){
     console.error(err);
     showToast('Error: ' + (err && err.message ? err.message : err), 'var(--danger)');
   }
+});
+
+document.addEventListener('change', function(e){
+  const el = e.target; if (!el || !el.getAttribute) return;
+  try {
+    if (el.hasAttribute('data-exlog')){ saveExLog(+el.getAttribute('data-exlog'), el.value); return; }
+    if (el.hasAttribute('data-runlog')){ saveRunLog(el.getAttribute('data-runlog'), el.value); return; }
+    if (el.hasAttribute('data-wordlog') && curWorkoutQuest){
+      const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!sk) return;
+      sk.wordLog = sk.wordLog || {}; const n = Math.max(0, parseInt(el.value, 10) || 0);
+      if (n) sk.wordLog[today()] = n; else delete sk.wordLog[today()];
+      localStorage.setItem(KEY, JSON.stringify(state)); return;
+    }
+    if (el.hasAttribute('data-bookpage')){
+      const p = el.getAttribute('data-bookpage').split('|'); const sk = state.skills.find(s => s.id === p[0]);
+      const b = sk && sk.books.find(x => x.id === p[1]); if (b){ b.page = Math.max(0, Math.min(b.pages || 99999, parseInt(el.value, 10) || 0)); localStorage.setItem(KEY, JSON.stringify(state)); openBooksModal(p[0]); }
+    }
+  } catch (err){ console.error(err); showToast('Error: ' + err.message, 'var(--danger)'); }
 });
 
 /* ═══ INIT ═══ */

@@ -14,7 +14,7 @@
 <style>
 :root{
   --bg:#0a0e14;--panel:#111823;--line:#1d2836;--btn:#16202e;--input:#0a0e14;
-  --txt:#c8d4e4;--dim:#6b7c93;
+  --txt:#c8d4e4;--dim:#738399;
   --accent:#4da6ff;--gold:#ffc857;--danger:#ff5c5c;--ok:#3ddc97;--violet:#a06eff;
   --accent-bg:color-mix(in srgb, var(--accent) 10%, transparent);
   --accent-bg2:color-mix(in srgb, var(--accent) 18%, transparent);
@@ -242,6 +242,16 @@ details[open]>summary::after{content:'−'}
 .heat i.h4{background:var(--accent)}
 .pill-row{grid-template-columns:repeat(5,1fr)!important}
 .tool-btn{width:100%;margin-top:6px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (min-width:900px){.wrap{max-width:760px}.modal{max-width:760px}}
+.lock-screen{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.lock-dots{display:flex;gap:14px;height:18px}
+.lock-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);display:block}
+.lock-dots i.on{background:var(--accent)}
+.lock-pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.lock-pad button{height:76px;border-radius:50%;font-size:24px;font-weight:600;min-height:76px;padding:0}
+
 .style-box{background:var(--violet-bg);border:1px solid var(--violet-border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
 body{font-family:var(--ff,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif)}
 #app{zoom:var(--zoom,1)}
@@ -279,6 +289,8 @@ button,input,select,textarea{border-radius:calc(var(--r,10px) * .8)}
 </nav>
 <script>
 /* ═══ CONSTANTS ═══ */
+const APP_VERSION = '1.0.0', SUPPORT_EMAIL = '';
+const SNAP_KEY = 'the-system-snapshots', LOCK_KEY = 'the-system-lock';
 const SOFT_FOCUS = 3, COMMIT_DAYS = 30, HABIT_TARGET = 66;
 const RANK_TABLE = [[50,'S'],[40,'A'],[30,'B'],[20,'C'],[10,'D'],[1,'E']];
 const RANK_LEVELS = [{ rank:'D', level:10 },{ rank:'C', level:20 },{ rank:'B', level:30 },{ rank:'A', level:40 },{ rank:'S', level:50 }];
@@ -373,7 +385,7 @@ function lookupTitle(title){
 const THEMES = {
   default: { name:'Midnight', desc:'The classic blue',
     bg:'#0a0e14', panel:'#111823', line:'#1d2836', btn:'#16202e', input:'#0a0e14',
-    txt:'#c8d4e4', dim:'#6b7c93',
+    txt:'#c8d4e4', dim:'#738399',
     accent:'#4da6ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#3ddc97', violet:'#a06eff' },
   sakura: { name:'Sakura', desc:'Soft pink',
     bg:'#1a0f14', panel:'#241620', line:'#3a2330', btn:'#2e1c28', input:'#1a0f14',
@@ -381,11 +393,11 @@ const THEMES = {
     accent:'#ff8ab8', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5' },
   forest: { name:'Forest', desc:'Earthy green',
     bg:'#0d1410', panel:'#152019', line:'#233730', btn:'#1c2a22', input:'#0d1410',
-    txt:'#c8d8ce', dim:'#6b8478',
+    txt:'#c8d8ce', dim:'#758c81',
     accent:'#5ec98f', gold:'#ffc857', danger:'#ff5c5c', ok:'#7ee8a7', violet:'#a06eff' },
   ocean: { name:'Ocean', desc:'Deep sea blue',
     bg:'#081018', panel:'#0f1a25', line:'#1c2e3d', btn:'#152433', input:'#081018',
-    txt:'#c8d8e8', dim:'#6b8093',
+    txt:'#c8d8e8', dim:'#718597',
     accent:'#5ec8ff', gold:'#ffc857', danger:'#ff5c5c', ok:'#5ee8c8', violet:'#a06eff' },
   sunset: { name:'Sunset', desc:'Warm amber',
     bg:'#1a0f0a', panel:'#251813', line:'#3a2620', btn:'#2e1e18', input:'#1a0f0a',
@@ -393,7 +405,7 @@ const THEMES = {
     accent:'#ff8f5e', gold:'#ffd166', danger:'#ff5c5c', ok:'#7ce8b0', violet:'#c59cf5' },
   neon: { name:'Neon', desc:'High contrast',
     bg:'#0a0a0f', panel:'#101018', line:'#1e1e2e', btn:'#161622', input:'#0a0a0f',
-    txt:'#f0e8ff', dim:'#7a6f9a',
+    txt:'#f0e8ff', dim:'#8278a0',
     accent:'#ff4dff', gold:'#ffe44d', danger:'#ff3355', ok:'#33ff99', violet:'#bf80ff' }
 };
 function applyTheme(themeKey){
@@ -569,6 +581,18 @@ const QUEST_POOLS = {
   language: { t:['ordering at a caf\u00e9','asking for directions','talking about your day','introducing your family','describing the weather','talking about hobbies','buying a train ticket','booking a hotel room','making small talk at work','discussing weekend plans','narrating a short story','asking about someone\u2019s weekend','apologizing and thanking','talking about the past','describing food you like'], xp:3 },
   reading: { f:['taking notes on argument structure','character arcs and motivations','noting unfamiliar words','sketching the setting','tracking themes','recording questions','comparing to something you know','noticing the author\u2019s style','summarizing in your own words','highlighting striking passages','thinking about the intended audience','sketching a timeline of events'], xp:5 }
 };
+
+
+/* ═══ UNITS ═══ */
+const KG_LB = 2.20462, KM_MI = 0.621371;
+function isImp(){ return typeof state !== 'undefined' && state.units === 'imperial'; }
+function wUnit(){ return isImp() ? 'lb' : 'kg'; }
+function dUnit(){ return isImp() ? 'mi' : 'km'; }
+function dispW(kg){ return isImp() ? Math.round(kg * KG_LB * 10) / 10 : kg; }
+function fromDispW(v){ return isImp() ? v / KG_LB : v; }
+function fmtW(kg){ return isImp() ? `${Math.round(kg * KG_LB / 5) * 5}lb` : `${kg}kg`; }
+function dispD(km){ return isImp() ? Math.round(km * KM_MI * 10) / 10 : km; }
+function fromDispD(v){ return isImp() ? v / KM_MI : v; }
 
 /* ═══ HELPERS ═══ */
 const QUEST_REG = {};
@@ -1195,7 +1219,7 @@ function deriveWeightliftingPlan(skill){
     const w = weights[lift.toLowerCase().replace(/\s+/g,'_')] || weights[lift] || 0;
     if (w > 0){
       const load = Math.round(w * pct / 2.5) * 2.5;
-      plan.push({ name: `${lift} (${load}kg)`, sets, reps, unit: 'reps' });
+      plan.push({ name: `${lift} (${fmtW(load)})`, sets, reps, unit: 'reps' });
     } else {
       plan.push({ name: lift, sets, reps, unit: 'reps' });
     }
@@ -1221,7 +1245,7 @@ function deriveRunningPlan(skill){
     const typical = last.reduce((a, r) => a + r.km, 0) / last.length;
     km = Math.min(runCapKm(target), Math.max(km, Math.round(typical * 1.08 * 2) / 2));
   }
-  plan.push({ name: `Easy run ${km} km`, sets: 1, reps: 1, unit: 'run' });
+  plan.push({ name: `Easy run ${dispD(km)} ${dUnit()}`, sets: 1, reps: 1, unit: 'run' });
   if (goalKey === 'endurance'){
     plan.push({ name: 'Long easy run \u2014 nasal breathing only', sets: 1, reps: 1, unit: 'run' });
   } else if (goalKey === 'strength' || goalKey === 'hypertrophy'){
@@ -1442,7 +1466,18 @@ function load(){
     parsed.lastPlayerLevel = levelFromXP(parsed.totalXP || 0);
     parsed.lastPlayerRank = rankOf(parsed.lastPlayerLevel);
     return parsed;
-  } catch(e){ console.error(e); return defaultState(); }
+  } catch(e){
+    console.error(e);
+    try { const bad = localStorage.getItem(KEY); if (bad) localStorage.setItem('the-system-corrupt', bad); } catch(_){}
+    if (!window.__loadRetry){
+      window.__loadRetry = true;
+      try {
+        const arr = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]');
+        for (const s of arr){ try { JSON.parse(s.raw); localStorage.setItem(KEY, s.raw); window.__restoredSnap = s.d; return load(); } catch(_){} }
+      } catch(_){}
+    }
+    return defaultState();
+  }
 }
 function migrateSkill(s){
   if (!s.subtype){ s.subtype = 'custom'; s.detail = s.detail || s.name || ''; }
@@ -2120,9 +2155,10 @@ function openWorkoutModal(skill, quest){
     if (e.unit !== 'run'){
       const base = exBase(e.name);
       const st = exLogStats(skill, base);
-      const unitL = isLift ? 'kg' : e.unit === 'sec' ? 'sec' : 'reps';
-      const label = isLift ? 'Top set weight (kg)' : e.unit === 'sec' ? 'Longest hold (sec)' : 'Best set (reps)';
-      logRow = `<div class="log-row"><label>${label}</label><input type="number" inputmode="decimal" min="0" step="${isLift ? 0.5 : 1}" value="${st.cur}" data-exlog="${ei}" placeholder="${st.last !== null ? st.last : ''}"><span class="small dim">${st.last !== null ? 'Last ' + st.last + unitL : 'No history'}${st.best !== null ? ' \u00B7 Best ' + st.best + unitL : ''}</span></div>`;
+      const unitL = isLift ? wUnit() : e.unit === 'sec' ? 'sec' : 'reps';
+      const cv = v => (v === null || v === '') ? v : (isLift ? dispW(v) : v);
+      const label = isLift ? `Top set weight (${wUnit()})` : e.unit === 'sec' ? 'Longest hold (sec)' : 'Best set (reps)';
+      logRow = `<div class="log-row"><label>${label}</label><input type="number" inputmode="decimal" min="0" step="${isLift ? 0.5 : 1}" value="${cv(st.cur)}" data-exlog="${ei}" placeholder="${st.last !== null ? cv(st.last) : ''}"><span class="small dim">${st.last !== null ? 'Last ' + cv(st.last) + unitL : 'No history'}${st.best !== null ? ' \u00B7 Best ' + cv(st.best) + unitL : ''}</span></div>`;
     }
     const canSwap = !!swapGroupFor(exBase(e.name));
     const holdBtn = e.unit === 'sec' ? `<button class="sm ghost" data-hold="${ei}">Start ${e.reps}s timer</button>` : '';
@@ -2138,9 +2174,9 @@ function openWorkoutModal(skill, quest){
   if (isRun){
     const runs = skill.runs || [];
     const cur = runs.find(r => r.d === today()) || {};
-    const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${r.km} km in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (r.min / r.km).toFixed(1) + ' min/km' : ''}</div>`).join('');
+    const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${dispD(r.km)} ${dUnit()} in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (r.min / dispD(r.km)).toFixed(1) + ' min/' + dUnit() : ''}</div>`).join('');
     runBlock = `<div class="card" style="padding:12px"><b>Log today\u2019s run</b>
-      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" value="${cur.km || ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
+      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="${dUnit()}" value="${cur.km ? dispD(cur.km) : ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
       <div style="margin-top:8px">${rows || '<div class="small dim">No earlier runs logged.</div>'}</div>
       <div class="small dim" style="margin-top:6px">Your plan lengthens gently as you log runs.</div></div>`;
   }
@@ -2174,7 +2210,8 @@ function saveExLog(ei, val){
   skill.exLog = skill.exLog || {};
   const arr = (skill.exLog[base] = skill.exLog[base] || []);
   const idx = arr.findIndex(x => x.d === today());
-  const v = parseFloat(val);
+  let v = parseFloat(val);
+  if (skill.detail === 'Weightlifting' && !isNaN(v)) v = Math.round(fromDispW(v) * 100) / 100;
   if (isNaN(v) || v <= 0){ if (idx >= 0) arr.splice(idx, 1); }
   else if (idx >= 0) arr[idx].v = v; else arr.push({ d: today(), v });
   if (arr.length > 60) arr.splice(0, arr.length - 60);
@@ -2187,6 +2224,7 @@ function saveRunLog(field, val){
   let r = skill.runs.find(x => x.d === today());
   if (!r){ r = { d: today(), km: 0, min: 0 }; skill.runs.push(r); }
   r[field] = Math.max(0, parseFloat(val) || 0);
+  if (field === 'km') r.km = Math.round(fromDispD(r.km) * 1000) / 1000;
   if (!r.km && !r.min) skill.runs = skill.runs.filter(x => x !== r);
   if (skill.runs.length > 100) skill.runs.splice(0, skill.runs.length - 100);
   localStorage.setItem(KEY, JSON.stringify(state));
@@ -2209,7 +2247,7 @@ function applyProgression(skill, quest){
       const inc = /squat|deadlift|leg/i.test(lift) ? 5 : 2.5;
       weights[key] = Math.round((weights[key] + inc) * 2) / 2;
       skill.progDates[key] = today();
-      bumped.push(`${lift} +${inc} kg`);
+      bumped.push(`${lift} +${fmtW(inc)}`);
     }
   });
   if (bumped.length) setTimeout(() => showToast('Next time: ' + bumped.join(', '), 'var(--ok)'), 400);
@@ -2988,12 +3026,13 @@ function computeNudges(){
 }
 
 /* ═══ UI UTIL ═══ */
-function openModal(html){ document.getElementById('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function openModal(html){ document.getElementById('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`; const m = document.querySelector('#modal .modal'); if (m){ try { m.focus({ preventScroll: true }); } catch(e){} } }
 function closeModal(){ document.getElementById('modal').innerHTML = ''; }
 function showToast(msg, color){
   document.querySelectorAll('.levelup-toast').forEach(e => e.remove());
   const el = document.createElement('div');
   el.className = 'levelup-toast';
+  el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
   if (color) el.style.color = color;
   el.textContent = msg;
   document.body.appendChild(el);
@@ -3066,6 +3105,7 @@ function render(){
   if (tab === 'reflect') app.innerHTML = viewReflect();
   if (tab === 'more') app.innerHTML = viewMore();
   bind();
+  a11yPass();
   updateMiniTimer();
   updateTimerDisplay();
 }
@@ -3399,6 +3439,7 @@ function viewMore(){
       <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="appearance"><span>Appearance</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="about"><span>About &amp; Privacy</span><span class="arr">›</span></div>
     </div>
     <div class="card" style="margin-top:20px">
       <div class="small dim">Skills, Stats, Log and Weekly Review are accessed from the <b>Status</b> tab.</div>
@@ -3409,6 +3450,7 @@ function viewMore(){
   if (moreView === 'commitment') return back + viewCommitmentSub();
   if (moreView === 'appearance') return back + viewAppearanceSub();
   if (moreView === 'settings') return back + viewSettingsSub();
+  if (moreView === 'about') return back + viewAboutSub();
   return '';
 }
 
@@ -3596,7 +3638,7 @@ function viewProgress(){
   const bySkill = {}; (state.log || []).forEach(e => { if (e.skillId && e.xp > 0 && e.date >= since) bySkill[e.skillId] = (bySkill[e.skillId] || 0) + e.xp; });
   const skillRows = state.skills.filter(s => bySkill[s.id]).sort((a, b) => bySkill[b.id] - bySkill[a.id]).map(s => `<div class="logrow"><span>${esc(s.name)}</span><span class="xp">+${bySkill[s.id]}</span></div>`).join('') || '<div class="small dim">No skill XP in the last 30 days.</div>';
   const personal = [];
-  state.skills.forEach(s => { Object.keys(s.exLog || {}).forEach(k => { const arr = s.exLog[k]; if (arr.length) personal.push([`${k}`, Math.max(...arr.map(x => x.v))]); }); (s.runs || []).length && personal.push([`${s.name}: total distance`, Math.round(s.runs.reduce((a, b) => a + b.km, 0) * 10) / 10 + ' km']); });
+  state.skills.forEach(s => { Object.keys(s.exLog || {}).forEach(k => { const arr = s.exLog[k]; if (arr.length) personal.push([`${k}`, Math.max(...arr.map(x => x.v))]); }); (s.runs || []).length && personal.push([`${s.name}: total distance`, dispD(Math.round(s.runs.reduce((a, b) => a + b.km, 0) * 10) / 10) + ' ' + dUnit()]); });
   return `<h1>Progress</h1>
     <div class="card" style="margin-top:12px">
       <div class="row between"><b>Weekly consistency</b><span class="mono" style="color:var(--accent)">${wkStreak} wk streak</span></div>
@@ -3972,6 +4014,19 @@ function viewSettingsSub(){
       <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
       <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
+    <div class="card">
+      <b>Units</b>
+      <div class="seg-row" style="grid-template-columns:1fr 1fr;margin:10px 0 0">
+        <button class="seg ${state.units !== 'imperial' ? 'on' : ''}" data-units="metric">kg \u00B7 km</button>
+        <button class="seg ${state.units === 'imperial' ? 'on' : ''}" data-units="imperial">lb \u00B7 mi</button>
+      </div>
+      <div class="small dim" style="margin-top:8px">Changes how weights and distances are shown. Your logged data is not altered.</div>
+    </div>
+    <div class="card">
+      <b>App lock</b>
+      <p class="small dim" style="margin:6px 0 10px">${lockConfig() ? 'A PIN is set. The app locks after a minute away.' : 'Add a PIN to lock the app screen. Biometric unlock will come with the store version.'}</p>
+      <button class="ghost" style="width:100%" id="${lockConfig() ? 'btn-clearpin' : 'btn-setpin'}">${lockConfig() ? 'Remove PIN' : 'Set a PIN'}</button>
+    </div>
     ${appStatusHtml()}
     <div class="card">
       <b>Calendar reminders</b>
@@ -3981,6 +4036,9 @@ function viewSettingsSub(){
     <div class="card">
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
+      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-csv">Export spreadsheet (CSV)</button>
+      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-health">Run data health check</button>
+      ${snapshotList().length ? `<div class="small dim" style="margin:8px 0 6px">Automatic daily snapshots</div>${snapshotList().map((s, i) => `<div class="row between" style="padding:6px 0"><span class="small">${esc(fmtDate(s.d))}</span><button class="sm ghost" data-snap-restore="${i}">Restore</button></div>`).join('')}` : ''}
       <button class="danger ghost" style="width:100%" id="btn-reset">Reset everything</button>
     </div>`;
 }
@@ -4061,9 +4119,8 @@ function bind(){
   const bi = document.getElementById('btn-import'); if (bi) bi.onclick = importBackup;
   const br = document.getElementById('btn-reset');
   if (br) br.onclick = () => {
-    if (!confirm('Reset everything? Unrecoverable.')) return;
-    ['the-system','the-system-v2','the-system-v3','the-system-v4','the-system-v5'].forEach(k => localStorage.removeItem(k));
-    location.reload();
+    if (!confirm('Reset everything? This deletes all your progress, photos and snapshots on this device. Export a backup first if you want to keep it.')) return;
+    wipeAllData();
   };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
   document.querySelectorAll('[data-set-theme]').forEach(el => {
@@ -4231,7 +4288,7 @@ function openSkillConfigModal(sug, detail, onSave){
       </div>
       <div class="field"><label>Preferred lifts (comma separated)</label>
         <input id="cfg-lifts" value="Squat, Deadlift, Bench press" placeholder="Squat, Deadlift, Bench press"></div>
-      <div class="field"><label>Working weights for each lift (kg)</label>
+      <div class="field"><label>Working weights for each lift (${wUnit()})</label>
         <p class="small dim" style="margin-bottom:8px">Enter the weight you can do 5 clean reps with. Leave blank to leave weight out.</p>
         <div id="cfg-weight-rows"></div>
       </div>`;
@@ -4328,7 +4385,7 @@ function openSkillConfigModal(sug, detail, onSave){
     container.innerHTML = lifts.map(l => `
       <div class="row" style="margin-bottom:6px;gap:8px">
         <span style="flex:1;font-size:13px">${esc(l)}</span>
-        <input type="number" step="2.5" min="0" data-cfg-lift="${esc(l)}" placeholder="kg" style="width:80px;min-height:34px;padding:4px 8px;font-size:13px">
+        <input type="number" step="2.5" min="0" data-cfg-lift="${esc(l)}" placeholder="${wUnit()}" style="width:80px;min-height:34px;padding:4px 8px;font-size:13px">
       </div>`).join('');
   };
   const liftsInput = document.getElementById('cfg-lifts');
@@ -4345,7 +4402,7 @@ function openSkillConfigModal(sug, detail, onSave){
       config.weights = {};
       document.querySelectorAll('[data-cfg-lift]').forEach(el => {
         const w = parseFloat(el.value);
-        if (!isNaN(w) && w > 0) config.weights[el.dataset.cfgLift.toLowerCase().replace(/\s+/g,'_')] = w;
+        if (!isNaN(w) && w > 0) config.weights[el.dataset.cfgLift.toLowerCase().replace(/\s+/g,'_')] = Math.round(fromDispW(w) * 100) / 100;
       });
     }
     const tgt = document.getElementById('cfg-target'); if (tgt) config.target = tgt.value;
@@ -4587,6 +4644,187 @@ function downloadIcs(time){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+
+/* ═══ ACCESSIBILITY ═══ */
+const A11Y_SEL = '.menu-item,.pill-btn,.theme-btn,.tier-row,.skill-row,[data-title],[data-quest-open],[data-more],[data-stat-test],[data-skill-card],.nudge-row,.mini-timer,[data-habit-add-lib],.mood-btn,.route-toggle';
+function a11yPass(){
+  document.querySelectorAll(A11Y_SEL).forEach(el => {
+    if (el.tagName === 'BUTTON' || el.tagName === 'INPUT') return;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+  });
+  document.querySelectorAll('[data-quest-chk]').forEach(el => {
+    el.setAttribute('role', 'checkbox'); el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-checked', el.classList.contains('done') ? 'true' : 'false');
+    el.setAttribute('aria-label', 'Mark quest complete');
+  });
+  document.querySelectorAll('.modal').forEach(m => { m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1'); });
+  const ps = document.getElementById('persist-state');
+  if (ps && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => { const e = document.getElementById('persist-state'); if (e) e.textContent = p ? 'Yes' : 'Not guaranteed'; }).catch(() => {});
+}
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){ const m = document.getElementById('modal'); if (m && m.innerHTML.trim()){ try { stopRestTimer(); stopMetro(); stopTuner(); stopMed(); } catch(_){} closeModal(); } return; }
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target;
+  if (!el || !el.getAttribute || el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.tagName === 'A') return;
+  const r = el.getAttribute('role');
+  if (r === 'button' || r === 'checkbox'){ e.preventDefault(); el.click(); }
+});
+new MutationObserver(() => { if (!window.__a11yQ){ window.__a11yQ = true; requestAnimationFrame(() => { window.__a11yQ = false; a11yPass(); }); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
+
+/* ═══ AUTOMATIC SNAPSHOTS ═══ */
+function takeSnapshot(){
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return;
+    let arr = []; try { arr = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch(e){}
+    if (arr.length && arr[0].d === today()) return;
+    arr.unshift({ d: today(), raw });
+    arr = arr.slice(0, 3);
+    localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
+  } catch(e){ try { localStorage.removeItem(SNAP_KEY); } catch(_){} }
+}
+function snapshotList(){ try { return JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch(e){ return []; } }
+function restoreSnapshot(i){
+  const s = snapshotList()[i]; if (!s) return;
+  if (!confirm('Restore the snapshot from ' + fmtDate(s.d) + '? Your current data will be replaced.')) return;
+  localStorage.setItem(KEY, s.raw);
+  localStorage.setItem('the-system-post-import', '1');
+  location.reload();
+}
+
+/* ═══ PIN LOCK ═══ */
+function lockConfig(){ try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch(e){ return null; } }
+async function hashPin(pin, salt){
+  const data = new TextEncoder().encode(salt + ':' + pin);
+  if (window.crypto && crypto.subtle){
+    const h = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261; for (const b of data){ h ^= b; h = Math.imul(h, 16777619); }
+  return 'f' + (h >>> 0).toString(16);
+}
+function showLock(){
+  const cfg = lockConfig();
+  if (!cfg || document.getElementById('lock-screen')) return;
+  const el = document.createElement('div');
+  el.id = 'lock-screen'; el.className = 'lock-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'App locked');
+  el.innerHTML = `<h1>The System</h1><div class="small dim" id="lock-msg">Enter your PIN</div><div class="lock-dots" id="lock-dots"></div>
+    <div class="lock-pad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="x" aria-label="Delete">\u232B</button><button data-k="0">0</button><button data-k="ok" aria-label="Unlock">\u2713</button></div>
+    <button class="ghost sm" id="lock-forgot">Forgot PIN?</button>`;
+  document.body.appendChild(el);
+  let pin = '';
+  const dots = () => { document.getElementById('lock-dots').innerHTML = Array.from({ length: Math.max(4, pin.length) }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join(''); };
+  dots();
+  const tryUnlock = async () => {
+    if (pin.length < 4) return;
+    const h = await hashPin(pin, cfg.salt);
+    if (h === cfg.hash){ el.remove(); }
+    else { pin = ''; dots(); const m = document.getElementById('lock-msg'); if (m){ m.textContent = 'Wrong PIN, try again'; m.style.color = 'var(--danger)'; } if (navigator.vibrate) navigator.vibrate(150); }
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'lock-forgot'){
+      if (confirm('Forgot your PIN? The only way back in is to erase all data on this device, then restore from a backup file. Erase everything now?')) wipeAllData();
+      return;
+    }
+    const k = b.getAttribute('data-k'); if (!k) return;
+    if (k === 'x') pin = pin.slice(0, -1);
+    else if (k === 'ok'){ tryUnlock(); return; }
+    else if (pin.length < 8) pin += k;
+    dots();
+    if (pin.length >= 4 && k !== 'x'){ clearTimeout(window.__pinT); window.__pinT = setTimeout(() => { if (pin.length === 4) tryUnlock(); }, 350); }
+  });
+}
+let __hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') __hiddenAt = Date.now();
+  else if (lockConfig() && __hiddenAt && Date.now() - __hiddenAt > 60000) showLock();
+});
+function openPinModal(){
+  openModal(`<button class="back-btn" onclick="closeModal()">\u2039 Cancel</button><h2>Set a PIN</h2>
+    <p class="small dim">Locks the app screen after a minute away. Your data is not encrypted on the device, and there is no way to recover a forgotten PIN except erasing the app data and restoring from a backup.</p>
+    <div class="field"><label>New PIN (4\u20138 digits)</label><input id="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    <div class="field"><label>Repeat PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    <button class="primary" style="width:100%" id="pin-save">Save PIN</button>`);
+  document.getElementById('pin-save').onclick = async () => {
+    const a = document.getElementById('pin1').value, b = document.getElementById('pin2').value;
+    if (!/^\d{4,8}$/.test(a)){ showToast('Use 4\u20138 digits', 'var(--danger)'); return; }
+    if (a !== b){ showToast('PINs do not match', 'var(--danger)'); return; }
+    const salt = newId();
+    localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash: await hashPin(a, salt) }));
+    closeModal(); render(); showToast('PIN set', 'var(--ok)');
+  };
+}
+function openRemovePinModal(){
+  openModal(`<button class="back-btn" onclick="closeModal()">\u2039 Cancel</button><h2>Remove PIN</h2>
+    <div class="field"><label>Current PIN</label><input id="pin-cur" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    <button class="primary" style="width:100%" id="pin-rm">Remove PIN</button>`);
+  document.getElementById('pin-rm').onclick = async () => {
+    const cfg = lockConfig(); const v = document.getElementById('pin-cur').value;
+    if (cfg && (await hashPin(v, cfg.salt)) === cfg.hash){ localStorage.removeItem(LOCK_KEY); closeModal(); render(); showToast('PIN removed', 'var(--ok)'); }
+    else showToast('Wrong PIN', 'var(--danger)');
+  };
+}
+function wipeAllData(){
+  ['the-system','the-system-v2','the-system-v3','the-system-v4','the-system-v5',SNAP_KEY,LOCK_KEY,'the-system-corrupt','the-system-post-import'].forEach(k => localStorage.removeItem(k));
+  try { indexedDB.deleteDatabase('the-system-photos'); } catch(e){}
+  location.reload();
+}
+
+/* ═══ CSV EXPORT & HEALTH CHECK ═══ */
+function csvEsc(v){ v = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function shareOrDownload(fname, text, mime){
+  try {
+    const file = new File([text], fname, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){ navigator.share({ files: [file], title: fname }).catch(() => {}); return; }
+  } catch(e){}
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function exportCsv(){
+  const sk = {}; (state.skills || []).forEach(s => sk[s.id] = s.name);
+  const rows = [['type','date','time','skill','detail','value']];
+  (state.log || []).forEach(e => rows.push(['xp', e.date, e.time, sk[e.skillId] || '', e.note, e.xp]));
+  (state.focusSessions || []).forEach(s => rows.push(['focus', s.date, s.time, sk[s.skillId] || '', s.mode, s.minutes]));
+  (state.habits || []).forEach(h => Object.keys(h.checks || {}).forEach(d => { if (h.checks[d]) rows.push(['habit', d, '', '', h.name, 1]); }));
+  (state.skills || []).forEach(s => {
+    Object.keys(s.exLog || {}).forEach(k => (s.exLog[k] || []).forEach(x => rows.push(['result', x.d, '', s.name, k, x.v])));
+    (s.runs || []).forEach(r => rows.push(['run', r.d, '', s.name, 'km / minutes', r.km + ' / ' + r.min]));
+    Object.keys(s.wordLog || {}).forEach(d => rows.push(['words', d, '', s.name, 'words written', s.wordLog[d]]));
+    (s.books || []).filter(b => b.done).forEach(b => rows.push(['book', b.finished || '', '', s.name, b.title, b.pages]));
+  });
+  (state.reflections || []).forEach(r => rows.push(['reflection', r.date, '', '', 'mood ' + (r.mood || ''), r.text || '']));
+  shareOrDownload(`the-system-${today()}.csv`, rows.map(r => r.map(csvEsc).join(',')).join('\n'), 'text/csv');
+}
+function dataHealthCheck(){
+  const fixes = [];
+  if (!isFinite(state.totalXP) || state.totalXP < 0){ state.totalXP = 0; fixes.push('Reset invalid total XP'); }
+  ['STR','AGI','VIT','INT','PER'].forEach(k => { if (!isFinite(state.stats[k])){ state.stats[k] = DEFAULT_STATS[k]; fixes.push('Repaired stat ' + k); } });
+  (state.skills || []).forEach(s => {
+    migrateSkill(s);
+    const before = s.ladderDone.length;
+    s.ladderDone = s.ladderDone.filter(i => Number.isInteger(i) && i >= 0 && i < s.ladder.length);
+    if (s.ladderDone.length !== before) fixes.push(`${s.name}: removed ${before - s.ladderDone.length} invalid milestone(s)`);
+    if (!isFinite(s.xp) || s.xp < 0){ s.xp = 0; fixes.push(`${s.name}: repaired XP`); }
+    if (!(s.level >= 1)){ s.level = 1; fixes.push(`${s.name}: repaired level`); }
+  });
+  const logBefore = (state.log || []).length;
+  state.log = (state.log || []).filter(e => e && e.date && isFinite(e.xp));
+  if (state.log.length !== logBefore) fixes.push(`Removed ${logBefore - state.log.length} broken log entries`);
+  save();
+  alert(fixes.length ? 'Data check finished. Repaired:\n\u2022 ' + fixes.join('\n\u2022 ') : 'Data check finished. Everything looks healthy.');
+}
+function viewAboutSub(){
+  return `<h1>About &amp; Privacy</h1>
+    <div class="card" style="margin-top:12px"><b>The System \u2014 your progress belongs to you.</b>
+      <div class="small" style="line-height:1.7;margin-top:8px">\u2022 No advertisements.<br>\u2022 No data selling.<br>\u2022 No mandatory accounts.<br>\u2022 No cloud dependency.<br>\u2022 No recurring payments.<br>\u2022 No artificial progression restrictions.<br>\u2022 Your data stays on your device.<br>\u2022 Export your progress whenever you want.</div></div>
+    <div class="card"><b>Where your data lives</b><p class="small dim" style="margin-top:6px">Everything is stored on this device in the app\u2019s own storage. Nothing is sent to any server, and the app has no analytics or tracking. Back up with Settings \u2192 Export backup, or export a spreadsheet-friendly CSV. Deleting the app data or using Reset removes it.</p></div>
+    <div class="card"><b>Health notice</b><p class="small dim" style="margin-top:6px">Training, recovery and nutrition information in this app is general guidance, not medical advice. Stop if you feel pain, and speak to a health professional before starting a new programme if you have a medical condition or injury.</p></div>
+    <div class="card"><div class="logrow"><span>Version</span><b>${APP_VERSION}</b></div>${SUPPORT_EMAIL ? `<div class="logrow"><span>Support</span><b>${esc(SUPPORT_EMAIL)}</b></div>` : ''}</div>`;
+}
+
 /* ═══ BACKUP ═══ */
 
 /* ═══ BACKUP HELPERS ═══ */
@@ -4599,7 +4837,7 @@ function backupBanner(){
 function appStatusHtml(){
   const online = navigator.onLine ? 'Online' : 'Offline';
   const sw = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'Offline mode ready' : 'Offline mode not active yet';
-  return `<div class="card"><div class="logrow"><span>Connection</span><b>${online}</b></div><div class="logrow"><span>Offline support</span><b>${sw}</b></div><div class="logrow"><span>Last backup</span><b>${state.lastBackup ? esc(fmtDate(state.lastBackup)) : 'Never'}</b></div></div>`;
+  return `<div class="card"><div class="logrow"><span>Connection</span><b>${online}</b></div><div class="logrow"><span>Offline support</span><b>${sw}</b></div><div class="logrow"><span>Last backup</span><b>${state.lastBackup ? esc(fmtDate(state.lastBackup)) : 'Never'}</b></div><div class="logrow"><span>Storage protected</span><b id="persist-state">checking</b></div></div>`;
 }
 if (navigator.storage && navigator.storage.persist){ try { navigator.storage.persist(); } catch(e){} }
 window.addEventListener('online', () => { if (tab === 'more') render(); });
@@ -4672,6 +4910,7 @@ function renderOnboarding(){
       </div>
       <div class="card">
         <div class="field"><label>Your name (optional)</label><input id="ob-name" maxlength="40"></div>
+        <div class="field"><label>Units</label><select id="ob-units"><option value="metric">Metric (kg, km)</option><option value="imperial">Imperial (lb, miles)</option></select></div>
         <div class="field"><label>Daily time budget</label><select data-obtb>
           <option value="15">15 min — one small thing</option>
           <option value="30" selected>30 min — a solid daily practice</option>
@@ -4679,9 +4918,13 @@ function renderOnboarding(){
           <option value="60">60+ min — intense</option>
         </select></div>
       </div>
+      <div class="notice" style="margin-top:12px;font-size:12px">Training, recovery and nutrition information here is general guidance, not medical advice. Stop if you feel pain, and check with a health professional before starting a new programme if you have a condition or injury.</div>
       <button class="primary" style="width:100%;margin-top:8px" id="ob-next">Begin</button>
+      <button class="ghost" style="width:100%;margin-top:8px" id="ob-restore">I already have a backup</button>
     `;
+    document.getElementById('ob-restore').onclick = importBackup;
     document.getElementById('ob-next').onclick = () => {
+      state.units = document.getElementById('ob-units').value;
       onboardDraft.name = document.getElementById('ob-name').value.trim();
       const tb = document.querySelector('[data-obtb]');
       onboardDraft.timeBudget = parseInt(tb.value, 10);
@@ -4963,6 +5206,12 @@ document.addEventListener('click', function(e){
   try {
     if (toolClick(el)) return;
     let x;
+    if ((x = el.closest('[data-units]'))){ state.units = x.getAttribute('data-units'); save(); return; }
+    if (el.closest('#btn-setpin')){ openPinModal(); return; }
+    if (el.closest('#btn-clearpin')){ openRemovePinModal(); return; }
+    if (el.closest('#btn-csv')){ exportCsv(); return; }
+    if (el.closest('#btn-health')){ dataHealthCheck(); return; }
+    if ((x = el.closest('[data-snap-restore]'))){ restoreSnapshot(+x.getAttribute('data-snap-restore')); return; }
     if ((x = el.closest('[data-skillmode]'))){ const p = x.getAttribute('data-skillmode').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.mode = p[1]; save(); openSkillDetailModal(sk); } return; }
     if (el.closest('[data-rest-skip]')){ stopRestTimer(); const r = document.getElementById('rest-timer'); if (r) r.classList.add('hide'); return; }
     if ((x = el.closest('[data-hold]'))){ const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); const e = sk && deriveExercisesForSkill(sk)[+x.getAttribute('data-hold')]; if (e) startCountdown(e.reps, 'Hold'); return; }
@@ -5039,6 +5288,7 @@ document.addEventListener('change', function(e){
 /* ═══ INIT ═══ */
 applyTheme(state.theme || 'default');
 updateRecords();
+takeSnapshot();
 if (localStorage.getItem('the-system-post-import')) {
   localStorage.removeItem('the-system-post-import');
   try {
@@ -5058,6 +5308,8 @@ if (state.onboarded) {
   checkLevelUp();
 }
 render();
+showLock();
+if (window.__restoredSnap) setTimeout(() => showToast('Your data was damaged, so the snapshot from ' + fmtDate(window.__restoredSnap) + ' was restored.', 'var(--gold)'), 600);
 </script>
 <script>
 if ('serviceWorker' in navigator) {

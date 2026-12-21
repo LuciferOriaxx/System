@@ -279,7 +279,7 @@ button,input,select,textarea{border-radius:calc(var(--r,10px) * .8)}
 </nav>
 <script>
 /* ═══ CONSTANTS ═══ */
-const MAX_ACTIVE_SKILLS = 5, COMMIT_DAYS = 30, HABIT_TARGET = 66;
+const SOFT_FOCUS = 3, COMMIT_DAYS = 30, HABIT_TARGET = 66;
 const RANK_TABLE = [[50,'S'],[40,'A'],[30,'B'],[20,'C'],[10,'D'],[1,'E']];
 const RANK_LEVELS = [{ rank:'D', level:10 },{ rank:'C', level:20 },{ rank:'B', level:30 },{ rank:'A', level:40 },{ rank:'S', level:50 }];
 const rankOf = lvl => RANK_TABLE.find(([m]) => lvl >= m)[1];
@@ -739,6 +739,8 @@ function subtractSkillXP(skill, amount){
   if (skill.xp < 0) skill.xp = 0;
 }
 function activeSkills(){ return (state.skills || []).filter(s => s.active); }
+function skillMode(s){ return (s.type === 'workout' || s.mode !== 'maintain') ? 'focus' : 'maintain'; }
+function focusCount(){ return activeSkills().filter(s => skillMode(s) === 'focus').length; }
 function currentMilestoneIdx(skill){
   const done = skill.ladderDone || [], ladder = skill.ladder || [];
   for (let i = 0; i < ladder.length; i++) if (!done.includes(i)) return i;
@@ -1827,6 +1829,11 @@ function questsForToday(){
       const idx = currentMilestoneIdx(skill);
       if (((skill.config && skill.config.restDays) || []).includes(day)){
         list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 3 });
+      } else if (skillMode(skill) === 'maintain'){
+        if (((skill.config && skill.config.maintainDays) || [1, 3, 5]).includes(day)){
+          const mini = (ROUTINES[skill.subtype] || ROUTINES.custom).mini;
+          list.push({ id: `${skill.id}:maint`, skillId: skill.id, kind: 'standard', text: `${skill.name}: Keep it warm \u2014 ${mini}`, xp: 3 });
+        }
       } else if (idx >= 0){
         generateMilestoneQuests(skill, skill.ladder[idx], idx + dayNumber()).forEach((q, j) => list.push({ id: `${skill.id}:s${j}`, skillId: skill.id, kind: 'standard', text: q.text, xp: q.xp }));
       }
@@ -3186,9 +3193,9 @@ function viewQuests(){
   qs.forEach(q => { (grouped[q.skillId] = grouped[q.skillId] || []).push(q); });
   const skillById = {}; state.skills.forEach(s => skillById[s.id] = s);
   let body = '';
-  Object.keys(grouped).forEach(sid => {
+  Object.keys(grouped).sort((a, b) => ((skillById[a] && skillMode(skillById[a]) === 'maintain') ? 1 : 0) - ((skillById[b] && skillMode(skillById[b]) === 'maintain') ? 1 : 0)).forEach(sid => {
     const skill = skillById[sid]; if (!skill) return;
-    body += `<h2>${esc(skill.name)}</h2><div class="card">`;
+    body += `<h2>${esc(skill.name)}${skillMode(skill) === 'maintain' ? ' \u00B7 maintain' : ''}</h2><div class="card">`;
     grouped[sid].forEach(q => {
       const done = state.quests[today()] && state.quests[today()][q.id];
       const info = { id:q.id, skillId:q.skillId, kind:q.kind, text:q.text, xp:q.xp };
@@ -3628,14 +3635,15 @@ function viewSkillsSub(){
         ${m?`<div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">→ ${esc(m)}</div>`:''}
         ${schedule}
       </div>
-      <span class="small mono dim">${s.active?'Active':'Parked'}</span>
+      <span class="small mono dim">${s.active ? (skillMode(s) === 'maintain' ? 'Maintain' : 'Focus') : 'Parked'}</span>
     </div>`;
   };
   return `
     <h1>Skills &amp; Goals</h1>
-    <p class="small dim" style="margin-top:8px">${active.length} / ${MAX_ACTIVE_SKILLS} active${locked?' · <b style="color:var(--gold)">locked</b>':''}</p>
+    <p class="small dim" style="margin-top:8px">${active.length} active \u00B7 ${focusCount()} focus${locked?' \u00B7 <b style="color:var(--gold)">locked</b>':''}</p>
+    ${focusCount() > SOFT_FOCUS ? `<div class="notice">You have ${focusCount()} focus skills. Most people progress faster with about ${SOFT_FOCUS}. Open a skill and switch it to <b>Maintain</b> to keep it ticking over with a short quest a few days a week.</div>` : ''}
     <div class="card">${active.map(rowHtml).join('') || '<div class="dim small" style="padding:8px 0">No active skills.</div>'}</div>
-    ${!locked && active.length < MAX_ACTIVE_SKILLS ? `<button class="primary" style="width:100%;margin-bottom:12px" id="add-skill-btn">+ Add skill</button>` : ''}
+    ${!locked ? `<button class="primary" style="width:100%;margin-bottom:12px" id="add-skill-btn">+ Add skill</button>` : ''}
     ${parked.length ? `<h2>Parked</h2><div class="card">${parked.map(rowHtml).join('')}</div>` : ''}
   `;
 }
@@ -4196,9 +4204,9 @@ function openAddSkillModal(){
       const [sugId, opt] = el.dataset.addSug.split('|');
       const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
       if (!sug) return;
-      if (activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
       openSkillConfigModal(sug, opt, (config) => {
         const s = makeSkillFromTemplate(sug, opt, config);
+        if (s.type !== 'workout' && focusCount() >= SOFT_FOCUS){ s.mode = 'maintain'; setTimeout(() => showToast('Added as Maintain \u2014 you already have ' + SOFT_FOCUS + ' focus skills. Change it in the skill.', 'var(--accent)'), 300); }
         state.skills.push(s);
         closeModal(); save();
       });
@@ -4422,6 +4430,15 @@ function openSkillDetailModal(skill){
       <div class="small dim" style="margin-top:8px">Currently: ${(skill.plan.workoutDays||[]).map(dayShort).join(' ') || 'no days'}${skill.plan.attemptDay !== null && skill.plan.attemptDay !== undefined ? ` · test ${dayShort(skill.plan.attemptDay)}` : ''}${skill.plan.cardioEnabled?' · cardio':''}</div>
     </div>
   ` : '';
+  const modeSection = !isWorkout ? `
+    <div class="card">
+      <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Mode</div>
+      <div class="seg-row" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+        <button class="seg ${skillMode(skill) === 'focus' ? 'on' : ''}" data-skillmode="${skill.id}|focus">Focus</button>
+        <button class="seg ${skillMode(skill) === 'maintain' ? 'on' : ''}" data-skillmode="${skill.id}|maintain">Maintain</button>
+      </div>
+      <div class="small dim">Focus gives you the full daily routine. Maintain gives one short quest on Mon, Wed and Fri to keep the skill warm without crowding your day.</div>
+    </div>` : '';
   const restSection = !isWorkout ? `
     <div class="card">
       <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Rest days (optional)</div>
@@ -4446,6 +4463,7 @@ function openSkillDetailModal(skill){
     </div>
     ${goalSection}
     ${scheduleSection}
+    ${modeSection}
     ${restSection}
     ${planDisplay}
     <div style="margin-bottom:10px">
@@ -4512,7 +4530,6 @@ function openSkillDetailModal(skill){
   });
   const tp = document.getElementById('toggle-park'); if (tp) tp.onclick = () => {
     if (skill.active && activeSkills().length <= 1) return alert('Cannot park only active skill.');
-    if (!skill.active && activeSkills().length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
     skill.active = !skill.active; closeModal(); save();
   };
   const ds = document.getElementById('delete-skill'); if (ds) ds.onclick = () => {
@@ -4807,14 +4824,14 @@ function renderOnboarding(){
         <div><b>${esc(s.name)}</b><div class="small dim">${s.subtype}${s.detail?` · ${s.detail}`:''}</div></div>
         <button class="sm ghost danger" data-obrm="${i}">Remove</button>
       </div>`).join('');
-    const atCap = onboardDraft.skills.length >= MAX_ACTIVE_SKILLS;
+    const atCap = false;
     app.innerHTML = `
       <h1 style="margin-top:24px">Skills</h1>
       <p class="dim" style="margin-top:8px">Up to five at once. Each skill gets its own ladder and daily quests.</p>
       <div class="card">
         ${activeSkillList || '<div class="dim small">No skills yet.</div>'}
       </div>
-      ${atCap ? `<div class="notice" style="margin-top:12px">At cap (${MAX_ACTIVE_SKILLS}). Remove one to add another.</div>` : `
+      ${atCap ? `<div class="notice" style="margin-top:12px">Too many skills.</div>` : `
         <details><summary>Add a skill</summary>
           <div style="padding:10px">
             ${SKILL_SUGGESTIONS.map(sug => `<details style="margin-bottom:8px"><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-ob-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
@@ -4831,7 +4848,6 @@ function renderOnboarding(){
         const [sugId, opt] = el.dataset.obSug.split('|');
         const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
         if (!sug) return;
-        if (onboardDraft.skills.length >= MAX_ACTIVE_SKILLS) return alert(`Max ${MAX_ACTIVE_SKILLS}.`);
         openSkillConfigModal(sug, opt, (config) => {
           onboardDraft.skills.push(makeSkillFromTemplate(sug, opt, config));
           closeModal(); render();
@@ -4947,6 +4963,7 @@ document.addEventListener('click', function(e){
   try {
     if (toolClick(el)) return;
     let x;
+    if ((x = el.closest('[data-skillmode]'))){ const p = x.getAttribute('data-skillmode').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.mode = p[1]; save(); openSkillDetailModal(sk); } return; }
     if (el.closest('[data-rest-skip]')){ stopRestTimer(); const r = document.getElementById('rest-timer'); if (r) r.classList.add('hide'); return; }
     if ((x = el.closest('[data-hold]'))){ const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); const e = sk && deriveExercisesForSkill(sk)[+x.getAttribute('data-hold')]; if (e) startCountdown(e.reps, 'Hold'); return; }
     if ((x = el.closest('[data-swap]'))){ swapExercise(+x.getAttribute('data-swap')); return; }

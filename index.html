@@ -228,6 +228,9 @@ details[open]>summary::after{content:'−'}
 .set-btn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-weight:700;font-family:ui-monospace,monospace;background:var(--btn);border:2px solid var(--line);color:var(--dim)}
 .set-btn.on{background:var(--accent);border-color:var(--accent);color:#06121f}
 .how{font-size:12px;line-height:1.5;color:var(--dim)}
+.rest-timer{position:sticky;top:-20px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:10px;border-radius:10px;background:var(--accent);color:#06121f;font-weight:700}
+.rest-timer.hide{display:none}
+.demo-link{color:var(--accent);text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .log-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .log-row label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;flex:1 1 100%}
 .log-row input{width:100px;min-height:38px;padding:6px 8px}
@@ -569,6 +572,7 @@ const QUEST_POOLS = {
 
 /* ═══ HELPERS ═══ */
 const QUEST_REG = {};
+function dayNumber(){ const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
 const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const pad = n => String(n).padStart(2, '0');
 function today(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
@@ -1182,7 +1186,10 @@ function deriveWeightliftingPlan(skill){
   else { sets = 3; reps = 10; pct = 0.65; }
   if (budget <= 15 && sets > 3) sets = 3;
   const plan = [];
-  lifts.slice(0, budget <= 30 ? 3 : 4).forEach(lift => {
+  const nLifts = budget <= 30 ? 3 : 4;
+  const rot = lifts.length ? (skill.workoutsCompleted || 0) % lifts.length : 0;
+  const rotated = lifts.slice(rot).concat(lifts.slice(0, rot));
+  rotated.slice(0, nLifts).forEach(lift => {
     const w = weights[lift.toLowerCase().replace(/\s+/g,'_')] || weights[lift] || 0;
     if (w > 0){
       const load = Math.round(w * pct / 2.5) * 2.5;
@@ -1198,33 +1205,84 @@ function deriveWeightliftingPlan(skill){
   }
   return plan;
 }
+function runBaseKm(target){ return { '5k':3, '10k':5, 'half':8, 'marathon':10 }[target] || 3; }
+function runCapKm(target){ return { '5k':5, '10k':8, 'half':14, 'marathon':24 }[target] || 5; }
 function deriveRunningPlan(skill){
   const cfg = skill.config || {};
   const target = cfg.target || '5k';
   const goalKey = cfg.goal || 'endurance';
   const plan = [];
-  if (target === '5k') plan.push({ name: 'Easy run 3 km', sets: 1, reps: 1, unit: 'run' });
-  else if (target === '10k') plan.push({ name: 'Easy run 5 km', sets: 1, reps: 1, unit: 'run' });
-  else if (target === 'half') plan.push({ name: 'Easy run 8 km', sets: 1, reps: 1, unit: 'run' });
-  else if (target === 'marathon') plan.push({ name: 'Easy run 10 km', sets: 1, reps: 1, unit: 'run' });
-  else plan.push({ name: 'Easy run 3 km', sets: 1, reps: 1, unit: 'run' });
+  let km = runBaseKm(target);
+  const recent = (skill.runs || []).filter(r => r.km > 0 && daysSinceDate(r.d) !== null && daysSinceDate(r.d) <= 21);
+  if (recent.length >= 2){
+    const last = recent.slice(-3);
+    const typical = last.reduce((a, r) => a + r.km, 0) / last.length;
+    km = Math.min(runCapKm(target), Math.max(km, Math.round(typical * 1.08 * 2) / 2));
+  }
+  plan.push({ name: `Easy run ${km} km`, sets: 1, reps: 1, unit: 'run' });
   if (goalKey === 'endurance'){
-    plan.push({ name: 'Long easy run — nasal breathing only', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Long easy run \u2014 nasal breathing only', sets: 1, reps: 1, unit: 'run' });
   } else if (goalKey === 'strength' || goalKey === 'hypertrophy'){
-    plan.push({ name: 'Hill sprints — 6 × 20 s hard', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Hill sprints \u2014 6 \u00D7 20 s hard', sets: 1, reps: 1, unit: 'run' });
   } else {
-    plan.push({ name: 'Intervals — 4 × 400 m', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Intervals \u2014 4 \u00D7 400 m', sets: 1, reps: 1, unit: 'run' });
   }
   plan.push({ name: 'Calf raise hold (isometric)', sets: 3, reps: 30, unit: 'sec' });
   return plan;
 }
-function deriveExercisesForSkill(skill){
+function mixedSessionType(skill){
+  const days = ((skill.plan && skill.plan.workoutDays) || []).slice().sort((x, y) => x - y);
+  let idx = days.indexOf(new Date().getDay());
+  if (idx < 0) idx = skill.workoutsCompleted || 0;
+  return ['strength', 'cardio', 'mobility'][idx % 3];
+}
+function deriveMixedPlan(skill){
+  const type = mixedSessionType(skill);
+  if (type === 'strength') return deriveCalisthenicsPlan(skill).slice(0, 4);
+  if (type === 'mobility') return deriveFlowPlan({ detail: 'Yoga', level: skill.level }).slice(0, 5);
+  return [
+    { name:'Jumping jacks', sets:3, reps:40, unit:'sec' },
+    { name:'High knees', sets:3, reps:30, unit:'sec' },
+    { name:'Burpees', sets:3, reps:8, unit:'reps' },
+    { name:'Mountain climbers', sets:3, reps:30, unit:'sec' },
+    { name:'Skater hops', sets:3, reps:20, unit:'reps' }
+  ];
+}
+const SWAP_GROUPS = [
+  ['Wall pushups','Incline pushups','Knee pushups','Standard pushups','Wide-grip pushups','Diamond pushups'],
+  ['Chair-assisted squats','Bodyweight squats','Deep full-ROM squats','Tempo squats (3s down)','Bulgarian split squats','Cossack squats'],
+  ['Incline table rows','Table rows','Negative pull-ups','Band-assisted pull-ups','Chin-ups','Standard pull-ups'],
+  ['Plank','Side plank','Hollow hold','Dead bug'],
+  ['Squat','Front squat','Goblet squat'],
+  ['Bench press','Dumbbell bench press','Pushups'],
+  ['Deadlift','Romanian deadlift','Hip thrust'],
+  ['Overhead press','Dumbbell shoulder press','Pike pushups'],
+  ['Dead hang (isometric)','Plank (isometric)']
+];
+function splitName(name){ const m = String(name).match(/^(.*?)(\s*\(.*\))?$/); return { base: m[1].trim(), suffix: m[2] || '' }; }
+function swapGroupFor(base){ return SWAP_GROUPS.find(g => g.some(x => x.toLowerCase() === base.toLowerCase())); }
+function deloadActive(skill){
+  if (!skill || skill.subtype !== 'fitness' || !['Calisthenics','Weightlifting','Mixed fitness'].includes(skill.detail)) return false;
+  const counts = {}; (skill.workoutDates || []).forEach(d => { const w = weekStartOf(d); counts[w] = (counts[w] || 0) + 1; });
+  let w = addDaysStr(weekStartOf(today()), -7), prior = 0;
+  while (counts[w] >= 2 && prior < 60){ prior++; w = addDaysStr(w, -7); }
+  return prior > 0 && prior % 4 === 0;
+}
+function deriveExercisesRaw(skill){
   if (skill.subtype === 'fitness'){
     if (skill.detail === 'Weightlifting') return deriveWeightliftingPlan(skill);
     if (skill.detail === 'Running') return deriveRunningPlan(skill);
+    if (skill.detail === 'Yoga' || skill.detail === 'Pilates') return deriveFlowPlan(skill);
+    if (skill.detail === 'Mixed fitness') return deriveMixedPlan(skill);
   }
-  if (skill.subtype === 'fitness' && (skill.detail === 'Yoga' || skill.detail === 'Pilates')) return deriveFlowPlan(skill);
   return deriveCalisthenicsPlan(skill);
+}
+function deriveExercisesForSkill(skill){
+  const list = deriveExercisesRaw(skill).map(e => Object.assign({}, e));
+  const sw = skill.swaps || {};
+  list.forEach(e => { const p = splitName(e.name); e.origBase = p.base; if (sw[p.base]) e.name = sw[p.base] + p.suffix; });
+  if (deloadActive(skill)) list.forEach(e => { if (e.unit !== 'run') e.sets = Math.max(1, Math.ceil(e.sets * 0.6)); });
+  return list;
 }
 function deriveFlowPlan(skill){
   const budget = state.timeBudget || 30;
@@ -1428,6 +1486,10 @@ function updateRecords(){
 }
 function save(){
   updateRecords();
+  try { refreshActivityStats(); } catch(e){ console.error(e); }
+  try { autoMilestones(); } catch(e){ console.error(e); }
+  try { checkAchievements(); } catch(e){ console.error(e); }
+  try { checkWeeklyChallenge(); } catch(e){ console.error(e); }
   localStorage.setItem(KEY, JSON.stringify(state));
   checkTitles();
   checkLevelUp();
@@ -1715,8 +1777,8 @@ function toggleHabit(h){
   }
   save();
 }
-function addHabit(name, icon, linkedSkillId, cue){
-  state.habits.push({ id: newId(), name, cue: cue || '', icon: icon || '\u2728', linkedSkillId: linkedSkillId || null, checks: {}, createdAt: today(), formedAt: null, archived: false, lastLogId: null, lastLogXp: 0 });
+function addHabit(name, icon, linkedSkillId, cue, freq){
+  state.habits.push({ id: newId(), name, cue: cue || '', freq: freq || 7, icon: icon || '\u2728', linkedSkillId: linkedSkillId || null, checks: {}, createdAt: today(), formedAt: null, archived: false, lastLogId: null, lastLogXp: 0 });
   save();
 }
 
@@ -1756,18 +1818,17 @@ function questsForToday(){
       } else if ((plan.workoutDays || []).includes(day)){
         const exercises = deriveExercisesForSkill(skill);
         const summary = exercises.map(e => `${e.sets}×${e.reps}${e.unit==='sec'?'s':''} ${e.name}`).join(' · ');
-        list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: Today\u2019s workout \u00B7 ${exercises.length} exercises`, xp: 15 });
+        list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: ${skill.detail === 'Mixed fitness' ? (mixedSessionType(skill)[0].toUpperCase() + mixedSessionType(skill).slice(1) + ' session') : 'Today\u2019s workout'} \u00B7 ${exercises.length} exercises`, xp: 15 });
       } else {
         list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 5 });
         if (plan.cardioEnabled === true) list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
       }
     } else {
-      ensureMilestoneQuests(skill);
       const idx = currentMilestoneIdx(skill);
       if (((skill.config && skill.config.restDays) || []).includes(day)){
         list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 3 });
-      } else if (idx >= 0 && skill.milestoneQuests[idx]){
-        skill.milestoneQuests[idx].forEach(q => list.push({ id: `${skill.id}:${q.id}`, skillId: skill.id, kind: 'standard', text: q.text, xp: q.xp }));
+      } else if (idx >= 0){
+        generateMilestoneQuests(skill, skill.ladder[idx], idx + dayNumber()).forEach((q, j) => list.push({ id: `${skill.id}:s${j}`, skillId: skill.id, kind: 'standard', text: q.text, xp: q.xp }));
       }
     }
   });
@@ -1983,6 +2044,32 @@ function workoutProgress(questId){
   return state.workoutProgress[t][questId];
 }
 let curWorkoutQuest = null;
+function parseRestSec(str){
+  const m = String(str || '').match(/(\d+)(?:\s*\u2013\s*\d+)?\s*(min|s)/);
+  if (!m) return 0;
+  return m[2] === 'min' ? (+m[1]) * 60 : +m[1];
+}
+let restTimer = { iv: null, end: 0, label: '' };
+function stopRestTimer(){ if (restTimer.iv) clearInterval(restTimer.iv); restTimer.iv = null; }
+function startCountdown(sec, label){
+  stopRestTimer();
+  restTimer.end = Date.now() + sec * 1000; restTimer.label = label || 'Rest';
+  const tick = () => {
+    const el = document.getElementById('rest-timer');
+    if (!el){ stopRestTimer(); return; }
+    const rem = Math.ceil((restTimer.end - Date.now()) / 1000);
+    el.classList.remove('hide');
+    if (rem <= 0){
+      el.innerHTML = `<span>${esc(restTimer.label)} done \u2014 go!</span>`;
+      stopRestTimer(); beep(); vibrate();
+      setTimeout(() => { const e2 = document.getElementById('rest-timer'); if (e2) e2.classList.add('hide'); }, 2500);
+      return;
+    }
+    el.innerHTML = `<span>${esc(restTimer.label)}</span><b class="mono">${Math.floor(rem / 60)}:${pad(rem % 60)}</b><button class="sm ghost" data-rest-skip="1">Skip</button>`;
+  };
+  tick(); restTimer.iv = setInterval(tick, 250);
+}
+function demoLink(name){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(exBase(name) + ' how to'); }
 function exBase(name){ return String(name).replace(/\s*\(.*?\)\s*$/, '').trim(); }
 function exLogStats(skill, base){
   const arr = (skill.exLog && skill.exLog[base]) || [];
@@ -1999,11 +2086,22 @@ function openWorkoutModal(skill, quest){
   const goalKey = (skill.config && skill.config.goal) || 'general';
   const goal = goalOf(skill);
   let style = GOAL_STYLE[goalKey] || GOAL_STYLE.general;
-  if (skill.detail === 'Yoga') style = { name:'Flow', how:'Move through the poses in order, breathing slowly through the nose. Hold each pose for the time shown, then tick the set. Never push into sharp pain; ease off if it pinches.' };
-  else if (skill.detail === 'Pilates') style = { name:'Controlled reps', how:'Move slowly and keep your core braced throughout. Quality of movement matters more than speed or count.' };
-  else if (skill.detail === 'Running') style = { name:'Easy effort', how:'Most of your running should feel easy and conversational. Log distance and time after each run so progress shows.' };
+  const det = skill.detail;
+  const isFlow = det === 'Yoga' || det === 'Pilates', isRun = det === 'Running', isMixed = det === 'Mixed fitness';
+  if (det === 'Yoga') style = { name:'Flow', how:'Move through the poses in order, breathing slowly through the nose. Hold each pose for the time shown, then tick the set. Never push into sharp pain; ease off if it pinches.' };
+  else if (det === 'Pilates') style = { name:'Controlled reps', how:'Move slowly and keep your core braced throughout. Quality of movement matters more than speed or count.' };
+  else if (isRun) style = { name:'Easy effort', how:'Most of your running should feel easy and conversational. Log distance and time after each run so progress shows.' };
+  else if (isMixed){
+    const ty = mixedSessionType(skill);
+    style = ty === 'cardio' ? { name:'Conditioning circuit', how:'Do one round of every exercise, then repeat. Keep rest short (30\u201345 s) and the effort hard but sustainable.' }
+      : ty === 'mobility' ? { name:'Mobility flow', how:'Slow and controlled, breathing steadily. This day is for recovery and range of motion.' }
+      : { name:'Strength session', how:'Do all sets of one exercise before moving on, resting about 60 s.' };
+  }
+  const restSec = (isFlow || isRun || (isMixed && mixedSessionType(skill) !== 'strength')) ? 0 : parseRestSec(goal.rest);
+  window.curRestSec = restSec;
   const prog = workoutProgress(quest.id);
-  const isLift = skill.detail === 'Weightlifting';
+  const isLift = det === 'Weightlifting';
+  const deload = deloadActive(skill);
   const cards = exercises.map((e, ei) => {
     const marks = prog[ei] || [];
     const nSets = e.unit === 'run' ? 1 : e.sets;
@@ -2019,33 +2117,44 @@ function openWorkoutModal(skill, quest){
       const label = isLift ? 'Top set weight (kg)' : e.unit === 'sec' ? 'Longest hold (sec)' : 'Best set (reps)';
       logRow = `<div class="log-row"><label>${label}</label><input type="number" inputmode="decimal" min="0" step="${isLift ? 0.5 : 1}" value="${st.cur}" data-exlog="${ei}" placeholder="${st.last !== null ? st.last : ''}"><span class="small dim">${st.last !== null ? 'Last ' + st.last + unitL : 'No history'}${st.best !== null ? ' \u00B7 Best ' + st.best + unitL : ''}</span></div>`;
     }
+    const canSwap = !!swapGroupFor(exBase(e.name));
+    const holdBtn = e.unit === 'sec' ? `<button class="sm ghost" data-hold="${ei}">Start ${e.reps}s timer</button>` : '';
     return `<div class="ex-card ${allDone ? 'done' : ''}" id="ex-${ei}">
       <div class="ex-head"><b>${esc(e.name)}</b><span class="ex-target">${target}</span></div>
       <div class="set-row">${sets}</div>
       <div class="how">${esc(howToExercise(e.name, e.unit))}</div>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${holdBtn}<a class="sm demo-link" href="${demoLink(e.name)}" target="_blank" rel="noopener">Watch demo</a>${canSwap ? `<button class="sm ghost" data-swap="${ei}">Swap exercise</button>` : ''}</div>
       ${logRow}
     </div>`;
   }).join('');
   let runBlock = '';
-  if (skill.detail === 'Running'){
+  if (isRun){
     const runs = skill.runs || [];
     const cur = runs.find(r => r.d === today()) || {};
     const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${r.km} km in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (r.min / r.km).toFixed(1) + ' min/km' : ''}</div>`).join('');
     runBlock = `<div class="card" style="padding:12px"><b>Log today\u2019s run</b>
       <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" value="${cur.km || ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
-      <div style="margin-top:8px">${rows || '<div class="small dim">No earlier runs logged.</div>'}</div></div>`;
+      <div style="margin-top:8px">${rows || '<div class="small dim">No earlier runs logged.</div>'}</div>
+      <div class="small dim" style="margin-top:6px">Your plan lengthens gently as you log runs.</div></div>`;
   }
+  const strengthy = !isFlow && !isRun && (!isMixed || mixedSessionType(skill) === 'strength');
+  const warm = strengthy ? `<div class="style-box"><b>Warm up (3\u20135 min)</b><br>Arm circles, shoulder rolls, bodyweight squats, and a few easy reps of your first exercise. Raise your heart rate before the first working set.</div>` : '';
+  const cool = strengthy || isMixed ? `<div class="style-box"><b>Cool down (2\u20133 min)</b><br>Walk around, breathe slowly, and gently stretch the muscles you trained. Drink some water.</div>` : '';
   const done = state.quests[today()] && state.quests[today()][quest.id];
-  const restLine = skill.detail === 'Yoga' || skill.detail === 'Pilates' ? '' : ` \u00B7 rest ${esc(goal.rest)}`;
-  const nameLine = skill.detail === 'Yoga' || skill.detail === 'Pilates' || skill.detail === 'Running' ? esc(skill.detail) : esc(goal.label) + ' goal';
+  const restLine = restSec ? ` \u00B7 rest ${esc(goal.rest)}` : '';
+  const nameLine = isFlow || isRun ? esc(det) : isMixed ? esc(style.name) : esc(goal.label) + ' goal';
   openModal(`
-    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <button class="back-btn" onclick="stopRestTimer();closeModal()">\u2039 Back</button>
     <h2>Today\u2019s workout</h2>
+    <div id="rest-timer" class="rest-timer hide"></div>
     <div class="notice">${esc(skill.name)} \u00B7 ${nameLine}${restLine}</div>
+    ${deload ? `<div class="notice gold"><b>Deload week.</b> After four steady weeks, volume is reduced to help you recover and come back stronger.</div>` : ''}
     <div class="style-box"><b>How to run it: ${esc(style.name)}</b><br>${esc(style.how)}</div>
-    <p class="small dim" style="margin-bottom:12px">Tap a numbered circle after finishing each set. Enter your result if you like \u2014 the app tracks your best.</p>
+    ${warm}
+    <p class="small dim" style="margin-bottom:12px">Tap a numbered circle after finishing each set${restSec ? ' \u2014 a rest timer starts automatically' : ''}. Enter your result if you like; the app tracks your best.</p>
     ${cards}
     ${runBlock}
+    ${cool}
     <button class="ghost" style="width:100%;margin-top:4px" data-focus-skill="${esc(skill.id)}">Start a focus timer for this</button>
     <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Workout already ticked \u2713' : 'Finish workout & tick quest'}</button>
   `);
@@ -2111,6 +2220,21 @@ function toggleWorkoutSet(ei, si){
     const n = card.querySelectorAll('.set-btn').length;
     card.classList.toggle('done', card.querySelectorAll('.set-btn.on').length >= n);
   }
+  if (prog[ei][si] && window.curRestSec > 0 && document.getElementById('rest-timer')){
+    const all = document.querySelectorAll('.set-btn');
+    const allOn = document.querySelectorAll('.set-btn.on');
+    if (allOn.length < all.length) startCountdown(window.curRestSec, 'Rest');
+  }
+}
+function swapExercise(ei){
+  if (!curWorkoutQuest) return;
+  const skill = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!skill) return;
+  const ex = deriveExercisesForSkill(skill)[ei]; if (!ex) return;
+  const g = swapGroupFor(exBase(ex.name)); if (!g) return;
+  const cur = g.findIndex(x => x.toLowerCase() === exBase(ex.name).toLowerCase());
+  skill.swaps = skill.swaps || {};
+  skill.swaps[ex.origBase] = g[(cur + 1) % g.length];
+  save(); openWorkoutModal(skill, curWorkoutQuest);
 }
 
 
@@ -2235,41 +2359,71 @@ const ROUTINES = {
 };
 function openRoutineModal(skill, quest){
   curWorkoutQuest = quest;
-  const r = ROUTINES[skill.subtype] || ROUTINES.custom;
+  const base = ROUTINES[skill.subtype] || ROUTINES.custom;
+  const custom = skill.config && skill.config.routine;
+  const steps = custom && custom.length ? custom.map(n => ({ n, how: '' })) : base.steps;
   const prog = workoutProgress(quest.id);
   const idx = currentMilestoneIdx(skill);
   const milestone = idx >= 0 && skill.ladder ? skill.ladder[idx] : null;
-  const cards = r.steps.map((s, i) => {
+  const cards = steps.map((s, i) => {
     const on = (prog[i] || [])[0];
     return `<div class="ex-card ${on ? 'done' : ''}" id="ex-${i}">
       <div class="ex-head"><b>${esc(s.n)}</b></div>
       <div class="set-row"><button class="set-btn ${on ? 'on' : ''}" data-set="${i}:0" aria-label="Done">\u2713</button></div>
-      <div class="how">${esc(s.how)}</div></div>`;
+      ${s.how ? `<div class="how">${esc(s.how)}</div>` : ''}</div>`;
   }).join('');
+  const sid = esc(skill.id);
+  const tb = (tool, label) => `<button class="ghost tool-btn" data-tool="${sid}|${tool}">${label}</button>`;
+  const logInput = (f, label, val, step) => `<div style="flex:1;min-width:90px"><label class="small dim" style="display:block;margin-bottom:4px">${label}</label><input type="number" inputmode="decimal" min="0" step="${step || 1}" value="${val || ''}" data-logf="${f}"></div>`;
   let tools = '';
-  if (skill.subtype === 'language') tools += `<button class="ghost tool-btn" data-vocab="${esc(skill.id)}">Vocab trainer (${dueVocab(skill).length} due)</button>`;
-  if (skill.subtype === 'reading') tools += `<button class="ghost tool-btn" data-books="${esc(skill.id)}">Books tracker</button>`;
-  if (skill.subtype === 'writing'){
-    const total = Object.values(skill.wordLog || {}).reduce((a, b) => a + b, 0);
-    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Words written today</b>
-      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="numeric" min="0" step="10" value="${(skill.wordLog || {})[today()] || ''}" data-wordlog="1" placeholder="0"></div>
-      <div class="small dim" style="margin-top:6px">Total logged: ${total.toLocaleString()} words</div></div>`;
+  const sub = skill.subtype;
+  if (sub === 'language'){
+    tools += `<button class="ghost tool-btn" data-vocab="${sid}">Vocab trainer (${dueVocab(skill).length} due)</button>`;
+    const ll = (skill.langLog || {})[today()] || {};
+    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Practice today (minutes)</b><div class="row" style="gap:8px;margin-top:8px">${logInput('lang:listen', 'Listening', ll.listen)}${logInput('lang:speak', 'Speaking', ll.speak)}</div><div class="small dim" style="margin-top:6px">Last 7 days: ${sum7(skill.langLog, 'listen')} min listening \u00B7 ${sum7(skill.langLog, 'speak')} min speaking</div></div>`;
   }
-  if (skill.subtype === 'cooking'){
+  if (sub === 'reading'){
+    tools += `<button class="ghost tool-btn" data-books="${sid}">Books tracker</button>`;
+    const rl = (skill.readLog || {})[today()] || {};
+    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Minutes read today</b><div class="row" style="gap:8px;margin-top:8px">${logInput('read:min', 'Minutes', rl.min)}</div><div class="small dim" style="margin-top:6px">Last 7 days: ${sum7(skill.readLog, 'min')} min</div></div>`;
+  }
+  if (sub === 'writing'){
+    const total = Object.values(skill.wordLog || {}).reduce((a, b) => a + b, 0);
+    const tgt = (skill.config && skill.config.wordTarget) || 300;
+    const todayW = (skill.wordLog || {})[today()] || 0;
+    let streak = 0; for (let i = (todayW >= tgt ? 0 : 1); i < 400; i++){ if (((skill.wordLog || {})[dateOffset(-i)] || 0) >= tgt) streak++; else break; }
+    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Words written today</b>
+      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="numeric" min="0" step="10" value="${todayW || ''}" data-wordlog="1" placeholder="0"><span class="small dim">target</span><input type="number" inputmode="numeric" min="50" step="50" value="${tgt}" data-logf="cfg:wordTarget" style="width:90px"></div>
+      <div class="bar"><i style="width:${Math.min(100, Math.round(todayW / tgt * 100))}%"></i></div>
+      <div class="small dim" style="margin-top:6px">${todayW} / ${tgt} today \u00B7 target streak ${streak} day${streak === 1 ? '' : 's'} \u00B7 total ${total.toLocaleString()} words</div></div>`;
+  }
+  if (sub === 'cooking'){
     const q = encodeURIComponent((quest.text || '').replace(/^[^:]+:\s*Cook\s*/i, '') + ' recipe');
     tools += `<a class="tool-btn" style="display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none;margin-top:6px" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Find a recipe online</a>`;
+    tools += tb('recipes', `My recipes (${(skill.recipes || []).length})`);
   }
+  if (sub === 'instrument') tools += tb('metronome', 'Metronome') + tb('tuner', 'Tuner');
+  if (sub === 'mind') tools += tb('meditate', 'Meditation timer');
+  if (sub === 'publicspeaking') tools += tb('record', 'Record yourself');
+  if (sub === 'art') tools += tb('photos', 'Progress photos');
+  if (sub === 'engineering') tools += tb('mistakes', `Mistake log (${(skill.mistakes || []).length})`);
+  if (sub === 'business'){
+    const bl = (skill.bizLog || {})[today()] || {};
+    tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Today\u2019s numbers</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${logInput('biz:outreach', 'Outreach', bl.outreach)}${logInput('biz:replies', 'Replies', bl.replies)}${logInput('biz:revenue', 'Revenue', bl.revenue, 1)}</div>
+      <div class="small dim" style="margin-top:6px">Last 7 days: ${sum7(skill.bizLog, 'outreach')} outreach \u00B7 ${sum7(skill.bizLog, 'replies')} replies \u00B7 ${sum7(skill.bizLog, 'revenue')} revenue</div></div>`;
+  }
+  tools += `<button class="ghost tool-btn" data-tool="${sid}|routine">Edit this routine</button>`;
   const done = state.quests[today()] && state.quests[today()][quest.id];
   openModal(`
     <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
     <h2>${esc(quest.text)}</h2>
     <div class="notice">${esc(skill.name)} \u00B7 daily quest</div>
     ${milestone ? `<p class="small dim">Current milestone: <b>${esc(milestone)}</b></p>` : ''}
-    <div class="style-box"><b>Short on time?</b><br>${esc(r.mini)} Use Partial when you tick the quest and you still keep your streak.</div>
+    <div class="style-box"><b>Short on time?</b><br>${esc(base.mini)} Use Partial when you tick the quest and you still keep your streak.</div>
     <p class="small dim" style="margin-bottom:10px">Work through the steps and tick each as you go.</p>
     ${cards}
     ${tools}
-    <button class="ghost tool-btn" data-focus-skill="${esc(skill.id)}">Start a 25-minute focus timer</button>
+    <button class="ghost tool-btn" data-focus-skill="${sid}">Start a 25-minute focus timer</button>
     <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Quest already ticked \u2713' : 'Complete quest & tick'}</button>
   `);
 }
@@ -2284,6 +2438,226 @@ function startFocusFor(skillId){
   }
   navTo('focus');
   if (!focusTimer.running) startTimer();
+}
+
+
+/* ═══ SKILL TOOLS ═══ */
+const metro = { ctx: null, iv: null, on: false, bpm: 80, next: 0, beat: 0 };
+function stopMetro(){ metro.on = false; if (metro.iv) clearInterval(metro.iv); metro.iv = null; }
+function toggleMetro(){
+  if (metro.on){ stopMetro(); const b = document.getElementById('metro-toggle'); if (b) b.textContent = 'Start'; return; }
+  try {
+    metro.ctx = metro.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (metro.ctx.resume) metro.ctx.resume();
+  } catch(e){ showToast('Sound not available', 'var(--danger)'); return; }
+  metro.on = true; metro.beat = 0; metro.next = metro.ctx.currentTime + 0.05;
+  metro.iv = setInterval(() => {
+    if (!document.getElementById('metro-bpm')){ stopMetro(); return; }
+    while (metro.next < metro.ctx.currentTime + 0.12){
+      const o = metro.ctx.createOscillator(), g = metro.ctx.createGain();
+      o.frequency.value = metro.beat % 4 === 0 ? 1400 : 1000;
+      g.gain.setValueAtTime(0.4, metro.next); g.gain.exponentialRampToValueAtTime(0.001, metro.next + 0.05);
+      o.connect(g); g.connect(metro.ctx.destination); o.start(metro.next); o.stop(metro.next + 0.06);
+      metro.next += 60 / metro.bpm; metro.beat++;
+    }
+  }, 25);
+  const b = document.getElementById('metro-toggle'); if (b) b.textContent = 'Stop';
+}
+function setBpm(v){
+  metro.bpm = Math.max(30, Math.min(240, Math.round(v)));
+  const e = document.getElementById('metro-bpm'); if (e) e.textContent = metro.bpm;
+  const r = document.getElementById('metro-range'); if (r) r.value = metro.bpm;
+}
+function autoCorrelate(buf, sampleRate){
+  const SIZE = buf.length; let rms = 0;
+  for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / SIZE); if (rms < 0.01) return -1;
+  let r1 = 0, r2 = SIZE - 1; const thres = 0.2;
+  for (let i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres){ r1 = i; break; }
+  for (let i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres){ r2 = SIZE - i; break; }
+  const b = buf.slice(r1, r2), n = b.length, c = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) c[i] += b[j] * b[j + i];
+  let d = 0; while (d < n - 1 && c[d] > c[d + 1]) d++;
+  let maxv = -1, maxp = -1;
+  for (let i = d; i < n; i++) if (c[i] > maxv){ maxv = c[i]; maxp = i; }
+  if (maxp <= 0) return -1;
+  let T0 = maxp;
+  if (maxp > 0 && maxp < n - 1){ const x1 = c[maxp - 1], x2 = c[maxp], x3 = c[maxp + 1]; const a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2; if (a) T0 = T0 - bb / (2 * a); }
+  return sampleRate / T0;
+}
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function noteInfo(freq){
+  const n = 12 * Math.log2(freq / 440) + 69, r = Math.round(n);
+  return { name: NOTE_NAMES[((r % 12) + 12) % 12] + (Math.floor(r / 12) - 1), cents: Math.round((n - r) * 100) };
+}
+let tuner = { ctx: null, stream: null, raf: 0 };
+function stopTuner(){ if (tuner.raf) cancelAnimationFrame(tuner.raf); tuner.raf = 0; if (tuner.stream) tuner.stream.getTracks().forEach(t => t.stop()); tuner.stream = null; if (tuner.ctx){ try { tuner.ctx.close(); } catch(e){} tuner.ctx = null; } const b = document.getElementById('tuner-toggle'); if (b) b.textContent = 'Start tuner'; }
+async function toggleTuner(){
+  if (tuner.stream){ stopTuner(); return; }
+  try {
+    tuner.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    tuner.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = tuner.ctx.createMediaStreamSource(tuner.stream), an = tuner.ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    const b = document.getElementById('tuner-toggle'); if (b) b.textContent = 'Stop tuner';
+    const loop = () => {
+      const out = document.getElementById('tuner-note');
+      if (!out){ stopTuner(); return; }
+      an.getFloatTimeDomainData(buf);
+      const f = autoCorrelate(buf, tuner.ctx.sampleRate);
+      if (f > 60 && f < 1500){ const ni = noteInfo(f); out.textContent = ni.name; document.getElementById('tuner-cents').textContent = (ni.cents > 0 ? '+' : '') + ni.cents + ' cents' + (Math.abs(ni.cents) <= 5 ? ' \u2014 in tune' : ni.cents > 0 ? ' \u2014 too sharp' : ' \u2014 too flat'); document.getElementById('tuner-hz').textContent = f.toFixed(1) + ' Hz'; }
+      tuner.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch(e){ stopTuner(); showToast('Microphone not available', 'var(--danger)'); }
+}
+let med = { end: 0, iv: null, mins: 10, start: 0, skillId: null };
+function stopMed(){ if (med.iv) clearInterval(med.iv); med.iv = null; }
+function startMed(skillId, mins){
+  stopMed(); med.mins = mins; med.skillId = skillId; med.start = Date.now(); med.end = med.start + mins * 60000;
+  const tick = () => {
+    const el = document.getElementById('med-time');
+    if (!el){ stopMed(); return; }
+    const rem = Math.ceil((med.end - Date.now()) / 1000);
+    if (rem <= 0){
+      stopMed(); el.textContent = '0:00';
+      const sk = state.skills.find(s => s.id === med.skillId);
+      if (sk){ sk.medLog = sk.medLog || {}; sk.medLog[today()] = (sk.medLog[today()] || 0) + med.mins; localStorage.setItem(KEY, JSON.stringify(state)); }
+      beep(); vibrate();
+      const ph = document.getElementById('med-phase'); if (ph) ph.textContent = 'Session complete \u2014 tick your quest';
+      return;
+    }
+    el.textContent = Math.floor(rem / 60) + ':' + pad(rem % 60);
+    const sec = (Date.now() - med.start) / 1000 % 10;
+    const ph = document.getElementById('med-phase'), ci = document.getElementById('med-circle');
+    if (ph) ph.textContent = sec < 4 ? 'Breathe in' : 'Breathe out slowly';
+    if (ci) ci.style.transform = sec < 4 ? 'scale(1.15)' : 'scale(0.85)';
+  };
+  tick(); med.iv = setInterval(tick, 250);
+}
+let rec = { mr: null, stream: null, chunks: [] };
+async function toggleRecord(){
+  const btn = document.getElementById('rec-toggle');
+  if (rec.mr && rec.mr.state === 'recording'){ rec.mr.stop(); return; }
+  if (typeof MediaRecorder === 'undefined'){ showToast('Recording not supported here', 'var(--danger)'); return; }
+  try {
+    rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    rec.chunks = []; rec.mr = new MediaRecorder(rec.stream);
+    rec.mr.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
+    rec.mr.onstop = () => {
+      rec.stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/mp4' });
+      const au = document.getElementById('rec-audio'); if (au){ au.src = URL.createObjectURL(blob); au.classList.remove('hide'); }
+      const b = document.getElementById('rec-toggle'); if (b) b.textContent = 'Record again';
+    };
+    rec.mr.start();
+    if (btn) btn.textContent = 'Stop recording';
+  } catch(e){ showToast('Microphone not available', 'var(--danger)'); }
+}
+/* photos in IndexedDB */
+function photoDb(){
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open('the-system-photos', 1);
+    rq.onupgradeneeded = () => { const db = rq.result; const st = db.createObjectStore('photos', { keyPath: 'id' }); st.createIndex('skillId', 'skillId'); };
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });
+}
+async function photoList(skillId){
+  const db = await photoDb();
+  return new Promise((res, rej) => { const rq = db.transaction('photos').objectStore('photos').index('skillId').getAll(skillId); rq.onsuccess = () => res(rq.result.sort((a, b) => a.date < b.date ? 1 : -1)); rq.onerror = () => rej(rq.error); });
+}
+async function photoAdd(skillId, file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const max = 900, sc = Math.min(1, max / Math.max(img.width, img.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+  const data = cv.toDataURL('image/jpeg', 0.7);
+  const db = await photoDb();
+  await new Promise((res, rej) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put({ id: newId(), skillId, date: today(), data }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+}
+async function photoDelete(id){
+  const db = await photoDb();
+  await new Promise((res, rej) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+}
+function sum7(map, field){ let n = 0; for (let i = 0; i < 7; i++){ const e = map && map[dateOffset(-i)]; if (e) n += (field ? (e[field] || 0) : e); } return n; }
+async function openToolModal(skillId, tool){
+  const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
+  stopMetro(); stopTuner(); stopMed();
+  const back = `<button class="back-btn" onclick="stopMetro();stopTuner();stopMed();closeModal()">\u2039 Back</button>`;
+  if (tool === 'metronome'){
+    openModal(`${back}<h2>Metronome</h2><div style="text-align:center;padding:12px 0"><div class="big mono" id="metro-bpm">${metro.bpm}</div><div class="small dim">beats per minute</div>
+      <input type="range" min="30" max="240" value="${metro.bpm}" id="metro-range" data-bpm-range="1" style="margin:16px 0">
+      <div class="row" style="gap:8px;justify-content:center"><button data-bpm="-5">\u22125</button><button data-bpm="-1">\u22121</button><button data-bpm="1">+1</button><button data-bpm="5">+5</button></div>
+      <button class="primary" style="width:100%;margin-top:16px" id="metro-toggle" data-metro-toggle="1">Start</button></div>
+      <p class="small dim">The first beat of each bar of four is higher. Practise slowly first and raise the tempo in small steps.</p>`);
+  } else if (tool === 'tuner'){
+    openModal(`${back}<h2>Tuner</h2><div style="text-align:center;padding:12px 0"><div class="big mono" id="tuner-note">\u2014</div><div class="small dim" id="tuner-cents" style="margin-top:8px">Play one note at a time</div><div class="small dim" id="tuner-hz"></div>
+      <button class="primary" style="width:100%;margin-top:16px" id="tuner-toggle" data-tuner-toggle="1">Start tuner</button></div>
+      <p class="small dim">Works best in a quiet room with the instrument close to your phone. It listens through the microphone and nothing is recorded or sent anywhere.</p>`);
+  } else if (tool === 'meditate'){
+    openModal(`${back}<h2>Meditation timer</h2><div style="text-align:center"><div id="med-circle" style="width:150px;height:150px;border-radius:50%;margin:20px auto;background:var(--accent-bg2);border:2px solid var(--accent);transition:transform 4s ease-in-out;display:grid;place-items:center"><span class="mono" style="font-size:28px" id="med-time">${med.mins}:00</span></div>
+      <div id="med-phase" style="min-height:24px;color:var(--accent)">Choose a length</div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:14px">${[5,10,15,20].map(m => `<button class="seg ${m === med.mins ? 'on' : ''}" data-med-start="${skillId}|${m}">${m} min</button>`).join('')}</div>
+      <p class="small dim" style="margin-top:12px">Total this week: ${sum7(skill.medLog)} min. A bell sounds at the end.</p></div>`);
+  } else if (tool === 'record'){
+    openModal(`${back}<h2>Record yourself</h2><p class="small dim">Record a short practice take, then listen back. The recording stays on this screen and is not saved.</p>
+      <button class="primary" style="width:100%" id="rec-toggle" data-rec-toggle="1">Start recording</button><audio id="rec-audio" controls class="hide" style="width:100%;margin-top:12px"></audio>`);
+  } else if (tool === 'photos'){
+    let list = []; try { list = await photoList(skillId); } catch(e){}
+    openModal(`${back}<h2>Progress photos</h2><p class="small dim">Photos are resized and kept on this device only. They are not included in backups.</p>
+      <label class="primary" style="display:block;text-align:center;padding:12px;border-radius:8px;background:var(--accent);color:#06121f;font-weight:600">Add photo<input type="file" accept="image/*" data-photo-input="${esc(skillId)}" style="display:none"></label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">${list.map(p => `<div style="position:relative"><img src="${p.data}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><div class="small dim" style="font-size:10px">${esc(fmtDate(p.date))}</div><button class="sm danger" style="position:absolute;top:2px;right:2px;padding:0 6px;min-height:24px" data-photo-del="${esc(skillId)}|${p.id}">\u00D7</button></div>`).join('') || '<div class="small dim">No photos yet.</div>'}</div>`);
+  } else if (tool === 'recipes'){
+    const rs = skill.recipes || [];
+    openModal(`${back}<h2>Recipes</h2>${rs.map(r => `<details><summary>${esc(r.title)}</summary><div style="padding:0 14px 14px;white-space:pre-wrap" class="small">${esc(r.notes)}</div><div style="padding:0 14px 14px"><button class="sm danger" data-recipe-del="${esc(skillId)}|${r.id}">Delete</button></div></details>`).join('') || '<div class="small dim" style="margin-bottom:10px">No recipes saved yet.</div>'}
+      <div class="card"><div class="field"><label>Title</label><input id="rc-title" maxlength="80"></div><div class="field"><label>Ingredients and steps</label><textarea id="rc-notes" rows="5"></textarea></div><button class="ghost" style="width:100%" data-recipe-add="${esc(skillId)}">Save recipe</button></div>`);
+  } else if (tool === 'mistakes'){
+    const ms = skill.mistakes || [];
+    openModal(`${back}<h2>Mistake log</h2><p class="small dim">Write down each error and why it happened. Reviewing them is one of the fastest ways to improve.</p>
+      <div class="card"><div class="field"><textarea id="mk-text" rows="3" placeholder="What went wrong, and why?"></textarea></div><button class="ghost" style="width:100%" data-mistake-add="${esc(skillId)}">Add</button></div>
+      ${ms.slice().reverse().map(m => `<div class="logrow"><span>${esc(m.text)} <span class="small dim">${esc(fmtDate(m.d))}</span></span><button class="sm danger" data-mistake-del="${esc(skillId)}|${m.id}">\u00D7</button></div>`).join('')}`);
+  } else if (tool === 'routine'){
+    const r = (skill.config && skill.config.routine) || (ROUTINES[skill.subtype] || ROUTINES.custom).steps.map(s => s.n);
+    openModal(`${back}<h2>Edit routine</h2><p class="small dim">One step per line. These become the tickable steps in your daily quest.</p>
+      <textarea id="rt-text" rows="8">${esc(r.join('\n'))}</textarea>
+      <button class="primary" style="width:100%;margin-top:10px" data-routine-save="${esc(skillId)}">Save</button>
+      <button class="ghost" style="width:100%;margin-top:8px" data-routine-reset="${esc(skillId)}">Reset to default</button>`);
+  }
+}
+function toolClick(el){
+  let x;
+  if ((x = el.closest('[data-tool]'))){ const p = x.getAttribute('data-tool').split('|'); openToolModal(p[0], p[1]); return true; }
+  if (el.closest('[data-metro-toggle]')){ toggleMetro(); return true; }
+  if ((x = el.closest('[data-bpm]'))){ setBpm(metro.bpm + (+x.getAttribute('data-bpm'))); return true; }
+  if (el.closest('[data-tuner-toggle]')){ toggleTuner(); return true; }
+  if ((x = el.closest('[data-med-start]'))){ const p = x.getAttribute('data-med-start').split('|'); med.mins = +p[1]; document.querySelectorAll('[data-med-start]').forEach(b => b.classList.toggle('on', b === x)); startMed(p[0], +p[1]); return true; }
+  if (el.closest('[data-rec-toggle]')){ toggleRecord(); return true; }
+  if ((x = el.closest('[data-photo-del]'))){ const p = x.getAttribute('data-photo-del').split('|'); photoDelete(p[1]).then(() => openToolModal(p[0], 'photos')); return true; }
+  if ((x = el.closest('[data-recipe-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-recipe-add')); const ti = document.getElementById('rc-title').value.trim(); if (sk && ti){ (sk.recipes = sk.recipes || []).push({ id: newId(), title: ti, notes: document.getElementById('rc-notes').value }); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'recipes'); } return true; }
+  if ((x = el.closest('[data-recipe-del]'))){ const p = x.getAttribute('data-recipe-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.recipes = (sk.recipes || []).filter(r => r.id !== p[1]); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'recipes'); } return true; }
+  if ((x = el.closest('[data-mistake-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-mistake-add')); const tx = document.getElementById('mk-text').value.trim(); if (sk && tx){ (sk.mistakes = sk.mistakes || []).push({ id: newId(), d: today(), text: tx }); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'mistakes'); } return true; }
+  if ((x = el.closest('[data-mistake-del]'))){ const p = x.getAttribute('data-mistake-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.mistakes = (sk.mistakes || []).filter(m => m.id !== p[1]); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'mistakes'); } return true; }
+  if ((x = el.closest('[data-routine-save]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-save')); const lines = document.getElementById('rt-text').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12); if (sk){ sk.config = sk.config || {}; sk.config.routine = lines.length ? lines : undefined; localStorage.setItem(KEY, JSON.stringify(state)); showToast('Routine saved', 'var(--ok)'); closeModal(); } return true; }
+  if ((x = el.closest('[data-routine-reset]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-reset')); if (sk && sk.config){ delete sk.config.routine; localStorage.setItem(KEY, JSON.stringify(state)); showToast('Routine reset', 'var(--ok)'); closeModal(); } return true; }
+  return false;
+}
+function toolChange(el){
+  if (el.hasAttribute('data-bpm-range')){ setBpm(+el.value); return true; }
+  if (el.hasAttribute('data-photo-input')){
+    const f = el.files && el.files[0]; const sid = el.getAttribute('data-photo-input');
+    if (f) photoAdd(sid, f).then(() => openToolModal(sid, 'photos')).catch(() => showToast('Could not save photo', 'var(--danger)'));
+    return true;
+  }
+  if (el.hasAttribute('data-logf') && curWorkoutQuest){
+    const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!sk) return true;
+    const [kind, field] = el.getAttribute('data-logf').split(':'); const v = Math.max(0, parseFloat(el.value) || 0);
+    const store = { biz: 'bizLog', lang: 'langLog', read: 'readLog' }[kind];
+    if (kind === 'cfg'){ sk.config = sk.config || {}; sk.config[field] = v || undefined; }
+    else if (store){ sk[store] = sk[store] || {}; const e = sk[store][today()] = sk[store][today()] || {}; e[field] = v; }
+    localStorage.setItem(KEY, JSON.stringify(state)); return true;
+  }
+  return false;
 }
 
 /* ═══ VOCAB TRAINER (spaced repetition) ═══ */
@@ -2749,6 +3123,7 @@ function viewStatus(){
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
     ${backupBanner()}
+    ${challengeCard()}
     <div class="card" style="margin-top:12px">
       <div class="row between">
         <div><div class="small dim" style="letter-spacing:.15em">LEVEL</div><div class="big">${lvl}</div></div>
@@ -2934,6 +3309,7 @@ function viewHabits(){
             <div style="min-width:0">
               <div class="habit-name">${esc(h.name)}</div>
               ${h.cue ? `<div class="small dim">${esc(h.cue)}</div>` : ''}
+              ${(h.freq && h.freq < 7) ? `<div class="small dim">This week: ${weekDates().filter(d => h.checks && h.checks[d]).length} / ${h.freq}</div>` : ''}
               ${linked?`<div class="small dim">Linked: ${esc(linked.name)}</div>`:''}
             </div>
           </div>
@@ -3030,6 +3406,151 @@ function viewMore(){
 }
 
 
+
+/* ═══ ACTIVITY-DRIVEN STATS, MILESTONES, ACHIEVEMENTS, CHALLENGES ═══ */
+function refreshActivityStats(){
+  if (!state.stats) return;
+  const since30 = dateOffset(-29);
+  const mins = (state.focusSessions || []).filter(s => s.mode === 'focus' && s.date >= since30).reduce((a, b) => a + b.minutes, 0);
+  const perAct = valueToTier(mins / 30, [[0,1],[5,5],[10,10],[20,20],[30,30],[45,40],[60,50],[90,60]]);
+  let books = 0;
+  (state.skills || []).forEach(s => (s.books || []).forEach(b => { if (b.done && b.finished && daysSinceDate(b.finished) !== null && daysSinceDate(b.finished) <= 365) books++; }));
+  const intAct = books > 0 ? valueToTier(books, STAT_TESTS.INT.tests[0].tiers) : 1;
+  const per = Math.max(computeStat('PER'), perAct), int_ = Math.max(computeStat('INT'), intAct);
+  if (state.stats.PER !== per) state.stats.PER = per;
+  if (state.stats.INT !== int_) state.stats.INT = int_;
+}
+function skillTotals(){
+  const s = state.skills || [];
+  const sum = f => s.reduce((a, x) => a + f(x), 0);
+  return {
+    words: sum(x => Object.values(x.wordLog || {}).reduce((a, b) => a + b, 0)),
+    vocab: sum(x => (x.vocab || []).length),
+    books: sum(x => (x.books || []).filter(b => b.done).length),
+    km: sum(x => (x.runs || []).reduce((a, r) => a + r.km, 0)),
+    workouts: sum(x => x.workoutsCompleted || 0)
+  };
+}
+function autoMilestones(){
+  const tot = skillTotals();
+  const earned = [];
+  (state.skills || []).filter(s => s.active).forEach(skill => {
+    const done = skill.ladderDone || [];
+    const got = [];
+    (skill.ladder || []).forEach((m, i) => {
+      if (done.includes(i)) return;
+      let ok = false;
+      if (skill.subtype === 'reading'){
+        const mm = m.match(/\b(\d+)\+?\s*books?\b/i);
+        if (mm){ const n = +mm[1]; ok = (skill.books || []).filter(b => b.done).length >= n; }
+      } else if (skill.subtype === 'writing'){
+        const mm = m.match(/(\d[\d,]*)(k)?\s*words/i);
+        if (mm){ let n = parseInt(mm[1].replace(/,/g, ''), 10); if (mm[2]) n *= 1000; const words = Object.values(skill.wordLog || {}).reduce((a, b) => a + b, 0); ok = words >= n && n > 0; }
+      } else if (skill.subtype === 'language'){
+        const mm = m.match(/(\d[\d,]*)\s*words/i);
+        if (mm){ const n = parseInt(mm[1].replace(/,/g, ''), 10); ok = (skill.vocab || []).length >= n && n > 0; }
+      }
+      if (ok && tickLadderMilestone(skill, i, { auto: true })) got.push(m);
+    });
+    if (got.length) earned.push([skill.name, got]);
+  });
+  if (earned.length) setTimeout(() => showGoalToast(earned[0][0], earned[0][1]), 300);
+}
+const ACHIEVEMENTS = [
+  { id:'q1', name:'First step', desc:'Complete a quest', test:s => s.quests >= 1 },
+  { id:'q50', name:'On a roll', desc:'Complete 50 quests', test:s => s.quests >= 50 },
+  { id:'q250', name:'Relentless', desc:'Complete 250 quests', test:s => s.quests >= 250 },
+  { id:'w1', name:'First workout', desc:'Finish a workout', test:s => s.workouts >= 1 },
+  { id:'w10', name:'Getting strong', desc:'Finish 10 workouts', test:s => s.workouts >= 10 },
+  { id:'w50', name:'Iron habit', desc:'Finish 50 workouts', test:s => s.workouts >= 50 },
+  { id:'b1', name:'Bookworm', desc:'Finish a book', test:s => s.books >= 1 },
+  { id:'b5', name:'Library card', desc:'Finish 5 books', test:s => s.books >= 5 },
+  { id:'v50', name:'Word collector', desc:'Add 50 vocab words', test:s => s.vocab >= 50 },
+  { id:'v250', name:'Walking dictionary', desc:'Add 250 vocab words', test:s => s.vocab >= 250 },
+  { id:'wd5', name:'Writer', desc:'Log 5,000 words', test:s => s.words >= 5000 },
+  { id:'wd25', name:'Novelist', desc:'Log 25,000 words', test:s => s.words >= 25000 },
+  { id:'km50', name:'Road runner', desc:'Run 50 km in total', test:s => s.km >= 50 },
+  { id:'f10', name:'Locked in', desc:'10 hours of focus', test:s => s.focusH >= 10 },
+  { id:'f50', name:'Deep worker', desc:'50 hours of focus', test:s => s.focusH >= 50 },
+  { id:'s7', name:'One week', desc:'7-day streak', test:s => s.streak >= 7 },
+  { id:'s30', name:'One month', desc:'30-day streak', test:s => s.streak >= 30 },
+  { id:'l10', name:'Level 10', desc:'Reach player level 10', test:s => s.level >= 10 },
+  { id:'l25', name:'Level 25', desc:'Reach player level 25', test:s => s.level >= 25 },
+  { id:'r10', name:'Reflective', desc:'Write 10 reflections', test:s => s.reflections >= 10 },
+  { id:'hf', name:'Habit formed', desc:'Form a habit (66 days)', test:s => s.habitsFormed >= 1 }
+];
+function achievementSnapshot(){
+  const tot = skillTotals();
+  let quests = 0; Object.keys(state.quests || {}).forEach(d => { quests += Object.keys(state.quests[d] || {}).length; });
+  return Object.assign({}, tot, {
+    quests,
+    focusH: (state.focusSessions || []).filter(s => s.mode === 'focus').reduce((a, b) => a + b.minutes, 0) / 60,
+    streak: Math.max(state.streak || 0, (state.records && state.records.longestStreak) || 0),
+    level: computePlayerLevel(),
+    reflections: (state.reflections || []).length,
+    habitsFormed: (state.habits || []).filter(h => h.formedAt).length
+  });
+}
+function checkAchievements(){
+  if (!state.onboarded) return;
+  state.achievements = state.achievements || {};
+  const snap = achievementSnapshot();
+  const fresh = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (state.achievements[a.id]) return;
+    let ok = false; try { ok = a.test(snap); } catch(e){}
+    if (ok){ state.achievements[a.id] = today(); addXP(10, `Achievement: ${a.name}`, null, { skipStreak: true, finished: true }); fresh.push(a); }
+  });
+  if (fresh.length) setTimeout(() => showMilestoneCelebration('Achievement: ' + fresh[0].name, 10), 400);
+}
+function weekDates(){ const ws = weekStartOf(today()); return Array.from({ length: 7 }, (_, i) => addDaysStr(ws, i)); }
+const CHALLENGES = [
+  { id:'quests', text:'Complete 12 quests', goal:12, prog:ds => ds.reduce((a, d) => a + Object.keys((state.quests || {})[d] || {}).length, 0) },
+  { id:'days', text:'Be active on 5 days', goal:5, prog:ds => ds.filter(d => d <= today() && hasActivityOnDate(d)).length },
+  { id:'focus', text:'Focus for 120 minutes', goal:120, prog:ds => (state.focusSessions || []).filter(s => s.mode === 'focus' && ds.includes(s.date)).reduce((a, b) => a + b.minutes, 0) },
+  { id:'habits', text:'Check off habits 15 times', goal:15, prog:ds => (state.habits || []).reduce((a, h) => a + ds.filter(d => h.checks && h.checks[d]).length, 0) },
+  { id:'workouts', text:'Complete 3 workouts', goal:3, prog:ds => (state.skills || []).reduce((a, s) => a + (s.workoutDates || []).filter(d => ds.includes(d)).length, 0) },
+  { id:'reflect', text:'Write 3 reflections', goal:3, prog:ds => (state.reflections || []).filter(r => ds.includes(r.date)).length }
+];
+function currentChallenge(){
+  const ws = weekStartOf(today());
+  const n = Math.floor(Date.UTC(+ws.slice(0, 4), +ws.slice(5, 7) - 1, +ws.slice(8, 10)) / 86400000 / 7);
+  const ch = CHALLENGES[n % CHALLENGES.length];
+  return { ch, ws };
+}
+function checkWeeklyChallenge(){
+  if (!state.onboarded) return;
+  const { ch, ws } = currentChallenge();
+  const wc = state.weeklyChallenge;
+  if (!wc || wc.week !== ws) state.weeklyChallenge = { week: ws, id: ch.id, done: false };
+  if (!state.weeklyChallenge.done && ch.prog(weekDates()) >= ch.goal){
+    state.weeklyChallenge.done = true;
+    addXP(40, `Weekly challenge: ${ch.text}`, null, { skipStreak: true, finished: true });
+    setTimeout(() => showMilestoneCelebration('Weekly challenge complete', 40), 500);
+  }
+}
+function challengeCard(){
+  if (!state.onboarded) return '';
+  const { ch } = currentChallenge();
+  const p = Math.min(ch.goal, ch.prog(weekDates()));
+  const done = state.weeklyChallenge && state.weeklyChallenge.done;
+  return `<div class="card" style="margin-top:12px;${done ? 'border-color:var(--ok-border)' : ''}"><div class="row between"><b>Weekly challenge</b><span class="small mono dim">${done ? 'Complete +40 XP' : '+40 XP'}</span></div>
+    <div style="margin-top:6px">${esc(ch.text)}</div><div class="bar"><i style="width:${Math.round(p / ch.goal * 100)}%"></i></div><div class="small dim mono" style="margin-top:4px">${p} / ${ch.goal}</div></div>`;
+}
+
+
+function moodCard(){
+  const rs = state.reflections || [];
+  const byDate = {}; rs.forEach(r => { if (r.mood) byDate[r.date] = r.mood; });
+  const days = Array.from({ length: 14 }, (_, i) => dateOffset(-13 + i));
+  const bars = days.map(d => { const m = byDate[d]; return `<div class="col ${m ? 'filled' : ''}" style="height:${m ? 8 + m * 10 : 4}px"><span class="lbl">${m || ''}</span></div>`; }).join('');
+  let act = [], rest = [];
+  for (let i = 0; i < 60; i++){ const d = dateOffset(-i); if (!byDate[d]) continue; (hasActivityOnDate(d) ? act : rest).push(byDate[d]); }
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const cmp = act.length >= 3 && rest.length >= 3 ? `<p class="small" style="margin-top:8px">Average mood was <b>${avg(act).toFixed(1)}</b> on active days and <b>${avg(rest).toFixed(1)}</b> on quiet days. This shows a pattern, not a cause.</p>` : '<p class="small dim" style="margin-top:8px">Log your mood in Reflect for a few weeks to see how it relates to your activity.</p>';
+  return `<div class="card"><div class="bar-chart" style="margin-bottom:22px">${bars}</div><div class="small dim">Last 14 days (1 = low, 5 = great).</div>${cmp}</div>`;
+}
+
 /* ═══ PROGRESS VIEW ═══ */
 function weekKeyOf(ds){ return weekStartOf(ds); }
 function activeDateSet(days){
@@ -3075,9 +3596,12 @@ function viewProgress(){
       <p class="small dim" style="margin:6px 0">This week: <b>${thisWeek}</b> of ${target} active days. A week counts when you are active on at least ${target} days, so a missed day does not wipe your progress.</p>
       <div class="seg-row" style="grid-template-columns:repeat(6,1fr);margin:8px 0 0">${[2,3,4,5,6,7].map(n => `<button class="seg ${n === target ? 'on' : ''}" data-wt="${n}">${n}</button>`).join('')}</div>
     </div>
+    ${challengeCard()}
     <h2>XP per week</h2><div class="card"><div class="bar-chart" style="margin-bottom:22px">${bars}</div><div class="small dim">Last 8 weeks, oldest to newest.</div></div>
     <h2>Activity, last 12 weeks</h2><div class="card"><div class="heat">${cells.join('')}</div><div class="small dim" style="margin-top:8px">Each column is a week (Mon\u2013Sun). Darker means more activity.</div></div>
     <h2>Personal bests</h2><div class="card">${pbs.length ? pbs.map(p => `<div class="logrow"><span>${esc(p[0])}</span><b class="mono">${esc(p[1])}</b></div>`).join('') : '<div class="small dim">Bests appear as you train.</div>'}${personal.map(p => `<div class="logrow"><span>${esc(p[0])}</span><b class="mono">${esc(p[1])}</b></div>`).join('')}</div>
+    <h2>Mood</h2>${moodCard()}
+    <h2>Achievements</h2><div class="card">${ACHIEVEMENTS.map(a => { const d = (state.achievements || {})[a.id]; return `<div class="logrow" style="${d ? '' : 'opacity:.5'}"><span><b>${esc(a.name)}</b> <span class="small dim">${esc(a.desc)}</span></span><span class="small mono ${d ? '' : 'dim'}">${d ? esc(fmtDate(d)) : 'locked'}</span></div>`; }).join('')}</div>
     <h2>Skill XP, last 30 days</h2><div class="card">${skillRows}</div>`;
 }
 
@@ -3441,6 +3965,11 @@ function viewSettingsSub(){
       <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
     ${appStatusHtml()}
+    <div class="card">
+      <b>Calendar reminders</b>
+      <p class="small dim" style="margin:6px 0 10px">Download a calendar file with repeating reminders for your workout days, daily practice and habit cues. Open it to add the events to your calendar app.</p>
+      <div class="row" style="gap:8px"><input type="time" id="ics-time" value="18:00" style="max-width:140px"><button class="ghost" style="flex:1" id="btn-ics">Download reminders</button></div>
+    </div>
     <div class="card">
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
@@ -3997,6 +4526,7 @@ function openAddHabitModal(){
     <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>New habit</h2>
     <div class="field"><label>Name</label><input id="new-habit-name" placeholder="e.g. Read 10 pages" maxlength="60"></div>
+    <div class="field"><label>How often?</label><select id="new-habit-freq"><option value="7">Every day</option><option value="6">6 times a week</option><option value="5">5 times a week</option><option value="4">4 times a week</option><option value="3">3 times a week</option><option value="2">2 times a week</option><option value="1">Once a week</option></select></div>
     <div class="field"><label>When? (your cue)</label><input id="new-habit-cue" placeholder="e.g. After breakfast, at my desk" maxlength="80"></div>
     <div class="field"><label>Link to skill (optional)</label>
       <select id="new-habit-skill"><option value="">None</option>${state.skills.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
@@ -4009,9 +4539,35 @@ function openAddHabitModal(){
   document.getElementById('new-habit-add').onclick = () => {
     const n = document.getElementById('new-habit-name').value.trim();
     if (!n) return;
-    addHabit(n, '\u2728', document.getElementById('new-habit-skill').value || null, document.getElementById('new-habit-cue').value.trim());
+    addHabit(n, '\u2728', document.getElementById('new-habit-skill').value || null, document.getElementById('new-habit-cue').value.trim(), parseInt(document.getElementById('new-habit-freq').value, 10) || 7);
     closeModal();
   };
+}
+
+
+/* ═══ CALENDAR REMINDERS (.ics) ═══ */
+function icsDate(d, time){ return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${time.replace(':', '')}00`; }
+function downloadIcs(time){
+  const codes = ['SU','MO','TU','WE','TH','FR','SA'];
+  const ev = [];
+  const nextOn = (dows) => { const d = new Date(); for (let i = 0; i < 7; i++){ if (dows.includes(d.getDay())) break; d.setDate(d.getDate() + 1); } return d; };
+  const mk = (title, byday, start, rrule, desc) => `BEGIN:VEVENT\r\nUID:${newId()}@the-system\r\nDTSTAMP:${icsDate(new Date(), '00:00')}\r\nDTSTART:${icsDate(start, time)}\r\nDURATION:PT30M\r\nRRULE:${rrule}\r\nSUMMARY:${title.replace(/[,;\n]/g, ' ')}\r\nDESCRIPTION:${(desc || '').replace(/[,;\n]/g, ' ')}\r\nBEGIN:VALARM\r\nTRIGGER:PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:${title.replace(/[,;\n]/g, ' ')}\r\nEND:VALARM\r\nEND:VEVENT`;
+  (state.skills || []).filter(s => s.active && s.type === 'workout' && s.plan && (s.plan.workoutDays || []).length).forEach(s => {
+    const days = s.plan.workoutDays.slice().sort();
+    ev.push(mk(`${s.name} workout`, days, nextOn(days), 'FREQ=WEEKLY;BYDAY=' + days.map(d => codes[d]).join(','), 'Open The System and do today\u2019s workout.'));
+  });
+  (state.skills || []).filter(s => s.active && s.type !== 'workout').forEach(s => {
+    ev.push(mk(`${s.name} practice`, [], new Date(), 'FREQ=DAILY', 'Do today\u2019s quest in The System.'));
+  });
+  (state.habits || []).filter(h => !h.archived && h.cue).forEach(h => {
+    ev.push(mk(`${h.name} (${h.cue})`, [], new Date(), 'FREQ=DAILY', h.cue));
+  });
+  if (!ev.length){ showToast('Nothing to schedule yet', 'var(--dim)'); return; }
+  const body = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//The System//EN\r\nCALSCALE:GREGORIAN\r\n${ev.join('\r\n')}\r\nEND:VCALENDAR`;
+  const blob = new Blob([body], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'the-system-reminders.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 /* ═══ BACKUP ═══ */
@@ -4035,10 +4591,18 @@ function exportBackup(){
   state.lastBackup = today();
   localStorage.setItem(KEY, JSON.stringify(state));
   const data = JSON.stringify(state, null, 2);
+  const fname = `the-system-${today()}.json`;
+  try {
+    const file = new File([data], fname, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: 'The System backup' }).catch(() => {});
+      return;
+    }
+  } catch(e){}
   const blob = new Blob([data], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = `the-system-${today()}.json`; a.click();
-  URL.revokeObjectURL(url);
+  const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 function importBackup(){
   const input = document.createElement('input');
@@ -4381,7 +4945,11 @@ document.addEventListener('click', function(e){
   const el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
   if (!el) return;
   try {
+    if (toolClick(el)) return;
     let x;
+    if (el.closest('[data-rest-skip]')){ stopRestTimer(); const r = document.getElementById('rest-timer'); if (r) r.classList.add('hide'); return; }
+    if ((x = el.closest('[data-hold]'))){ const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); const e = sk && deriveExercisesForSkill(sk)[+x.getAttribute('data-hold')]; if (e) startCountdown(e.reps, 'Hold'); return; }
+    if ((x = el.closest('[data-swap]'))){ swapExercise(+x.getAttribute('data-swap')); return; }
     if ((x = el.closest('[data-focus-skill]'))){ startFocusFor(x.getAttribute('data-focus-skill')); return; }
     if ((x = el.closest('[data-vocab-start]'))){ vocabStart(x.getAttribute('data-vocab-start')); return; }
     if ((x = el.closest('[data-vocab-add]'))){ vocabAdd(x.getAttribute('data-vocab-add')); return; }
@@ -4398,6 +4966,7 @@ document.addEventListener('click', function(e){
       return;
     }
     if (el.closest('#pill-progress')){ statusSub = 'progress'; render(); window.scrollTo(0, 0); return; }
+    if (el.closest('#btn-ics')){ const tm = document.getElementById('ics-time'); downloadIcs((tm && tm.value) || '18:00'); return; }
     if (el.closest('#backup-now')){ exportBackup(); save(); return; }
     if ((x = el.closest('[data-wt]'))){ state.weeklyTarget = +x.getAttribute('data-wt'); save(); return; }
     const apBtn = el.closest('[data-ap]');
@@ -4434,6 +5003,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('change', function(e){
   const el = e.target; if (!el || !el.getAttribute) return;
   try {
+    if (toolChange(el)) return;
     if (el.hasAttribute('data-exlog')){ saveExLog(+el.getAttribute('data-exlog'), el.value); return; }
     if (el.hasAttribute('data-runlog')){ saveRunLog(el.getAttribute('data-runlog'), el.value); return; }
     if (el.hasAttribute('data-wordlog') && curWorkoutQuest){

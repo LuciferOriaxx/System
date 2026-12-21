@@ -1916,9 +1916,42 @@ function toggleQuest(quest){
   }
   const goalsAchieved = skill ? autoTickFitnessGoals(skill) : [];
   state.quests[t][quest.id] = { logId, extraLogIds, xp: awardedXp, skillXp, isFirst };
-  save();
-  showObjectiveModal(quest, logId, skill, isFirst);
+  const ratio = questCompletionRatio(quest);
+  if (ratio !== null){
+    if (ratio < 1) applyPartial(quest, logId, skill, ratio);
+    save();
+    const unit = quest.kind === 'workout' ? 'sets' : 'steps';
+    setTimeout(() => showToast((isFirst ? 'First time: 2\u00D7 XP. ' : '') + (ratio < 1 ? `${Math.round(ratio * 100)}% of ${unit} done \u2014 XP adjusted` : 'Everything done \u2014 full XP'), ratio < 1 ? 'var(--gold)' : 'var(--ok)'), 200);
+  } else {
+    save();
+    showObjectiveModal(quest, logId, skill, isFirst);
+  }
   if (goalsAchieved.length) showGoalToast(skill.name, goalsAchieved);
+}
+function questCompletionRatio(quest){
+  const skill = state.skills.find(s => s.id === quest.skillId); if (!skill) return null;
+  const day = state.workoutProgress && state.workoutProgress[today()];
+  const prog = day && day[quest.id]; if (!prog) return null;
+  let total = 0, ticked = 0;
+  if (quest.kind === 'workout'){
+    deriveExercisesForSkill(skill).forEach((e, ei) => { total += e.unit === 'run' ? 1 : e.sets; ticked += (prog[ei] || []).filter(Boolean).length; });
+  } else if (quest.kind === 'standard'){
+    const custom = skill.config && skill.config.routine;
+    total = custom && custom.length ? custom.length : (ROUTINES[skill.subtype] || ROUTINES.custom).steps.length;
+    ticked = Object.keys(prog).filter(k => prog[k] && prog[k][0]).length;
+  } else return null;
+  if (!total || !ticked) return null;
+  return Math.min(1, ticked / total);
+}
+function applyPartial(quest, logId, skill, ratio){
+  const entry = state.log.find(e => e.id === logId); if (!entry) return;
+  const refund = Math.round(entry.xp * (1 - ratio));
+  if (refund <= 0) return;
+  entry.xp -= refund; entry.finished = false;
+  state.totalXP = Math.max(0, state.totalXP - refund);
+  if (skill) subtractSkillXP(skill, refund);
+  const cur = state.quests[today()][quest.id];
+  if (cur){ cur.xp = Math.max(0, (cur.xp || 0) - refund); cur.skillXp = Math.max(0, (cur.skillXp || 0) - refund); cur.partial = true; }
 }
 function showObjectiveModal(quest, logId, skill, isFirst){
   const firstBanner = isFirst ? `<div class="notice gold"><b>First time.</b> 2× XP awarded.</div>` : '';
@@ -3204,7 +3237,6 @@ function viewStatus(){
     <h1>${esc(state.name || 'The System')}</h1>
     ${pausedBanner}
     ${backupBanner()}
-    ${challengeCard()}
     <div class="card" style="margin-top:12px">
       <div class="row between">
         <div><div class="small dim" style="letter-spacing:.15em">LEVEL</div><div class="big">${lvl}</div></div>
@@ -3225,6 +3257,7 @@ function viewStatus(){
     </div>
     ${statNudge}
     ${nudgeHtml}
+    ${challengeCard()}
     <h2>Today</h2>
     <div class="card">
       <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>Quests</span><b class="mono">${questsDone}/${todaysQuests.length}</b></div>

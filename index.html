@@ -220,6 +220,15 @@ details[open]>summary::after{content:'−'}
 .var-test-details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
 .var-test-details>summary{padding:4px 0 !important;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
 .var-test-details>summary::after{font-size:16px}
+.ex-card{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.ex-card.done{border-color:var(--ok-border);background:var(--ok-bg)}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ex-target{font-family:ui-monospace,monospace;color:var(--accent);white-space:nowrap;font-size:13px}
+.set-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.set-btn{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-weight:700;font-family:ui-monospace,monospace;background:var(--btn);border:2px solid var(--line);color:var(--dim)}
+.set-btn.on{background:var(--accent);border-color:var(--accent);color:#06121f}
+.how{font-size:12px;line-height:1.5;color:var(--dim)}
+.style-box{background:var(--violet-bg);border:1px solid var(--violet-border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -1661,7 +1670,7 @@ function questsForToday(){
       } else if ((plan.workoutDays || []).includes(day)){
         const exercises = deriveExercisesForSkill(skill);
         const summary = exercises.map(e => `${e.sets}×${e.reps}${e.unit==='sec'?'s':''} ${e.name}`).join(' · ');
-        list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: ${summary}`, xp: 15 });
+        list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: Today\u2019s workout \u00B7 ${exercises.length} exercises`, xp: 15 });
       } else if (plan.cardioEnabled === true){
         list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
       }
@@ -1811,18 +1820,7 @@ function openQuestDetailModal(quest){
     return;
   }
   if (quest.kind === 'workout'){
-    const exercises = deriveExercisesForSkill(skill);
-    const goal = goalOf(skill);
-    const rows = exercises.map(e => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(e.name)}</span><span class="mono" style="color:var(--accent)">${e.sets} × ${e.reps}${e.unit==='sec'?'s':''}</span></div>`).join('');
-    openModal(`
-      <button class="back-btn" onclick="closeModal()">‹ Back</button>
-      <h2>${esc(quest.text)}</h2>
-      <div class="notice">${esc(skill.name)} · ${esc(goal.label)} goal</div>
-      <p class="small dim">${esc(goal.desc)}</p>
-      <div class="card" style="padding:10px">${rows}</div>
-      <div class="notice">Rest: ${esc(goal.rest)} between sets. Stop 1–2 reps shy of failure on normal days — save max effort for attempt day.</div>
-      <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
-    `);
+    openWorkoutModal(skill, quest);
     return;
   }
   if (quest.kind === 'cardio'){
@@ -1845,6 +1843,87 @@ function openQuestDetailModal(quest){
     <p class="small dim">Complete the action above, then tick the quest. If you only did part of it, mark Partial when prompted — XP is adjusted accordingly.</p>
     <button class="primary" style="width:100%" onclick="closeModal()">Got it</button>
   `);
+}
+
+
+/* ═══ WORKOUT DETAIL ═══ */
+const GOAL_STYLE = {
+  strength: { name:'Straight sets', how:'Finish every set of one exercise before moving to the next. Rest 2\u20133 min between sets so each set stays heavy and crisp. Long rest is what lets you keep quality high for strength.' },
+  hypertrophy: { name:'Straight sets (or paired)', how:'Do all sets of one exercise, resting about 60\u201390 s. To save time you can alternate two opposing exercises (e.g. pushups \u2194 rows) \u2014 research finds similar muscle growth either way. Take sets close to failure; that matters more than the exact rest time.' },
+  endurance: { name:'Circuit / rotate', how:'Rotate through the exercises: one set of each, then repeat the round. Rest 30\u201360 s between sets (or only after each full round). Alternating different muscle groups lets you keep going with short rests.' },
+  general: { name:'Straight sets', how:'Do all sets of one exercise, resting about 60 s, then move on. If you are short on time, alternate two exercises that use different muscles \u2014 results are similar.' }
+};
+function howToExercise(name, unit){
+  const n = name.toLowerCase();
+  if (/one-arm pull/.test(n)) return 'Use a band or the negative only if needed. Full hang to chin over bar, lower for 3+ seconds.';
+  if (/pull-up|chin-up|pullup|chinup/.test(n)) return 'Start from a full hang, shoulders down. Pull until chin clears the bar, lower slowly. No kipping.';
+  if (/row/.test(n)) return 'Keep body straight, pull chest to the edge, squeeze shoulder blades, lower under control.';
+  if (/handstand|pike/.test(n)) return 'Hands shoulder width, hips high. Lower head toward the floor between hands, press back up. Keep core tight.';
+  if (/push-?up|pushup/.test(n)) return 'Body in one line from head to heels. Lower chest to just above the floor, elbows about 45\u00B0, press up fully.';
+  if (/dip/.test(n)) return 'Shoulders down, lean slightly forward. Lower until upper arms are about parallel, press up without shrugging.';
+  if (/pistol|shrimp/.test(n)) return 'Go as deep as you can control, heel flat. Use a support or box if needed. Do all reps one leg, then the other.';
+  if (/squat|lunge|split/.test(n)) return 'Feet about shoulder width, chest up, knees track over toes. Go to full depth you can control, drive up through the whole foot.';
+  if (/nordic/.test(n)) return 'Anchor your feet, keep hips extended, lower as slowly as you can, catch yourself with your hands.';
+  if (/bridge/.test(n)) return 'Drive through heels, squeeze glutes at the top for a second, lower slowly.';
+  if (/l-sit|v-sit/.test(n)) return 'Press down through your hands, shoulders away from ears, legs straight and lifted. Hold the time shown.';
+  if (/dragon/.test(n)) return 'Hold a bench or pole behind your head. Keep the body straight, lower slowly, no hip bend.';
+  if (/hollow/.test(n)) return 'Lower back pressed into floor, arms overhead, legs low. Hold the time shown.';
+  if (/plank|dead bug/.test(n)) return unit === 'sec' ? 'Straight line head to heels, ribs down, glutes tight. Hold the time shown.' : 'Slow and controlled, keep your lower back flat.';
+  if (/wall sit/.test(n)) return 'Back flat on the wall, thighs parallel to the floor. Hold the time shown.';
+  return unit === 'sec' ? 'Hold with good form for the time shown.' : 'Use full range of motion, control the lowering phase, stop when form breaks.';
+}
+function workoutProgress(questId){
+  const t = today();
+  state.workoutProgress = state.workoutProgress || {};
+  Object.keys(state.workoutProgress).forEach(d => { if (d !== t) delete state.workoutProgress[d]; });
+  state.workoutProgress[t] = state.workoutProgress[t] || {};
+  state.workoutProgress[t][questId] = state.workoutProgress[t][questId] || {};
+  return state.workoutProgress[t][questId];
+}
+let curWorkoutQuest = null;
+function openWorkoutModal(skill, quest){
+  curWorkoutQuest = quest;
+  const exercises = deriveExercisesForSkill(skill);
+  const goalKey = (skill.config && skill.config.goal) || 'general';
+  const goal = goalOf(skill);
+  const style = GOAL_STYLE[goalKey] || GOAL_STYLE.general;
+  const prog = workoutProgress(quest.id);
+  const cards = exercises.map((e, ei) => {
+    const marks = prog[ei] || [];
+    const sets = Array.from({ length: e.sets }, (_, si) =>
+      `<button class="set-btn ${marks[si] ? 'on' : ''}" data-set="${ei}:${si}" aria-label="Set ${si+1}">${si+1}</button>`).join('');
+    const target = `${e.sets} \u00D7 ${e.reps}${e.unit === 'sec' ? 's' : ' reps'}`;
+    const allDone = e.sets > 0 && marks.filter(Boolean).length >= e.sets;
+    return `<div class="ex-card ${allDone ? 'done' : ''}" id="ex-${ei}">
+      <div class="ex-head"><b>${esc(e.name)}</b><span class="ex-target">${target}</span></div>
+      <div class="set-row">${sets}</div>
+      <div class="how">${esc(howToExercise(e.name, e.unit))}</div>
+    </div>`;
+  }).join('');
+  const done = state.quests[today()] && state.quests[today()][quest.id];
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>Today\u2019s workout</h2>
+    <div class="notice">${esc(skill.name)} \u00B7 ${esc(goal.label)} goal \u00B7 rest ${esc(goal.rest)}</div>
+    <div class="style-box"><b>How to run it: ${esc(style.name)}</b><br>${esc(style.how)}</div>
+    <p class="small dim" style="margin-bottom:12px">Tap a numbered circle after finishing each set. Stop 1\u20132 reps shy of failure on normal days.</p>
+    ${cards}
+    <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Workout already ticked \u2713' : 'Finish workout & tick quest'}</button>
+  `);
+}
+function toggleWorkoutSet(ei, si){
+  if (!curWorkoutQuest) return;
+  const prog = workoutProgress(curWorkoutQuest.id);
+  prog[ei] = prog[ei] || [];
+  prog[ei][si] = !prog[ei][si];
+  save();
+  const btn = document.querySelector(`[data-set="${ei}:${si}"]`);
+  if (btn) btn.classList.toggle('on', !!prog[ei][si]);
+  const card = document.getElementById('ex-' + ei);
+  if (card){
+    const n = card.querySelectorAll('.set-btn').length;
+    card.classList.toggle('done', card.querySelectorAll('.set-btn.on').length >= n);
+  }
 }
 
 /* ═══ COMMITMENT ═══ */
@@ -3589,23 +3668,22 @@ function finalizeOnboarding(){
   tab = 'status'; onboardStep = 1;
 }
 
-/* ═══ DELEGATED TAPS (quests + titles) ═══ */
+/* ═══ DELEGATED TAPS ═══ */
 document.addEventListener('click', function(e){
   const el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
   if (!el) return;
   try {
+    const setBtn = el.closest('[data-set]');
+    if (setBtn){ const p = setBtn.getAttribute('data-set').split(':'); toggleWorkoutSet(+p[0], +p[1]); return; }
+    if (el.closest('#finish-workout')){
+      const q = curWorkoutQuest; closeModal();
+      if (q && !(state.quests[today()] && state.quests[today()][q.id])) toggleQuest(q);
+      return;
+    }
     const chk = el.closest('[data-quest-chk]');
-    if (chk){
-      const q = QUEST_REG[chk.getAttribute('data-quest-chk')];
-      if (q) toggleQuest(q);
-      return;
-    }
+    if (chk){ const q = QUEST_REG[chk.getAttribute('data-quest-chk')]; if (q) toggleQuest(q); return; }
     const open = el.closest('[data-quest-open]');
-    if (open){
-      const q = QUEST_REG[open.getAttribute('data-quest-open')];
-      if (q) openQuestDetailModal(q);
-      return;
-    }
+    if (open){ const q = QUEST_REG[open.getAttribute('data-quest-open')]; if (q) openQuestDetailModal(q); return; }
     const ttl = el.closest('[data-title]');
     if (ttl){ openTitleModal(ttl.getAttribute('data-title')); return; }
   } catch (err){
@@ -3627,7 +3705,19 @@ render();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed', err));
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      check();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(err => console.log('SW registration failed', err));
+    let hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; }
+      if (window.__swReloaded) return;
+      window.__swReloaded = true;
+      location.reload();
+    });
   });
 }
 </script>

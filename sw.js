@@ -1,7 +1,7 @@
 // Service worker for The System
 // Network-first for the app shell so updates always arrive; cache is the offline fallback.
 
-const CACHE = 'the-system-v2';
+const CACHE = 'the-system-v3';
 
 const CORE = ['./', './index.html', './manifest.json'];
 const OPTIONAL = ['./icon-192.png', './icon-512.png'];

@@ -1288,6 +1288,7 @@ const SWAP_GROUPS = [
 function splitName(name){ const m = String(name).match(/^(.*?)(\s*\(.*\))?$/); return { base: m[1].trim(), suffix: m[2] || '' }; }
 function swapGroupFor(base){ return SWAP_GROUPS.find(g => g.some(x => x.toLowerCase() === base.toLowerCase())); }
 function deloadActive(skill){
+  if (state.noDeload) return false;
   if (!skill || skill.subtype !== 'fitness' || !['Calisthenics','Weightlifting','Mixed fitness'].includes(skill.detail)) return false;
   const counts = {}; (skill.workoutDates || []).forEach(d => { const w = weekStartOf(d); counts[w] = (counts[w] || 0) + 1; });
   let w = addDaysStr(weekStartOf(today()), -7), prior = 0;
@@ -2139,7 +2140,7 @@ function openWorkoutModal(skill, quest){
       : ty === 'mobility' ? { name:'Mobility flow', how:'Slow and controlled, breathing steadily. This day is for recovery and range of motion.' }
       : { name:'Strength session', how:'Do all sets of one exercise before moving on, resting about 60 s.' };
   }
-  const restSec = (isFlow || isRun || (isMixed && mixedSessionType(skill) !== 'strength')) ? 0 : parseRestSec(goal.rest);
+  const restSec = (state.autoRest === false || isFlow || isRun || (isMixed && mixedSessionType(skill) !== 'strength')) ? 0 : parseRestSec(goal.rest);
   window.curRestSec = restSec;
   const prog = workoutProgress(quest.id);
   const isLift = det === 'Weightlifting';
@@ -3434,27 +3435,34 @@ function viewReflect(){
 /* ═══ VIEW: SETTINGS ═══ */
 function viewMore(){
   if (moreView === 'menu'){
-    return `<h1>Settings</h1><div style="margin-top:16px">
-      <div class="menu-item" data-more="equipment"><span>Equipment &amp; Time</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="appearance"><span>Appearance</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
-      <div class="menu-item" data-more="about"><span>About &amp; Privacy</span><span class="arr">›</span></div>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <div class="small dim">Skills, Stats, Log and Weekly Review are accessed from the <b>Status</b> tab.</div>
-    </div>`;
+    const item = (k, label, sub) => `<div class="menu-item" data-more="${k}"><div style="min-width:0"><div>${label}</div><div class="small dim">${sub}</div></div><span class="arr">\u203A</span></div>`;
+    return `<h1>Settings</h1>
+      <h2>Your practice</h2>
+      ${item('profile', 'Profile &amp; Streak', 'Name, purpose, pause streak')}
+      ${item('equipment', 'Training Setup', 'Units, time, equipment, workout options')}
+      ${item('commitment', 'Commitment', '30-day lock-in')}
+      ${item('reminders', 'Reminders', 'Calendar reminders for workouts and habits')}
+      <h2>App</h2>
+      ${item('appearance', 'Appearance', 'Theme, colours, font, text size')}
+      <h2>Data &amp; privacy</h2>
+      ${item('backup', 'Backup &amp; Data', 'Export, import, snapshots, reset')}
+      ${item('privacy', 'Privacy &amp; Security', 'App lock, where your data lives')}
+      ${item('about', 'About', 'Version, pledge, health notice')}
+      <div class="card" style="margin-top:20px">
+        <div class="small dim">Skills, Stats, Log, Progress and Weekly Review are in the <b>Status</b> tab.</div>
+      </div>`;
   }
-  const back = `<button class="back-btn" data-more="menu">‹ Back</button>`;
+  const back = `<button class="back-btn" data-more="menu">\u2039 Back</button>`;
+  if (moreView === 'profile') return back + viewProfileSub();
   if (moreView === 'equipment') return back + viewEquipmentSub();
   if (moreView === 'commitment') return back + viewCommitmentSub();
+  if (moreView === 'reminders') return back + viewRemindersSub();
   if (moreView === 'appearance') return back + viewAppearanceSub();
-  if (moreView === 'settings') return back + viewSettingsSub();
+  if (moreView === 'backup' || moreView === 'settings') return back + viewBackupSub();
+  if (moreView === 'privacy') return back + viewPrivacySub();
   if (moreView === 'about') return back + viewAboutSub();
   return '';
 }
-
-
 
 /* ═══ ACTIVITY-DRIVEN STATS, MILESTONES, ACHIEVEMENTS, CHALLENGES ═══ */
 function refreshActivityStats(){
@@ -3843,16 +3851,33 @@ function viewEquipmentSub(){
   ];
   const html = opts.map(eq => {
     const checked = equip.includes(eq.id);
-    const extra = (eq.w && checked) ? `<div class="equip-weight"><input type="number" min="0" step="0.5" data-eqw="${eq.w}" value="${weights[eq.w]||0}"><span class="small dim">kg</span></div>` : '';
-    return `<label style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" data-eq="${eq.id}" ${checked?'checked':''}><span>${esc(eq.label)}</span></label>${extra}`;
+    const extra = (eq.w && checked) ? `<div class="equip-weight"><input type="number" min="0" step="0.5" data-eqw="${eq.w}" value="${weights[eq.w] ? dispW(weights[eq.w]) : 0}"><span class="small dim">${wUnit()}</span></div>` : '';
+    return `<label style="display:flex;align-items:center;gap:8px;padding:8px 0;cursor:pointer"><input type="checkbox" data-eq="${eq.id}" ${checked ? 'checked' : ''}><span>${esc(eq.label)}</span></label>${extra}`;
   }).join('');
-  return `<h1>Equipment &amp; Time</h1>
-    <div class="card"><div class="field"><label>Daily time budget</label><select data-obtb>
-      <option value="15" ${state.timeBudget===15?'selected':''}>15 min</option>
-      <option value="30" ${state.timeBudget===30?'selected':''}>30 min</option>
-      <option value="45" ${state.timeBudget===45?'selected':''}>45 min</option>
-      <option value="60" ${state.timeBudget===60?'selected':''}>60+ min</option>
+  const tog = (key, label, desc, on) => `<div class="toggle-row"><div><div>${label}</div><div class="small dim">${desc}</div></div><button class="toggle-btn ${on ? 'on' : ''}" data-pref="${key}|${on ? 'off' : 'on'}">${on ? 'On' : 'Off'}</button></div>`;
+  return `<h1>Training Setup</h1>
+    <p class="small dim" style="margin-top:8px">Settings for your exercise skills: calisthenics, weightlifting, running, yoga, Pilates and mixed fitness.</p>
+    <h2>Units</h2>
+    <div class="card">
+      <div class="seg-row" style="grid-template-columns:1fr 1fr;margin:0">
+        <button class="seg ${state.units !== 'imperial' ? 'on' : ''}" data-units="metric">kg \u00B7 km</button>
+        <button class="seg ${state.units === 'imperial' ? 'on' : ''}" data-units="imperial">lb \u00B7 mi</button>
+      </div>
+      <div class="small dim" style="margin-top:8px">Changes how weights and distances are shown. Your logged data is not altered.</div>
+    </div>
+    <h2>Session length</h2>
+    <div class="card"><div class="field" style="margin:0"><label>Daily time budget</label><select data-obtb>
+      <option value="15" ${state.timeBudget === 15 ? 'selected' : ''}>15 min</option>
+      <option value="30" ${state.timeBudget === 30 ? 'selected' : ''}>30 min</option>
+      <option value="45" ${state.timeBudget === 45 ? 'selected' : ''}>45 min</option>
+      <option value="60" ${state.timeBudget === 60 ? 'selected' : ''}>60+ min</option>
     </select></div></div>
+    <h2>Workout behaviour</h2>
+    <div class="card">
+      ${tog('autoRest', 'Automatic rest timer', 'Start a countdown when you tick a set', state.autoRest !== false)}
+      ${tog('deload', 'Deload weeks', 'Lighter week after four steady weeks of training', !state.noDeload)}
+    </div>
+    <h2>Equipment</h2>
     <div class="card">${html}</div>`;
 }
 function viewCommitmentSub(){
@@ -3992,55 +4017,49 @@ function viewAppearanceSub(){
     <p class="small dim" style="margin-top:12px">Text size, corners and colours are limited to safe ranges so the app always stays readable.</p>`;
 }
 
-function viewSettingsSub(){
-  const themePicker = `
-    <h2 style="margin-top:20px">Appearance</h2>
-    <div class="theme-picker">
-      ${Object.keys(THEMES).map(k => {
-        const t = THEMES[k];
-        return `<div class="theme-btn ${state.theme === k ? 'active' : ''}" data-set-theme="${k}">
-          <div class="theme-swatch" style="background: linear-gradient(135deg, ${t.accent}, ${t.gold})"></div>
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:600;font-size:13px">${t.name}</div>
-            <div class="small dim" style="margin-top:2px">${t.desc}</div>
-          </div>
-          ${state.theme === k ? '<span style="color:var(--accent);font-size:18px">✓</span>' : ''}
-        </div>`;
-      }).join('')}
-    </div>`;
-  return `<h1>Settings</h1>
-    <div class="card">
+function sectionCard(title, body, note){ return `<div class="card"><b>${title}</b>${note ? `<p class="small dim" style="margin:6px 0 10px">${note}</p>` : ''}${body}</div>`; }
+function viewProfileSub(){
+  return `<h1>Profile &amp; Streak</h1>
+    <div class="card" style="margin-top:12px">
       <div class="field"><label>Your name</label><input id="set-name" value="${esc(state.name)}" maxlength="40"></div>
-      <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
-      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
+      <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos || '')}</textarea></div>
     </div>
     <div class="card">
-      <b>Units</b>
-      <div class="seg-row" style="grid-template-columns:1fr 1fr;margin:10px 0 0">
-        <button class="seg ${state.units !== 'imperial' ? 'on' : ''}" data-units="metric">kg \u00B7 km</button>
-        <button class="seg ${state.units === 'imperial' ? 'on' : ''}" data-units="imperial">lb \u00B7 mi</button>
-      </div>
-      <div class="small dim" style="margin-top:8px">Changes how weights and distances are shown. Your logged data is not altered.</div>
-    </div>
-    <div class="card">
-      <b>App lock</b>
-      <p class="small dim" style="margin:6px 0 10px">${lockConfig() ? 'A PIN is set. The app locks after a minute away.' : 'Add a PIN to lock the app screen. Biometric unlock will come with the store version.'}</p>
-      <button class="ghost" style="width:100%" id="${lockConfig() ? 'btn-clearpin' : 'btn-setpin'}">${lockConfig() ? 'Remove PIN' : 'Set a PIN'}</button>
-    </div>
-    ${appStatusHtml()}
-    <div class="card">
+      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused ? 'checked' : ''}> Pause streak</label>
+      <p class="small dim" style="margin-top:8px">Pausing freezes your streak while you are ill, travelling or on a break. Unpause when you are ready.</p>
+    </div>`;
+}
+function viewRemindersSub(){
+  return `<h1>Reminders</h1>
+    <div class="card" style="margin-top:12px">
       <b>Calendar reminders</b>
       <p class="small dim" style="margin:6px 0 10px">Download a calendar file with repeating reminders for your workout days, daily practice and habit cues. Open it to add the events to your calendar app.</p>
       <div class="row" style="gap:8px"><input type="time" id="ics-time" value="18:00" style="max-width:140px"><button class="ghost" style="flex:1" id="btn-ics">Download reminders</button></div>
     </div>
+    <p class="small dim">Built-in notifications will arrive with the store version of the app.</p>`;
+}
+function viewPrivacySub(){
+  return `<h1>Privacy &amp; Security</h1>
+    <div class="card" style="margin-top:12px">
+      <b>App lock</b>
+      <p class="small dim" style="margin:6px 0 10px">${lockConfig() ? 'A PIN is set. The app locks after a minute away.' : 'Add a PIN to lock the app screen. Biometric unlock will come with the store version.'}</p>
+      <button class="ghost" style="width:100%" id="${lockConfig() ? 'btn-clearpin' : 'btn-setpin'}">${lockConfig() ? 'Remove PIN' : 'Set a PIN'}</button>
+    </div>
+    <div class="card"><b>Where your data lives</b><p class="small dim" style="margin-top:6px">Everything is stored on this device in the app\u2019s own storage. Nothing is sent to any server, and the app has no analytics or tracking. Back up from Backup &amp; Data. Deleting the app data or using Reset removes it.</p></div>`;
+}
+function viewBackupSub(){
+  const snaps = snapshotList();
+  return `<h1>Backup &amp; Data</h1>
+    ${appStatusHtml()}
     <div class="card">
-      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
+      <b>Your data</b>
+      <button class="ghost" style="width:100%;margin:10px 0 8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-csv">Export spreadsheet (CSV)</button>
-      <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-health">Run data health check</button>
-      ${snapshotList().length ? `<div class="small dim" style="margin:8px 0 6px">Automatic daily snapshots</div>${snapshotList().map((s, i) => `<div class="row between" style="padding:6px 0"><span class="small">${esc(fmtDate(s.d))}</span><button class="sm ghost" data-snap-restore="${i}">Restore</button></div>`).join('')}` : ''}
-      <button class="danger ghost" style="width:100%" id="btn-reset">Reset everything</button>
-    </div>`;
+      <button class="ghost" style="width:100%" id="btn-health">Run data health check</button>
+    </div>
+    ${snaps.length ? `<div class="card"><b>Automatic daily snapshots</b><p class="small dim" style="margin:6px 0">The app keeps your last three days as a safety net.</p>${snaps.map((s, i) => `<div class="row between" style="padding:6px 0"><span class="small">${esc(fmtDate(s.d))}</span><button class="sm ghost" data-snap-restore="${i}">Restore</button></div>`).join('')}</div>` : ''}
+    <div class="card"><b>Danger zone</b><p class="small dim" style="margin:6px 0 10px">Deletes all progress, photos and snapshots on this device.</p><button class="danger ghost" style="width:100%" id="btn-reset">Reset everything</button></div>`;
 }
 
 /* ═══ EVENT BINDINGS ═══ */
@@ -4110,7 +4129,7 @@ function bind(){
       save();
     };
   });
-  document.querySelectorAll('[data-eqw]').forEach(el => { el.onchange = () => { state.equipmentWeights[el.dataset.eqw] = parseFloat(el.value) || 0; save(); }; });
+  document.querySelectorAll('[data-eqw]').forEach(el => { el.onchange = () => { state.equipmentWeights[el.dataset.eqw] = Math.round(fromDispW(parseFloat(el.value) || 0) * 100) / 100; save(); }; });
   const tbSel = document.querySelector('[data-obtb]'); if (tbSel) tbSel.onchange = () => { state.timeBudget = parseInt(tbSel.value, 10); save(); };
   const sn = document.getElementById('set-name'); if (sn) sn.onchange = () => { state.name = sn.value.trim(); save(); };
   const st = document.getElementById('set-telos'); if (st) st.onchange = () => { state.telos = st.value.trim(); save(); };
@@ -4817,10 +4836,9 @@ function dataHealthCheck(){
   alert(fixes.length ? 'Data check finished. Repaired:\n\u2022 ' + fixes.join('\n\u2022 ') : 'Data check finished. Everything looks healthy.');
 }
 function viewAboutSub(){
-  return `<h1>About &amp; Privacy</h1>
+  return `<h1>About</h1>
     <div class="card" style="margin-top:12px"><b>The System \u2014 your progress belongs to you.</b>
       <div class="small" style="line-height:1.7;margin-top:8px">\u2022 No advertisements.<br>\u2022 No data selling.<br>\u2022 No mandatory accounts.<br>\u2022 No cloud dependency.<br>\u2022 No recurring payments.<br>\u2022 No artificial progression restrictions.<br>\u2022 Your data stays on your device.<br>\u2022 Export your progress whenever you want.</div></div>
-    <div class="card"><b>Where your data lives</b><p class="small dim" style="margin-top:6px">Everything is stored on this device in the app\u2019s own storage. Nothing is sent to any server, and the app has no analytics or tracking. Back up with Settings \u2192 Export backup, or export a spreadsheet-friendly CSV. Deleting the app data or using Reset removes it.</p></div>
     <div class="card"><b>Health notice</b><p class="small dim" style="margin-top:6px">Training, recovery and nutrition information in this app is general guidance, not medical advice. Stop if you feel pain, and speak to a health professional before starting a new programme if you have a medical condition or injury.</p></div>
     <div class="card"><div class="logrow"><span>Version</span><b>${APP_VERSION}</b></div>${SUPPORT_EMAIL ? `<div class="logrow"><span>Support</span><b>${esc(SUPPORT_EMAIL)}</b></div>` : ''}</div>`;
 }
@@ -5206,6 +5224,7 @@ document.addEventListener('click', function(e){
   try {
     if (toolClick(el)) return;
     let x;
+    if ((x = el.closest('[data-pref]'))){ const p = x.getAttribute('data-pref').split('|'); if (p[0] === 'autoRest') state.autoRest = p[1] === 'on'; if (p[0] === 'deload') state.noDeload = p[1] !== 'on'; save(); return; }
     if ((x = el.closest('[data-units]'))){ state.units = x.getAttribute('data-units'); save(); return; }
     if (el.closest('#btn-setpin')){ openPinModal(); return; }
     if (el.closest('#btn-clearpin')){ openRemovePinModal(); return; }

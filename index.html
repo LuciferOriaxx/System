@@ -845,7 +845,7 @@ function recalcMilestoneXP(skill){
 function fitnessGoalState(skill){
   const total = skill.workoutsCompleted || 0;
   const dates = skill.workoutDates || [];
-  const weeks = consecutiveWeeksWithMin(dates, 3);
+  const weeks = consecutiveWeeksWithMin(dates, weeklyMin(skill));
   const attempts = skill.attemptCount || 0;
   return { total, weeks, attempts };
 }
@@ -1162,16 +1162,17 @@ function deriveCalisthenicsPlan(skill){
   };
   const holdFor = sec => Math.max(goal.holdSec, Math.min(goal.holdSec + 30, Math.round(sec * 0.7)));
   const maxExercises = budget <= 15 ? 3 : budget <= 30 ? 4 : budget <= 45 ? 5 : 6;
-  const pushTier = patternTier('push_h', vals) ?? strTier;
-  const squatTier = patternTier('squat', vals) ?? strTier;
-  const coreTier = patternTier('core', vals) ?? strTier;
-  const pullTierRaw = patternTier('pull', vals) ?? strTier;
+  const bp = k => (skill && skill.tierBump && skill.tierBump[k]) || 0;
+  const pushTier = (patternTier('push_h', vals) ?? strTier) + bp('push_h');
+  const squatTier = (patternTier('squat', vals) ?? strTier) + bp('squat');
+  const coreTier = (patternTier('core', vals) ?? strTier) + bp('core');
+  const pullTierRaw = (patternTier('pull', vals) ?? strTier) + bp('pull');
   const pullTier = hasBar ? pullTierRaw : Math.min(pullTierRaw, 17);
-  const dipTierRaw = patternTier('dip', vals) ?? strTier;
+  const dipTierRaw = (patternTier('dip', vals) ?? strTier) + bp('dip');
   let effectiveDipTier = dipTierRaw;
   if (!hasDipBars) effectiveDipTier = Math.min(effectiveDipTier, 17);
   else if (!hasWeights) effectiveDipTier = Math.min(effectiveDipTier, 35);
-  const vpushTier = pushVTier(vals) ?? strTier;
+  const vpushTier = (pushVTier(vals) ?? strTier) + bp('push_v');
   const push = pickExerciseFromProgress('push_h', pushTier);
   const squat = pickExerciseFromProgress('squat', squatTier);
   const core = pickExerciseFromProgress('core', coreTier);
@@ -1243,7 +1244,7 @@ function deriveRunningPlan(skill){
   if (recent.length >= 2){
     const last = recent.slice(-3);
     const typical = last.reduce((a, r) => a + r.km, 0) / last.length;
-    km = Math.min(runCapKm(target), Math.max(km, Math.round(typical * 1.08 * 2) / 2));
+    km = Math.min(runCapKm(target), Math.max(km, Math.ceil(typical * 1.08 * 2) / 2));
   }
   plan.push({ name: `Easy run ${dispD(km)} ${dUnit()}`, sets: 1, reps: 1, unit: 'run' });
   if (goalKey === 'endurance'){
@@ -1384,7 +1385,8 @@ function makeSkillFromTemplate(sug, detail, config){
     ladder: defaultLadderFor(subtype, detail), ladderDone: [], ladderEarned: [],
     ladderXpLogs: {}, ladderLogIds: {}, ladderPreticked: [], ladderAuto: {},
     workoutsSinceAttempt: 0, workoutsCompleted: 0, workoutDates: [], attemptCount: 0,
-    milestoneQuests: {}, type: isWorkout ? 'workout' : 'standard',
+    milestoneQuests: {}, exLog: {}, runs: [], vocab: [], books: [], wordLog: {}, progDates: {}, swaps: {}, mode: 'focus',
+    type: isWorkout ? 'workout' : 'standard',
     config: Object.assign({}, config, { goal }),
     plan: isWorkout ? { workoutDays, attemptDay, cardioEnabled } : null
   };
@@ -1545,26 +1547,14 @@ function addXP(amount, note, skillId, opts){
   return entry.id;
 }
 function computeStreakWithFreeze(){
-  let activeDays = 0;
-  let missesUsed = 0;
-  let missesInWindow = 0;
-  let windowStart = 0;
-  let daysBack = 0;
+  let activeDays = 0, missesUsed = 0, lastForgiven = -100, daysBack = 0;
+  const act = i => hasActivityOnDate(dateOffset(-i));
   while (daysBack < 1000){
-    const key = dateOffset(-daysBack);
-    const active = hasActivityOnDate(key);
-    if (active){
-      activeDays++;
-    } else {
-      missesInWindow++;
-      if (missesInWindow > 1) break;
-      missesUsed++;
-    }
-    daysBack++;
-    if (daysBack - windowStart >= 7){
-      windowStart = daysBack;
-      missesInWindow = 0;
-    }
+    if (act(daysBack)){ activeDays++; daysBack++; continue; }
+    if (daysBack === 0){ daysBack++; continue; }
+    const newerActive = act(daysBack - 1), olderActive = act(daysBack + 1);
+    if (newerActive && olderActive && (daysBack - lastForgiven) >= 7){ missesUsed++; lastForgiven = daysBack; daysBack++; continue; }
+    break;
   }
   return { activeDays, missesUsed };
 }
@@ -2230,28 +2220,71 @@ function saveRunLog(field, val){
   if (skill.runs.length > 100) skill.runs.splice(0, skill.runs.length - 100);
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+function patternOfExercise(name){
+  const n = exBase(name).toLowerCase();
+  for (const pat of Object.keys(EXERCISE_PROGRESSIONS)){
+    const l = EXERCISE_PROGRESSIONS[pat].l;
+    for (let i = 0; i < l.length; i++){ if (l[i][1].toLowerCase() === n) return { pat, i, min: l[i][0], nextMin: i + 1 < l.length ? l[i + 1][0] : null }; }
+  }
+  return null;
+}
+function weeklyMin(skill){ const n = ((skill.plan && skill.plan.workoutDays) || []).length || 3; return Math.max(2, n - 1); }
 function applyProgression(skill, quest){
-  if (!skill || skill.detail !== 'Weightlifting') return;
-  const cfg = skill.config = skill.config || {};
-  const weights = cfg.weights = cfg.weights || {};
-  skill.progDates = skill.progDates || {};
+  if (!skill) return;
   const prog = workoutProgress(quest.id);
   const ex = deriveExercisesForSkill(skill);
-  const bumped = [];
-  ex.forEach((e, ei) => {
-    if (e.unit !== 'reps') return;
-    const lift = exBase(e.name);
-    const key = [lift.toLowerCase().replace(/\s+/g, '_'), lift].find(k => weights[k] > 0);
-    if (!key || skill.progDates[key] === today()) return;
-    const ticked = (prog[ei] || []).filter(Boolean).length;
-    if (ticked >= e.sets){
-      const inc = /squat|deadlift|leg/i.test(lift) ? 5 : 2.5;
-      weights[key] = Math.round((weights[key] + inc) * 2) / 2;
+  const msgs = [];
+  skill.progDates = skill.progDates || {}; skill.progCount = skill.progCount || {}; skill.failCount = skill.failCount || {};
+  if (skill.detail === 'Weightlifting'){
+    const cfg = skill.config = skill.config || {};
+    const weights = cfg.weights = cfg.weights || {};
+    const deload = deloadActive(skill);
+    ex.forEach((e, ei) => {
+      if (e.unit !== 'reps') return;
+      const lift = exBase(e.name);
+      const key = [lift.toLowerCase().replace(/\s+/g, '_'), lift].find(k => weights[k] > 0);
+      if (!key || skill.progDates[key] === today()) return;
       skill.progDates[key] = today();
-      bumped.push(`${lift} +${fmtW(inc)}`);
+      if (deload) return;
+      const ticked = (prog[ei] || []).filter(Boolean).length;
+      if (ticked >= e.sets){
+        skill.failCount[key] = 0;
+        skill.progCount[key] = (skill.progCount[key] || 0) + 1;
+        if (skill.progCount[key] >= 2){
+          const inc = /squat|deadlift|leg/i.test(lift) ? 5 : 2.5;
+          weights[key] = Math.round((weights[key] + inc) * 2) / 2; skill.progCount[key] = 0;
+          msgs.push(`${lift} +${fmtW(inc)}`);
+        }
+      } else {
+        skill.progCount[key] = 0;
+        skill.failCount[key] = (skill.failCount[key] || 0) + 1;
+        if (skill.failCount[key] >= 2){ weights[key] = Math.max(0, Math.round(weights[key] * 0.95 / 2.5) * 2.5); skill.failCount[key] = 0; msgs.push(`${lift} eased back 5%`); }
+      }
+    });
+  } else if (skill.subtype === 'fitness' && (skill.detail === 'Calisthenics' || (skill.detail === 'Mixed fitness' && mixedSessionType(skill) === 'strength'))){
+    const goal = goalOf(skill); skill.tierBump = skill.tierBump || {};
+    if (!deloadActive(skill)) ex.forEach((e, ei) => {
+      if (e.unit === 'run' || /isometric/i.test(e.name)) return;
+      const info = patternOfExercise(e.name); if (!info || !info.nextMin) return;
+      const cur = exLogStats(skill, exBase(e.name)).cur; if (cur === '' || cur === null || cur === undefined) return;
+      if ((prog[ei] || []).filter(Boolean).length < e.sets) return;
+      const thr = e.unit === 'sec' ? goal.holdSec + 20 : goal.repRange[1];
+      const key = 'cal:' + info.pat;
+      const since = skill.progDates[key] ? daysSinceDate(skill.progDates[key]) : 99;
+      if (since < 7 || cur < thr || (skill.tierBump[info.pat] || 0) >= 60) return;
+      skill.tierBump[info.pat] = (skill.tierBump[info.pat] || 0) + Math.max(2, info.nextMin - info.min);
+      skill.progDates[key] = today();
+      msgs.push(`${exBase(e.name)} \u2192 harder variation`);
+    });
+  } else if (skill.detail === 'Running'){
+    const cfg = skill.config = skill.config || {}; const order = ['5k', '10k', 'half', 'marathon'];
+    const target = cfg.target || '5k', i = order.indexOf(target);
+    const last2 = (skill.runs || []).filter(r => r.km > 0).slice(-2);
+    if (i >= 0 && i < order.length - 1 && last2.length === 2 && last2.every(r => r.km >= runCapKm(target) * 0.98) && skill.progDates.run !== today()){
+      cfg.target = order[i + 1]; skill.progDates.run = today(); msgs.push(`goal moves up to ${order[i + 1]}`);
     }
-  });
-  if (bumped.length) setTimeout(() => showToast('Next time: ' + bumped.join(', '), 'var(--ok)'), 400);
+  }
+  if (msgs.length) setTimeout(() => showToast('Next time: ' + msgs.join(', '), 'var(--ok)'), 400);
 }
 function toggleWorkoutSet(ei, si){
   if (!curWorkoutQuest) return;
@@ -3080,7 +3113,7 @@ function openTitleModal(title){
 function activityCountForDate(key){
   const q = state.quests[key] || {};
   const logForDate = state.log.filter(e => e.date === key && e.xp > 0);
-  return Math.max(Object.keys(q).length, logForDate.length);
+  return Math.max(q._n !== undefined ? q._n : Object.keys(q).length, logForDate.length);
 }
 
 /* ═══ NAV ═══ */
@@ -3473,6 +3506,13 @@ function refreshActivityStats(){
   let books = 0;
   (state.skills || []).forEach(s => (s.books || []).forEach(b => { if (b.done && b.finished && daysSinceDate(b.finished) !== null && daysSinceDate(b.finished) <= 365) books++; }));
   const intAct = books > 0 ? valueToTier(books, STAT_TESTS.INT.tests[0].tiers) : 1;
+  const STR_MAP = { 'Standard pushups':'pushups', 'Bodyweight squats':'squats', 'Standard pull-ups':'pullups', 'Parallel bar dips':'dips', 'Plank':'plank' };
+  const strT = [];
+  (state.skills || []).forEach(s => Object.keys(STR_MAP).forEach(name => {
+    const arr = (s.exLog || {})[name];
+    if (arr && arr.length){ const test = STAT_TESTS.STR.tests.find(x => x.id === STR_MAP[name]); if (test) strT.push(valueToTier(Math.max(...arr.map(x => x.v)), test.tiers)); }
+  }));
+  if (strT.length){ const strAct = Math.round(strT.reduce((a, b) => a + b, 0) / strT.length); const strV = Math.max(computeStat('STR'), strAct); if (state.stats.STR !== strV) state.stats.STR = strV; }
   const per = Math.max(computeStat('PER'), perAct), int_ = Math.max(computeStat('INT'), intAct);
   if (state.stats.PER !== per) state.stats.PER = per;
   if (state.stats.INT !== int_) state.stats.INT = int_;
@@ -3487,6 +3527,19 @@ function skillTotals(){
     km: sum(x => (x.runs || []).reduce((a, r) => a + r.km, 0)),
     workouts: sum(x => x.workoutsCompleted || 0)
   };
+}
+function skillActiveDates(skill){
+  const s = new Set();
+  (state.log || []).forEach(e => { if (e.skillId === skill.id && e.xp > 0 && e.date) s.add(e.date); });
+  (state.focusSessions || []).forEach(f => { if (f.skillId === skill.id && f.date) s.add(f.date); });
+  return Array.from(s);
+}
+function consecutiveWeeksLenient(dates, min){
+  const counts = {}; dates.forEach(d => { const w = weekStartOf(d); counts[w] = (counts[w] || 0) + 1; });
+  let week = weekStartOf(today());
+  if ((counts[week] || 0) < min) week = addDaysStr(week, -7);
+  let n = 0; while (counts[week] >= min && n < 300){ n++; week = addDaysStr(week, -7); }
+  return n;
 }
 function autoMilestones(){
   const tot = skillTotals();
@@ -3506,6 +3559,12 @@ function autoMilestones(){
       } else if (skill.subtype === 'language'){
         const mm = m.match(/(\d[\d,]*)\s*words/i);
         if (mm){ const n = parseInt(mm[1].replace(/,/g, ''), 10); ok = (skill.vocab || []).length >= n && n > 0; }
+      }
+      if (!ok && skill.subtype !== 'fitness' && skill.subtype !== 'reading' && skill.subtype !== 'writing'){
+        const cm = m.match(/(\d+)\s*(week|month|year)s?\s*consistent/i);
+        const wk = cm ? (cm[2].toLowerCase() === 'week' ? +cm[1] : cm[2].toLowerCase() === 'month' ? +cm[1] * 4 : +cm[1] * 52) : 0;
+        if (wk){ ok = consecutiveWeeksLenient(skillActiveDates(skill), 3) >= wk; }
+        else if (skill.subtype === 'mind' && /^first\b/i.test(m)){ ok = skillActiveDates(skill).length >= 1; }
       }
       if (ok && tickLadderMilestone(skill, i, { auto: true })) got.push(m);
     });
@@ -3538,7 +3597,7 @@ const ACHIEVEMENTS = [
 ];
 function achievementSnapshot(){
   const tot = skillTotals();
-  let quests = 0; Object.keys(state.quests || {}).forEach(d => { quests += Object.keys(state.quests[d] || {}).length; });
+  let quests = 0; Object.keys(state.quests || {}).forEach(d => { const v = state.quests[d] || {}; quests += v._n !== undefined ? v._n : Object.keys(v).length; });
   return Object.assign({}, tot, {
     quests,
     focusH: (state.focusSessions || []).filter(s => s.mode === 'focus').reduce((a, b) => a + b.minutes, 0) / 60,
@@ -4693,13 +4752,24 @@ new MutationObserver(() => { if (!window.__a11yQ){ window.__a11yQ = true; reques
   .observe(document.documentElement, { childList: true, subtree: true });
 
 /* ═══ AUTOMATIC SNAPSHOTS ═══ */
+function compactOldQuests(){
+  try {
+    const cutoff = dateOffset(-180);
+    Object.keys(state.quests || {}).forEach(d => {
+      const v = state.quests[d];
+      if (d < cutoff && v && v._n === undefined){ state.quests[d] = { _n: Object.keys(v).length }; }
+    });
+  } catch(e){}
+}
 function takeSnapshot(){
   try {
     const raw = localStorage.getItem(KEY); if (!raw) return;
     let arr = []; try { arr = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch(e){}
     if (arr.length && arr[0].d === today()) return;
+    const keep = raw.length < 400000 ? 3 : raw.length < 900000 ? 2 : raw.length < 1600000 ? 1 : 0;
+    if (!keep){ localStorage.removeItem(SNAP_KEY); return; }
     arr.unshift({ d: today(), raw });
-    arr = arr.slice(0, 3);
+    arr = arr.slice(0, keep);
     localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
   } catch(e){ try { localStorage.removeItem(SNAP_KEY); } catch(_){} }
 }
@@ -5307,6 +5377,7 @@ document.addEventListener('change', function(e){
 /* ═══ INIT ═══ */
 applyTheme(state.theme || 'default');
 updateRecords();
+compactOldQuests();
 takeSnapshot();
 if (localStorage.getItem('the-system-post-import')) {
   localStorage.removeItem('the-system-post-import');

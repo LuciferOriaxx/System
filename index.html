@@ -1122,7 +1122,7 @@ function pickExerciseFromProgress(pattern, tier){
   if (!p || !p.l) return null;
   let chosen = p.l[0];
   for (const [minTier, name] of p.l){
-    if (tier >= minTier) chosen = [minTier, name];
+    if (tier >= minTier && hasEquip(name)) chosen = [minTier, name];
   }
   return { name: chosen[1], tier: chosen[0] };
 }
@@ -1286,6 +1286,28 @@ const SWAP_GROUPS = [
   ['Overhead press','Dumbbell shoulder press','Pike pushups'],
   ['Dead hang (isometric)','Plank (isometric)']
 ];
+
+/* ═══ EQUIPMENT REQUIREMENTS ═══ */
+function equipNeeds(name){
+  const n = String(name).toLowerCase();
+  if (/band-assisted/.test(n)) return ['pullup_bar', 'bands'];
+  if (/pull-?up|chin-?up|dead hang/.test(n)) return ['pullup_bar'];
+  if (/parallel bar dips|weighted dips/.test(n)) return ['dip_bars'];
+  if (/goblet|dumbbell/.test(n)) return [['dumbbells', 'kettlebell']];
+  if (/^(squat|front squat|deadlift|romanian deadlift|bench press|overhead press)$/.test(n.replace(/\s*\(.*\)\s*$/, ''))) return [['barbell']];
+  if (/hip thrust/.test(n)) return [['barbell', 'dumbbells', 'kettlebell']];
+  return [];
+}
+function hasEquip(name){
+  const have = state.equipment || [];
+  return equipNeeds(name).every(r => Array.isArray(r) ? r.some(x => have.includes(x)) : have.includes(r));
+}
+function swapOptionsFor(e){
+  const g = swapGroupFor(exBase(e.name)); if (!g) return [];
+  const cur = exBase(e.name).toLowerCase(), orig = (e.origBase || '').toLowerCase();
+  return g.filter(x => hasEquip(x) || x.toLowerCase() === cur || x.toLowerCase() === orig);
+}
+
 function splitName(name){ const m = String(name).match(/^(.*?)(\s*\(.*\))?$/); return { base: m[1].trim(), suffix: m[2] || '' }; }
 function swapGroupFor(base){ return SWAP_GROUPS.find(g => g.some(x => x.toLowerCase() === base.toLowerCase())); }
 function deloadActive(skill){
@@ -1308,7 +1330,7 @@ function deriveExercisesRaw(skill){
 function deriveExercisesForSkill(skill){
   const list = deriveExercisesRaw(skill).map(e => Object.assign({}, e));
   const sw = skill.swaps || {};
-  list.forEach(e => { const p = splitName(e.name); e.origBase = p.base; if (sw[p.base]) e.name = sw[p.base] + p.suffix; });
+  list.forEach(e => { const p = splitName(e.name); e.origBase = p.base; if (sw[p.base] && hasEquip(sw[p.base])) e.name = sw[p.base] + p.suffix; });
   if (deloadActive(skill)) list.forEach(e => { if (e.unit !== 'run') e.sets = Math.max(1, Math.ceil(e.sets * 0.6)); });
   return list;
 }
@@ -2184,7 +2206,7 @@ function openWorkoutModal(skill, quest){
       const label = isLift ? `Top set weight (${wUnit()})` : e.unit === 'sec' ? 'Longest hold (sec)' : 'Best set (reps)';
       logRow = `<div class="log-row"><label>${label}</label><input type="number" inputmode="decimal" min="0" step="${isLift ? 0.5 : 1}" value="${cv(st.cur)}" data-exlog="${ei}" placeholder="${st.last !== null ? cv(st.last) : ''}"><span class="small dim">${st.last !== null ? 'Last ' + cv(st.last) + unitL : 'No history'}${st.best !== null ? ' \u00B7 Best ' + cv(st.best) + unitL : ''}</span></div>`;
     }
-    const canSwap = !!swapGroupFor(exBase(e.name));
+    const canSwap = swapOptionsFor(e).length > 1;
     const holdBtn = e.unit === 'sec' ? `<button class="sm ghost" data-hold="${ei}">Start ${e.reps}s timer</button>` : '';
     return `<div class="ex-card ${allDone ? 'done' : ''}" id="ex-${ei}">
       <div class="ex-head"><b>${esc(e.name)}</b><span class="ex-target">${target}</span></div>
@@ -2342,7 +2364,7 @@ function swapExercise(ei){
   if (!curWorkoutQuest) return;
   const skill = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!skill) return;
   const ex = deriveExercisesForSkill(skill)[ei]; if (!ex) return;
-  const g = swapGroupFor(exBase(ex.name)); if (!g) return;
+  const g = swapOptionsFor(ex); if (g.length < 2) return;
   const cur = g.findIndex(x => x.toLowerCase() === exBase(ex.name).toLowerCase());
   skill.swaps = skill.swaps || {};
   skill.swaps[ex.origBase] = g[(cur + 1) % g.length];

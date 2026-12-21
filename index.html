@@ -229,6 +229,26 @@ details[open]>summary::after{content:'−'}
 .set-btn.on{background:var(--accent);border-color:var(--accent);color:#06121f}
 .how{font-size:12px;line-height:1.5;color:var(--dim)}
 .style-box{background:var(--violet-bg);border:1px solid var(--violet-border);border-radius:10px;padding:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
+body{font-family:var(--ff,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif)}
+#app{zoom:var(--zoom,1)}
+.modal{zoom:var(--zoom,1)}
+.card,details,.menu-item,.theme-btn,.ex-card,.prompt-card,.habit-card,.timer-hero,.notice,.pill-btn,.style-box,.var-test-details{border-radius:var(--r,10px)}
+button,input,select,textarea{border-radius:calc(var(--r,10px) * .8)}
+.reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.no-emoji .habit-icon,.no-emoji .pill-btn .icon{display:none}
+.seg-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-bottom:12px}
+.seg{padding:10px 6px;font-size:13px;text-align:center}
+.seg.on{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:700}
+.swatch-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.swatch{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:3px solid var(--line)}
+.swatch.on{border-color:var(--txt)}
+.txt-opt{display:flex;align-items:center;gap:6px;padding:8px 10px;min-height:42px;font-size:13px}
+.txt-opt.on{border-color:var(--accent);background:var(--accent-bg)}
+.txt-opt i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-btn{min-width:64px;font-weight:700}
+.toggle-btn.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -379,6 +399,7 @@ function applyTheme(themeKey){
   root.setProperty('--violet', t.violet);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.bg);
+  if (typeof applyAppearance === 'function' && typeof state !== 'undefined') applyAppearance();
 }
 
 /* ═══ FITNESS GOALS ═══ */
@@ -1671,8 +1692,9 @@ function questsForToday(){
         const exercises = deriveExercisesForSkill(skill);
         const summary = exercises.map(e => `${e.sets}×${e.reps}${e.unit==='sec'?'s':''} ${e.name}`).join(' · ');
         list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: Today\u2019s workout \u00B7 ${exercises.length} exercises`, xp: 15 });
-      } else if (plan.cardioEnabled === true){
-        list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
+      } else {
+        list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 5 });
+        if (plan.cardioEnabled === true) list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
       }
     } else {
       ensureMilestoneQuests(skill);
@@ -1823,6 +1845,10 @@ function openQuestDetailModal(quest){
     openWorkoutModal(skill, quest);
     return;
   }
+  if (quest.kind === 'rest'){
+    openRestModal(skill, quest);
+    return;
+  }
   if (quest.kind === 'cardio'){
     openModal(`
       <button class="back-btn" onclick="closeModal()">‹ Back</button>
@@ -1924,6 +1950,65 @@ function toggleWorkoutSet(ei, si){
     const n = card.querySelectorAll('.set-btn').length;
     card.classList.toggle('done', card.querySelectorAll('.set-btn.on').length >= n);
   }
+}
+
+
+/* ═══ REST DAY DETAIL ═══ */
+function nextSessionText(skill){
+  const plan = skill.plan || {};
+  const days = new Set([...(plan.workoutDays || [])]);
+  if (plan.attemptDay !== null && plan.attemptDay !== undefined) days.add(plan.attemptDay);
+  if (!days.size) return '';
+  const names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const dow = new Date().getDay();
+  for (let d = 1; d <= 7; d++){
+    const x = (dow + d) % 7;
+    if (days.has(x)) return d === 1 ? 'tomorrow' : names[x];
+  }
+  return '';
+}
+function openRestModal(skill, quest){
+  curWorkoutQuest = quest;
+  const next = nextSessionText(skill);
+  const done = state.quests[today()] && state.quests[today()][quest.id];
+  openModal(`
+    <button class="back-btn" onclick="closeModal()">\u2039 Back</button>
+    <h2>Rest day</h2>
+    <div class="notice">${esc(skill.name)}${next ? ' \u00B7 next session: ' + esc(next) : ''}</div>
+    <p class="small dim">Muscles get stronger while you recover, not while you train. Resting today is part of the plan, so tick it when you have genuinely taken it easy.</p>
+
+    <h3 style="margin:16px 0 8px">If you feel sore</h3>
+    <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
+      \u2022 Soreness usually peaks 1\u20132 days after hard training and fades within about 4 days.<br>
+      \u2022 Nothing is a proven cure. Easy walking, gentle movement, massage or foam rolling can make it feel better. Stretching does very little for soreness.<br>
+      \u2022 Heat (warm shower or bath) is fine for comfort. Cold baths may ease soreness, but using them regularly can blunt muscle growth, so do not make them routine.<br>
+      \u2022 Sleep is the biggest recovery tool. Aim for 7\u20139 hours.<br>
+      \u2022 Sharp or joint pain, swelling, or soreness that is getting worse after 4\u20135 days is not normal soreness. Skip training and get it checked.
+    </div></div>
+
+    <h3 style="margin:16px 0 8px">Eat to recover</h3>
+    <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
+      \u2022 <b>Protein:</b> about 1.4\u20132.0 g per kg of bodyweight a day, split over 3\u20134 meals of roughly 20\u201340 g. Eggs, Greek yoghurt, milk, chicken, fish, tofu, beans, lentils.<br>
+      \u2022 <b>Carbs refill muscle fuel:</b> oats, rice, potatoes, pasta, fruit, wholegrain bread. Do not skip them on rest days.<br>
+      \u2022 <b>Refuelling quickly</b> (training again within about 8 hours): roughly 0.8\u20131.2 g carbs per kg per hour with 0.2\u20130.4 g protein per kg per hour in the first hours.<br>
+      \u2022 <b>Possible extras:</b> oily fish (omega-3) and berries or cherries (polyphenols) show modest promise for soreness. Evidence is limited, so treat them as food, not medicine.<br>
+      \u2022 <b>Hydrate:</b> drink water through the day. Pale yellow urine is a good sign.
+    </div></div>
+
+    <h3 style="margin:16px 0 8px">Energy for the next session</h3>
+    <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
+      \u2022 Have a carb-rich meal with some protein the evening before and 2\u20133 hours before training.<br>
+      \u2022 A light snack 30\u201360 minutes before (banana, toast, yoghurt) tops up energy.<br>
+      \u2022 Keep alcohol low and caffeine earlier in the day so sleep stays good.
+    </div></div>
+
+    <h3 style="margin:16px 0 8px">Easy active rest</h3>
+    <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
+      A 20-minute walk, light mobility work or an easy stretch for comfort all count. Keep it gentle enough that you could hold a conversation.
+    </div></div>
+
+    <button class="primary" style="width:100%;margin-top:8px" id="finish-workout">${done ? 'Rest day already ticked \u2713' : 'Done \u2014 I rested'}</button>
+  `);
 }
 
 /* ═══ COMMITMENT ═══ */
@@ -2522,6 +2607,7 @@ function viewMore(){
     return `<h1>Settings</h1><div style="margin-top:16px">
       <div class="menu-item" data-more="equipment"><span>Equipment &amp; Time</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="commitment"><span>Commitment</span><span class="arr">›</span></div>
+      <div class="menu-item" data-more="appearance"><span>Appearance</span><span class="arr">›</span></div>
       <div class="menu-item" data-more="settings"><span>Settings &amp; Backup</span><span class="arr">›</span></div>
     </div>
     <div class="card" style="margin-top:20px">
@@ -2531,6 +2617,7 @@ function viewMore(){
   const back = `<button class="back-btn" data-more="menu">‹ Back</button>`;
   if (moreView === 'equipment') return back + viewEquipmentSub();
   if (moreView === 'commitment') return back + viewCommitmentSub();
+  if (moreView === 'appearance') return back + viewAppearanceSub();
   if (moreView === 'settings') return back + viewSettingsSub();
   return '';
 }
@@ -2749,6 +2836,129 @@ function viewCommitmentSub(){
         : `<p>No active commitment.</p><button class="primary" style="width:100%" onclick="doCommit()">Start 30-day commitment</button>`}
     </div>`;
 }
+
+/* ═══ APPEARANCE ═══ */
+const AP_DEFAULT = { accent:'', text:'', font:'system', size:100, emojis:true, radius:10, motion:true };
+const AP_FONTS = {
+  system:  { label:'System',   css:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif' },
+  rounded: { label:'Rounded',  css:'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif' },
+  humanist:{ label:'Humanist', css:'"Avenir Next",Avenir,Optima,Candara,"Segoe UI",sans-serif' },
+  serif:   { label:'Serif',    css:'Georgia,"Times New Roman",serif' },
+  mono:    { label:'Mono',     css:'ui-monospace,"SF Mono",Menlo,Consolas,monospace' }
+};
+const AP_TEXT = {
+  theme:   { label:'Theme',     txt:'', dim:'' },
+  bright:  { label:'Bright',    txt:'#ffffff', dim:'#a9b6c8' },
+  soft:    { label:'Soft',      txt:'#e6e0d4', dim:'#a39b8c' },
+  cool:    { label:'Cool',      txt:'#d6ecff', dim:'#8fb0cc' },
+  warm:    { label:'Warm',      txt:'#f5e6d3', dim:'#b9a38c' },
+  mint:    { label:'Mint',      txt:'#d8f5e6', dim:'#8fb8a2' }
+};
+const AP_ACCENTS = ['#4da6ff','#5ec8ff','#5ee8c8','#5ec98f','#ffc857','#ff8f5e','#ff6b6b','#ff8ab8','#ff4dff','#a06eff'];
+const AP_SIZES = [[90,'Small'],[100,'Default'],[112,'Large'],[125,'Extra large']];
+const AP_RADII = [[4,'Sharp'],[10,'Normal'],[18,'Round']];
+function ap(){ return Object.assign({}, AP_DEFAULT, (typeof state !== 'undefined' && state.appearance) || {}); }
+function applyAppearance(){
+  const a = ap();
+  const root = document.documentElement;
+  const st = root.style;
+  const font = AP_FONTS[a.font] || AP_FONTS.system;
+  st.setProperty('--ff', font.css);
+  const size = Math.max(90, Math.min(125, +a.size || 100));
+  st.setProperty('--zoom', String(size / 100));
+  const rad = Math.max(0, Math.min(18, +a.radius));
+  st.setProperty('--r', (isNaN(rad) ? 10 : rad) + 'px');
+  if (/^#[0-9a-f]{6}$/i.test(a.accent || '')) st.setProperty('--accent', a.accent);
+  const tp = AP_TEXT[a.text];
+  if (tp && tp.txt){ st.setProperty('--txt', tp.txt); st.setProperty('--dim', tp.dim); }
+  root.classList.toggle('no-emoji', a.emojis === false);
+  root.classList.toggle('reduce-motion', a.motion === false);
+  if (a.emojis === false) scheduleEmojiStrip();
+}
+function apSet(key, val){
+  state.appearance = Object.assign({}, state.appearance || {}, { [key]: val });
+  applyTheme(state.theme || 'default');
+  save();
+}
+function apReset(){
+  state.appearance = {};
+  applyTheme(state.theme || 'default');
+  save();
+}
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{23E9}-\u{23FA}\u{FE0F}\u{200D}]/gu;
+function stripEmojiText(s){
+  return s.replace(EMOJI_RE, ch => { const cp = ch.codePointAt(0); return (cp >= 0x2713 && cp <= 0x2716) ? ch : ''; });
+}
+let _stripQueued = false, _stripping = false;
+function scheduleEmojiStrip(){
+  if (_stripQueued) return;
+  _stripQueued = true;
+  requestAnimationFrame(() => { _stripQueued = false; stripEmojis(); });
+}
+function stripEmojis(){
+  if (ap().emojis !== false) return;
+  _stripping = true;
+  try {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = w.nextNode())){
+      const p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
+      const v = n.nodeValue;
+      if (!v || v.length === 0) continue;
+      const nv = stripEmojiText(v);
+      if (nv !== v) n.nodeValue = nv;
+    }
+  } finally { _stripping = false; }
+}
+new MutationObserver(() => { if (!_stripping && ap().emojis === false) scheduleEmojiStrip(); })
+  .observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+
+function viewAppearanceSub(){
+  const a = ap();
+  const themes = Object.keys(THEMES).map(k => {
+    const th = THEMES[k];
+    return `<div class="theme-btn ${state.theme === k ? 'active' : ''}" data-set-theme="${k}">
+      <div class="theme-swatch" style="background: linear-gradient(135deg, ${th.accent}, ${th.gold})"></div>
+      <div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13px">${th.name}</div><div class="small dim" style="margin-top:2px">${th.desc}</div></div>
+      ${state.theme === k ? '<span style="color:var(--accent);font-size:18px">\u2713</span>' : ''}
+    </div>`;
+  }).join('');
+  const seg = (key, opts, cur) => `<div class="seg-row">${opts.map(([v, l]) => `<button class="seg ${String(cur) === String(v) ? 'on' : ''}" data-ap="${key}|${v}">${l}</button>`).join('')}</div>`;
+  const accents = `<div class="swatch-row">
+    <button class="seg ${!a.accent ? 'on' : ''}" style="min-height:42px" data-ap="accent|">Theme</button>
+    ${AP_ACCENTS.map(c => `<button class="swatch ${a.accent === c ? 'on' : ''}" style="background:${c}" data-ap="accent|${c}" aria-label="Accent ${c}"></button>`).join('')}
+  </div>`;
+  const texts = `<div class="swatch-row">${Object.keys(AP_TEXT).map(k => {
+    const o = AP_TEXT[k];
+    const cur = a.text === k || (!a.text && k === 'theme');
+    return `<button class="txt-opt ${cur ? 'on' : ''}" data-ap="text|${k}"><i style="background:${o.txt || 'var(--txt)'}"></i>${o.label}</button>`;
+  }).join('')}</div>`;
+  const fonts = `<div class="seg-row">${Object.keys(AP_FONTS).map(k => `<button class="seg ${a.font === k ? 'on' : ''}" style="font-family:${AP_FONTS[k].css}" data-ap="font|${k}">${AP_FONTS[k].label}</button>`).join('')}</div>`;
+  const tog = (key, label, desc, on) => `<div class="toggle-row"><div><div>${label}</div><div class="small dim">${desc}</div></div><button class="toggle-btn ${on ? 'on' : ''}" data-ap="${key}|${on ? 'false' : 'true'}">${on ? 'On' : 'Off'}</button></div>`;
+  return `<h1>Appearance</h1>
+    <div class="card" style="margin-top:12px">
+      <div class="small dim" style="margin-bottom:6px">Preview</div>
+      <h3>Today\u2019s workout</h3>
+      <p class="small dim" style="margin:4px 0 10px">Sample text so you can see your colours, font and size.</p>
+      <div class="bar"><i style="width:60%"></i></div>
+      <button class="primary" style="margin-top:12px">Sample button</button>
+    </div>
+    <h2>Theme</h2><div class="theme-picker">${themes}</div>
+    <h2>Accent colour</h2>${accents}
+    <h2>Text colour</h2>${texts}
+    <h2>Font style</h2>${fonts}
+    <h2>Text size</h2>${seg('size', AP_SIZES, a.size)}
+    <h2>Corners</h2>${seg('radius', AP_RADII, a.radius)}
+    <h2>Display</h2>
+    <div class="card">
+      ${tog('emojis', 'Emojis', 'Turn off to hide emoji icons throughout the app', a.emojis !== false)}
+      ${tog('motion', 'Animations', 'Turn off to reduce movement and transitions', a.motion !== false)}
+    </div>
+    <button class="ghost" style="width:100%;margin-top:4px" data-ap-reset="1">Reset appearance</button>
+    <p class="small dim" style="margin-top:12px">Text size, corners and colours are limited to safe ranges so the app always stays readable.</p>`;
+}
+
 function viewSettingsSub(){
   const themePicker = `
     <h2 style="margin-top:20px">Appearance</h2>
@@ -2771,7 +2981,6 @@ function viewSettingsSub(){
       <div class="field"><label>One-sentence purpose (Telos)</label><textarea id="set-telos" rows="2">${esc(state.telos||'')}</textarea></div>
       <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-paused" ${state.paused?'checked':''}> Pause streak</label>
     </div>
-    ${themePicker}
     <div class="card">
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-export">Export backup</button>
       <button class="ghost" style="width:100%;margin-bottom:8px" id="btn-import">Import backup</button>
@@ -3345,21 +3554,31 @@ function exportBackup(){
 }
 function importBackup(){
   const input = document.createElement('input');
-  input.type = 'file'; input.accept = 'application/json';
-  input.onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
+  input.type = 'file';
+  input.accept = '.json,application/json,text/plain';
+  input.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+  document.body.appendChild(input);
+  const cleanup = () => setTimeout(() => input.remove(), 60000);
+  input.addEventListener('change', () => {
+    const f = input.files && input.files[0];
+    if (!f){ input.remove(); return; }
     const reader = new FileReader();
+    reader.onerror = () => { alert('Could not read that file.'); input.remove(); };
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
-        if (!confirm('Replace current data?')) return;
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('bad');
+        if (!confirm('Replace current data with this backup?')){ input.remove(); return; }
+        if (data.onboarded === undefined && ((data.skills && data.skills.length) || data.totalXP)) data.onboarded = true;
         localStorage.setItem(KEY, JSON.stringify(data));
+        localStorage.setItem('the-system-post-import', '1');
         location.reload();
-      } catch(err){ alert('Invalid file.'); }
+      } catch(err){ alert('Invalid backup file.'); input.remove(); }
     };
     reader.readAsText(f);
-  };
+  });
   input.click();
+  cleanup();
 }
 
 /* ═══ ONBOARDING ═══ */
@@ -3673,6 +3892,14 @@ document.addEventListener('click', function(e){
   const el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
   if (!el) return;
   try {
+    const apBtn = el.closest('[data-ap]');
+    if (apBtn){
+      const raw = apBtn.getAttribute('data-ap'); const k = raw.slice(0, raw.indexOf('|')); let v = raw.slice(raw.indexOf('|') + 1);
+      if (k === 'size' || k === 'radius') v = +v;
+      else if (k === 'emojis' || k === 'motion') v = (v === 'true');
+      apSet(k, v); return;
+    }
+    if (el.closest('[data-ap-reset]')){ if (confirm('Reset appearance to defaults?')) apReset(); return; }
     const setBtn = el.closest('[data-set]');
     if (setBtn){ const p = setBtn.getAttribute('data-set').split(':'); toggleWorkoutSet(+p[0], +p[1]); return; }
     if (el.closest('#finish-workout')){
@@ -3695,6 +3922,19 @@ document.addEventListener('click', function(e){
 /* ═══ INIT ═══ */
 applyTheme(state.theme || 'default');
 updateRecords();
+if (localStorage.getItem('the-system-post-import')) {
+  localStorage.removeItem('the-system-post-import');
+  try {
+    ['STR','AGI','VIT','INT','PER'].forEach(k => {
+      if (state.statTestValues && state.statTestValues[k] && Object.keys(state.statTestValues[k]).length) state.stats[k] = computeStat(k);
+    });
+    state.lastPlayerLevel = computePlayerLevel();
+    state.lastPlayerRank = rankOf(state.lastPlayerLevel);
+    if (state.onboarded) recomputeStreak();
+    (state.skills || []).forEach(sk => { try { recalcMilestoneXP(sk); } catch(e){} });
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch(e){ console.error(e); }
+}
 if (state.onboarded) {
   recomputeStreak();
   checkTitles();

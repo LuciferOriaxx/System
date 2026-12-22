@@ -1588,7 +1588,11 @@ function defaultGoalFor(detail){
 function makeSkillFromTemplate(sug, detail, config){
   config = config || {};
   const subtype = sug.subtype || 'custom';
-  const name = (config && config.customName) ? config.customName : smartSkillName(sug, detail);
+  let name = (config && config.customName) ? config.customName : smartSkillName(sug, detail);
+  if (typeof state !== 'undefined' && state && Array.isArray(state.skills)){
+    const base = name; let n = 2;
+    while (state.skills.some(x => x.name === name)) name = base + ' ' + (n++);
+  }
   const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Walking','Cycling','Swimming','Yoga','Pilates','Mixed fitness'].includes(detail);
   const workoutDays = Array.isArray(config.workoutDays) ? config.workoutDays : [1,3,5];
   const attemptDay = config.attemptDay !== undefined ? config.attemptDay : null;
@@ -4831,8 +4835,10 @@ function openSkillConfigModal(sug, detail, onSave){
   let body = '';
   const config = {};
   const workoutDays = new Set([1,3,5]);
-  if (sub === 'custom' && detail === 'Other'){
-    body = `<div class="field"><label>What is it called?</label><input id="cfg-custom-name" maxlength="40" placeholder="e.g. Knitting, Skateboarding, Chess club"></div>`;
+  if ((sub === 'custom' && detail === 'Other') || sub === 'business' || sub === 'coding' || (sub === 'study' && detail === 'Other subject')){
+    const req = sub === 'custom';
+    const ph = sub === 'business' ? 'e.g. Candle shop, YouTube channel, Freelance design' : sub === 'coding' ? 'e.g. Portfolio site, Budget app' : sub === 'study' ? 'e.g. Biology, Accounting, Spanish history' : 'e.g. Knitting, Skateboarding, Chess club';
+    body = `<div class="field"><label>${req ? 'What is it called?' : 'Name it (optional)'}</label><input id="cfg-custom-name" maxlength="40" placeholder="${ph}"><div class="small dim" style="margin-top:6px">${req ? '' : 'Working on more than one? Give each its own name. Your daily quests will use it, and you can rename it any time from the skill page.'}</div></div>`;
   } else if (sub === 'fitness' && ['Walking','Cycling','Swimming'].includes(detail)){
     body = `<p class="small dim">No equipment needed. Your plan starts short and grows gently as you log sessions.</p>`;
   } else if (sub === 'fitness' && detail === 'Weightlifting'){
@@ -5074,6 +5080,7 @@ function openSkillDetailModal(skill){
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${esc(skill.name)}</h2>
+    <div class="field" style="margin-bottom:10px"><label>Name</label><input data-m-name maxlength="40" value="${esc(skill.name)}"><div class="small dim" style="margin-top:4px">Renaming also changes how this skill appears in your daily quests.</div></div>
     <div class="row between" style="margin-bottom:12px">
       <span class="small dim">${curRank} · Lv ${curLvl} · XP ${skill.xp}/${skillXpForLevel(skill.level)}</span>
       <span class="small dim">${done.length}/${skill.ladder.length}</span>
@@ -5096,6 +5103,15 @@ function openSkillDetailModal(skill){
       <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Locked by commitment.</span>`}
     </div>
   `);
+  const mName = document.querySelector('[data-m-name]');
+  if (mName) mName.onchange = () => {
+    const v = mName.value.trim();
+    if (!v){ mName.value = skill.name; return; }
+    skill.name = v;
+    save();
+    const h = document.querySelector('#modal h2'); if (h) h.textContent = v;
+    showToast('Renamed to ' + v, 'var(--accent)');
+  };
   const mGoal = document.querySelector('[data-m-goal]');
   if (mGoal) mGoal.onchange = () => {
     skill.config.goal = mGoal.value;

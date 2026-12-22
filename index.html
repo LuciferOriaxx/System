@@ -242,6 +242,18 @@ details[open]>summary::after{content:'−'}
 .heat i.h4{background:var(--accent)}
 .pill-row{grid-template-columns:repeat(5,1fr)!important}
 .tool-btn{width:100%;margin-top:6px}
+.start-screen{position:fixed;inset:0;z-index:350;background:radial-gradient(circle at 50% 35%,var(--accent-bg2),transparent 60%),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:opacity .3s}
+.start-screen.out{opacity:0;pointer-events:none}
+.start-inner{text-align:center;max-width:320px;width:100%;animation:startUp .6s ease}
+.start-mark{width:48px;height:2px;background:var(--accent);margin:0 auto}
+.start-screen .start-title{font-size:26px;letter-spacing:.4em;text-indent:.4em;color:var(--accent);text-transform:uppercase;margin:18px 0 10px}
+.start-tag{color:var(--dim);font-size:13px;letter-spacing:.08em}
+.start-sub{margin-top:22px;color:var(--dim);font-size:12px}
+.start-btn{width:100%;margin-top:32px;min-height:50px;font-size:15px;letter-spacing:.2em;text-transform:uppercase}
+.start-alt{width:100%;margin-top:10px}
+.start-ver{position:absolute;bottom:20px}
+@keyframes startUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:900px){.wrap{max-width:760px}.modal{max-width:760px}}
@@ -1044,6 +1056,18 @@ function questFromPool(subtype, idx, skillName){
   return null;
 }
 function generateMilestoneQuests(skill, milestoneText, idx){
+  const qs = generateMilestoneQuestsRaw(skill, milestoneText, idx);
+  if (!qs || qs.length < 2) return qs;
+  const sub = skill.subtype, det = skill.detail || '';
+  const keepPair = sub === 'business' && ['Freelancing', 'Consulting', 'Content / creator', 'Local service'].includes(det);
+  const mergeable = ['coding', 'engineering', 'publicspeaking', 'reading', 'language'].includes(sub) || (sub === 'business' && !keepPair);
+  if (!mergeable) return qs;
+  const prefix = skill.name + ': ';
+  const strip = s => { s = s.indexOf(prefix) === 0 ? s.slice(prefix.length) : s; return s.charAt(0).toLowerCase() + s.slice(1); };
+  const merged = { text: `${qs[0].text}, then ${strip(qs[1].text)}`, xp: qs[0].xp + qs[1].xp };
+  return [merged].concat(qs.slice(2));
+}
+function generateMilestoneQuestsRaw(skill, milestoneText, idx){
   idx = idx || 0;
   const name = skill.name, sub = skill.subtype || 'custom', detail = skill.detail || '';
   if (sub === 'coding'){
@@ -1870,8 +1894,8 @@ function questsForToday(){
         const summary = exercises.map(e => `${e.sets}×${e.reps}${e.unit==='sec'?'s':''} ${e.name}`).join(' · ');
         list.push({ id: `${skill.id}:workout`, skillId: skill.id, kind: 'workout', text: `${skill.name}: ${skill.detail === 'Mixed fitness' ? (mixedSessionType(skill)[0].toUpperCase() + mixedSessionType(skill).slice(1) + ' session') : 'Today\u2019s workout'} \u00B7 ${exercises.length} exercises`, xp: 15 });
       } else {
-        list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: `${skill.name}: Rest day`, xp: 5 });
-        if (plan.cardioEnabled === true) list.push({ id: `${skill.id}:cardio`, skillId: skill.id, kind: 'cardio', text: `${skill.name} cardio: 20 min brisk walk or housework`, xp: 8 });
+        const cardio = plan.cardioEnabled === true;
+        list.push({ id: `${skill.id}:rest`, skillId: skill.id, kind: 'rest', text: cardio ? `${skill.name}: Rest day with easy cardio` : `${skill.name}: Rest day`, xp: cardio ? 13 : 5 });
       }
     } else {
       const idx = currentMilestoneIdx(skill);
@@ -2422,7 +2446,7 @@ function openRestModal(skill, quest){
       \u2022 Keep alcohol low and caffeine earlier in the day so sleep stays good.
     </div></div>
 
-    <h3 style="margin:16px 0 8px">Easy active rest</h3>
+    <h3 style="margin:16px 0 8px">${skill.plan && skill.plan.cardioEnabled ? 'Today\u2019s easy cardio' : 'Easy active rest'}</h3>
     <div class="card" style="padding:12px"><div class="small" style="line-height:1.65">
       A 20-minute walk, light mobility work or an easy stretch for comfort all count. Keep it gentle enough that you could hold a conversation.
     </div></div>
@@ -3202,6 +3226,7 @@ function viewStatusWrap(inner){
   return `<button class="back-btn" onclick="statusSub=null;render()">‹ Back to Status</button>${inner}`;
 }
 function navTo(t){ tab = t; moreView = 'menu'; statusSub = null; render(); window.scrollTo(0, 0); }
+
 
 /* ═══ VIEW: STATUS ═══ */
 function viewStatus(){
@@ -4010,7 +4035,7 @@ function viewCommitmentSub(){
 }
 
 /* ═══ APPEARANCE ═══ */
-const AP_DEFAULT = { accent:'', text:'', font:'system', size:100, emojis:true, radius:10, motion:true };
+const AP_DEFAULT = { accent:'', text:'', font:'system', size:100, emojis:true, radius:10, motion:true, splash:true };
 const AP_FONTS = {
   system:  { label:'System',   css:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif' },
   rounded: { label:'Rounded',  css:'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif' },
@@ -4126,6 +4151,7 @@ function viewAppearanceSub(){
     <div class="card">
       ${tog('emojis', 'Emojis', 'Turn off to hide emoji icons throughout the app', a.emojis !== false)}
       ${tog('motion', 'Animations', 'Turn off to reduce movement and transitions', a.motion !== false)}
+      ${tog('splash', 'Start screen', 'Show the title screen each time the app opens', a.splash !== false)}
     </div>
     <button class="ghost" style="width:100%;margin-top:4px" data-ap-reset="1">Reset appearance</button>
     <p class="small dim" style="margin-top:12px">Text size, corners and colours are limited to safe ranges so the app always stays readable.</p>`;
@@ -4837,6 +4863,28 @@ function restoreSnapshot(i){
   location.reload();
 }
 
+
+/* ═══ START SCREEN ═══ */
+function showStartScreen(){
+  if (ap().splash === false || document.getElementById('start-screen')) return;
+  const returning = !!state.onboarded;
+  const lvl = computePlayerLevel();
+  const sub = returning ? `Level ${lvl} \u00B7 Rank ${rankOf(lvl)}${state.streak ? ' \u00B7 ' + state.streak + '-day streak' : ''}` : '';
+  const el = document.createElement('div');
+  el.id = 'start-screen'; el.className = 'start-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The System start screen');
+  el.innerHTML = `<div class="start-inner"><div class="start-mark"></div><h1 class="start-title">The System</h1>
+    <div class="start-tag">Your progress belongs to you.</div>
+    ${sub ? `<div class="start-sub mono">${esc(sub)}</div>` : ''}
+    <button class="primary start-btn" id="start-go">${returning ? 'Continue' : 'Start'}</button>
+    ${returning ? '' : '<button class="ghost start-alt" id="start-import">Import backup</button>'}</div>
+    <div class="start-ver small dim">v${APP_VERSION}</div>`;
+  document.body.appendChild(el);
+  const go = document.getElementById('start-go');
+  go.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); };
+  const imp = document.getElementById('start-import'); if (imp) imp.onclick = importBackup;
+  try { go.focus({ preventScroll: true }); } catch(e){}
+}
+
 /* ═══ PIN LOCK ═══ */
 function lockConfig(){ try { return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null'); } catch(e){ return null; } }
 async function hashPin(pin, salt){
@@ -5041,6 +5089,16 @@ const onboardDraft = {
   skills: [], habits: []
 };
 function renderOnboarding(){
+  renderOnboardingInner();
+  const app = document.getElementById('app');
+  const top = onboardStep === 1
+    ? `<div class="card" style="margin-top:16px;border-color:var(--accent-border2)"><b>Already use The System?</b><p class="small dim" style="margin:6px 0 10px">Import your backup file to skip setup and pick up where you left off.</p><button class="primary" style="width:100%" id="ob-import-top">Import backup</button></div>`
+    : `<div class="row between" style="margin-bottom:8px"><span class="small dim">Have a backup file?</span><button class="sm ghost" id="ob-import-top">Import backup</button></div>`;
+  if (onboardStep === 1 && app.querySelector('p')) app.querySelector('p').insertAdjacentHTML('afterend', top);
+  else app.insertAdjacentHTML('afterbegin', top);
+  const b = document.getElementById('ob-import-top'); if (b) b.onclick = importBackup;
+}
+function renderOnboardingInner(){
   document.getElementById('nav').classList.add('hide');
   const app = document.getElementById('app');
 
@@ -5063,9 +5121,7 @@ function renderOnboarding(){
       </div>
       <div class="notice" style="margin-top:12px;font-size:12px">Training, recovery and nutrition information here is general guidance, not medical advice. Stop if you feel pain, and check with a health professional before starting a new programme if you have a condition or injury.</div>
       <button class="primary" style="width:100%;margin-top:8px" id="ob-next">Begin</button>
-      <button class="ghost" style="width:100%;margin-top:8px" id="ob-restore">I already have a backup</button>
     `;
-    document.getElementById('ob-restore').onclick = importBackup;
     document.getElementById('ob-next').onclick = () => {
       state.units = document.getElementById('ob-units').value;
       onboardDraft.name = document.getElementById('ob-name').value.trim();
@@ -5383,7 +5439,7 @@ document.addEventListener('click', function(e){
     if (apBtn){
       const raw = apBtn.getAttribute('data-ap'); const k = raw.slice(0, raw.indexOf('|')); let v = raw.slice(raw.indexOf('|') + 1);
       if (k === 'size' || k === 'radius') v = +v;
-      else if (k === 'emojis' || k === 'motion') v = (v === 'true');
+      else if (k === 'emojis' || k === 'motion' || k === 'splash') v = (v === 'true');
       apSet(k, v); return;
     }
     if (el.closest('[data-ap-reset]')){ if (confirm('Reset appearance to defaults?')) apReset(); return; }
@@ -5453,6 +5509,7 @@ if (state.onboarded) {
   checkLevelUp();
 }
 render();
+showStartScreen();
 showLock();
 if (window.__restoredSnap) setTimeout(() => showToast('Your data was damaged, so the snapshot from ' + fmtDate(window.__restoredSnap) + ' was restored.', 'var(--gold)'), 600);
 </script>

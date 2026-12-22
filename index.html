@@ -778,13 +778,87 @@ function activeSkills(){ return (state.skills || []).filter(s => s.active); }
 function skillMode(s){ return (s.type === 'workout' || s.mode !== 'maintain') ? 'focus' : 'maintain'; }
 function focusCount(){ return activeSkills().filter(s => skillMode(s) === 'focus').length; }
 function currentMilestoneIdx(skill){
+  if (skill.pathMode === 'quest') return -1;
   const done = skill.ladderDone || [], ladder = skill.ladder || [];
   for (let i = 0; i < ladder.length; i++) if (!done.includes(i)) return i;
   return -1;
 }
 
 /* ═══ LADDER TICK / UNTICK ═══ */
+
+/* ═══ MILESTONE MODES: GUIDED / MY PATH / QUEST ONLY ═══ */
+const CUSTOM_GATES = { 1:{ rank:'D', level:10 }, 3:{ rank:'C', level:20 }, 5:{ rank:'B', level:30 }, 7:{ rank:'A', level:40 }, 9:{ rank:'S', level:50 } };
+const CUSTOM_BASE_XP = [40, 120, 70, 200, 110, 300, 150, 400, 200, 500];
+const PATH_FIELDS = ['ladder', 'ladderDone', 'ladderLogIds', 'ladderAuto', 'ladderPreticked', 'milestoneQuests'];
+const PATH_FILLERS = ['Write down what finished looks like', '1 week consistent', '2 weeks consistent', '4 weeks consistent', '8 weeks consistent'];
+const PATH_TEMPLATES = {
+  game:     { label:'Game project', g:['Playable prototype with the core mechanic','One complete level or game loop','Playtested by someone else and improved','Public demo or beta released','Game launched'] },
+  business: { label:'Business', g:['Idea validated: 3 people say they would pay','First product or service ready to sell','First paying customer','\u00A3500 total revenue','Steady monthly income'] },
+  software: { label:'Software project', g:['First working version','Deployed online','Feature complete','Tested by real users','Launched and maintained'] },
+  creative: { label:'Creative project', g:['First complete draft or piece','Feedback from someone you trust','Revised and polished version','Shared or published publicly','Finished project completed'] },
+  blank:    { label:'Blank', g:['Your first big goal','Your second big goal','Your third big goal','Your fourth big goal','Your final goal'] }
+};
+function pathFromTemplate(key){
+  const g = (PATH_TEMPLATES[key] || PATH_TEMPLATES.blank).g, out = [];
+  for (let i = 0; i < 5; i++){ out.push(PATH_FILLERS[i]); out.push(g[i]); }
+  return out;
+}
+function guessPathTemplate(skill){
+  if (/game/i.test(skill.name || '')) return 'game';
+  if (skill.subtype === 'business') return 'business';
+  if (skill.subtype === 'coding') return 'software';
+  if (skill.subtype === 'writing' || skill.subtype === 'art') return 'creative';
+  return 'blank';
+}
+function setPathMode(skill, mode, customLadder){
+  skill.stash = skill.stash || {};
+  const cur = skill.ladderKind || 'guided';
+  if (mode === 'quest'){ skill.pathMode = 'quest'; return; }
+  if (cur !== mode){
+    skill.stash[cur] = {};
+    PATH_FIELDS.forEach(f => { skill.stash[cur][f] = skill[f]; });
+    const nxt = skill.stash[mode];
+    if (nxt){ PATH_FIELDS.forEach(f => { skill[f] = nxt[f]; }); }
+    else {
+      skill.ladder = mode === 'custom' ? (customLadder || pathFromTemplate(guessPathTemplate(skill))) : defaultLadderFor(skill.subtype, skill.detail);
+      skill.ladderDone = []; skill.ladderLogIds = {}; skill.ladderAuto = {}; skill.ladderPreticked = []; skill.milestoneQuests = {};
+    }
+    delete skill.stash[mode];
+    skill.ladderKind = mode;
+  }
+  skill.pathMode = mode;
+}
+function openPathEditor(skill, first){
+  const existing = (skill.ladderKind === 'custom') ? skill.ladder : (skill.stash && skill.stash.custom ? skill.stash.custom.ladder : null);
+  const vals = (existing && existing.length === 10) ? existing.slice() : pathFromTemplate(guessPathTemplate(skill));
+  const rows = vals.map((v, i) => {
+    const g = CUSTOM_GATES[i];
+    return `<div class="field" style="margin-bottom:8px"><label>${i + 1}. ${g ? `<b>Rank ${g.rank} gate</b>` : 'Step'}</label><input data-pe="${i}" maxlength="90" value="${esc(v)}"></div>`;
+  }).join('');
+  openModal(`<button class="back-btn" onclick="closeModal()">\u2039 Back</button><h2>My milestones</h2>
+    <div class="small dim" style="margin-bottom:10px">Write your own ten milestones. Completing milestone 2, 4, 6, 8 and 10 takes you to rank D, C, B, A and S. The steps between can be small. Steps that say \u201C4 weeks consistent\u201D tick themselves.</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${Object.keys(PATH_TEMPLATES).map(k => `<button type="button" class="sm ghost" data-pe-tpl="${k}">${esc(PATH_TEMPLATES[k].label)}</button>`).join('')}</div>
+    ${rows}
+    <button class="primary" id="pe-save" style="width:100%;margin-top:6px">Save milestones</button>`);
+  document.querySelectorAll('[data-pe-tpl]').forEach(b => { b.onclick = () => {
+    const tp = pathFromTemplate(b.dataset.peTpl);
+    document.querySelectorAll('[data-pe]').forEach(inp => { inp.value = tp[+inp.dataset.pe]; });
+  }; });
+  document.getElementById('pe-save').onclick = () => {
+    const texts = Array.from(document.querySelectorAll('[data-pe]')).sort((a, b) => a.dataset.pe - b.dataset.pe).map(i => i.value.trim());
+    if (texts.some(x => !x)){ showToast('Fill in all ten milestones', 'var(--accent)'); return; }
+    if ((skill.ladderKind || 'guided') !== 'custom'){
+      if (skill.stash && skill.stash.custom) setPathMode(skill, 'custom');
+      else setPathMode(skill, 'custom', texts);
+    }
+    skill.ladder = texts; skill.milestoneQuests = {}; skill.pathMode = 'custom';
+    save(); closeModal(); openSkillDetailModal(skill);
+  };
+}
+const GENERIC_WORK_PROMPTS = ['30 minutes of focused work', 'One small step', '25 minutes on the hardest part', 'Do the next smallest task', '20 minutes planning your next steps', 'Review last session, then keep going', 'Fix or improve one thing', 'Work with no distractions for 25 minutes'];
+
 function milestoneSkillXP(skill, idx){
+  if (skill.ladderKind === 'custom' && (skill.ladder || []).length === 10) return CUSTOM_BASE_XP[idx] || 100;
   const L = (skill.ladder || []).length || 15;
   const T = 9000;
   const weight = 0.35 + idx * 0.5;
@@ -798,7 +872,11 @@ function tickLadderMilestone(skill, idx, opts){
   skill.ladderLogIds = skill.ladderLogIds || {};
   skill.ladderDone.push(idx);
   const xp = 50 + idx * 10;
-  const sxp = milestoneSkillXP(skill, idx);
+  let sxp = milestoneSkillXP(skill, idx);
+  if (skill.ladderKind === 'custom' && CUSTOM_GATES[idx]){
+    const need = 5 * CUSTOM_GATES[idx].level * (CUSTOM_GATES[idx].level - 1) - (5 * skill.level * (skill.level - 1) + skill.xp);
+    if (need > sxp) sxp = need;
+  }
   const logId = addXP(xp, `${skill.name}: ${skill.ladder[idx]}`, skill.id, { finished: true });
   const oldRank = rankOf(skill.level);
   addSkillXP(skill, sxp);
@@ -1107,6 +1185,10 @@ function questFromPool(subtype, idx, skillName, detail){
   return null;
 }
 function generateMilestoneQuests(skill, milestoneText, idx){
+  if (skill.ladderKind === 'custom'){
+    if (skill.customQuest) return [{ text: `${skill.name}: ${skill.customQuest}`, xp: 5 }];
+    return [{ text: `${skill.name}: ${GENERIC_WORK_PROMPTS[(idx || 0) % GENERIC_WORK_PROMPTS.length]} \u2192 ${milestoneText}`, xp: 5 }];
+  }
   const qs = generateMilestoneQuestsRaw(skill, milestoneText, idx);
   if (!qs || qs.length < 2) return qs;
   const sub = skill.subtype, det = skill.detail || '';
@@ -1702,6 +1784,8 @@ function load(){
   }
 }
 function migrateSkill(s){
+  s.pathMode = s.pathMode || 'guided';
+  s.ladderKind = s.ladderKind || 'guided';
   if (!s.subtype){ s.subtype = 'custom'; s.detail = s.detail || s.name || ''; }
   s.ladder = s.ladder || defaultLadderFor(s.subtype, s.detail);
   s.ladderDone = s.ladderDone || [];
@@ -2079,6 +2163,10 @@ function questsForToday(){
           const mini = (ROUTINES[skill.subtype] || ROUTINES.custom).mini;
           list.push({ id: `${skill.id}:maint`, skillId: skill.id, kind: 'standard', text: `${skill.name}: Keep it warm \u2014 ${mini}`, xp: 3 });
         }
+      } else if (skill.pathMode === 'quest'){
+        list.push({ id: `${skill.id}:s0`, skillId: skill.id, kind: 'standard', text: `${skill.name}: ${skill.customQuest || 'Work on it for 30 minutes'}`, xp: 8 });
+      } else if (idx < 0 && skill.pathMode === 'custom'){
+        list.push({ id: `${skill.id}:s0`, skillId: skill.id, kind: 'standard', text: `${skill.name}: ${skill.customQuest || 'Keep the momentum going'}`, xp: 4 });
       } else if (idx >= 0){
         generateMilestoneQuests(skill, skill.ladder[idx], idx + dayNumber()).forEach((q, j) => list.push({ id: `${skill.id}:s${j}`, skillId: skill.id, kind: 'standard', text: q.text, xp: q.xp }));
       }
@@ -4022,7 +4110,7 @@ function consecutiveWeeksLenient(dates, min){
 function autoMilestones(){
   const tot = skillTotals();
   const earned = [];
-  (state.skills || []).filter(s => s.active).forEach(skill => {
+  (state.skills || []).filter(s => s.active && s.pathMode !== 'quest').forEach(skill => {
     const done = skill.ladderDone || [];
     const got = [];
     (skill.ladder || []).forEach((m, i) => {
@@ -4808,6 +4896,12 @@ function openStatTestModal(statKey){
 }
 
 /* ═══ SKILL MODALS ═══ */
+function applyPathChoice(s, config){
+  const pc = config && config.pathChoice;
+  if (pc === 'quest'){ s.customQuest = s.customQuest || 'Work on it for 30 minutes'; setPathMode(s, 'quest'); }
+  else if (pc === 'custom'){ setPathMode(s, 'custom'); }
+  return pc;
+}
 function openAddSkillModal(){
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
@@ -4824,7 +4918,9 @@ function openAddSkillModal(){
         const s = makeSkillFromTemplate(sug, opt, config);
         if (s.type !== 'workout' && focusCount() >= SOFT_FOCUS){ s.mode = 'maintain'; setTimeout(() => showToast('Added as Maintain \u2014 you already have ' + SOFT_FOCUS + ' focus skills. Change it in the skill.', 'var(--accent)'), 300); }
         state.skills.push(s);
+        const pc = applyPathChoice(s, config);
         closeModal(); save();
+        if (pc === 'custom') openPathEditor(s, true);
       });
     };
   });
@@ -4916,6 +5012,9 @@ function openSkillConfigModal(sug, detail, onSave){
       <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" id="cfg-cardio"> Add light cardio on off days</label>
     `;
   }
+  if (sub !== 'fitness'){
+    body += `<div class="field" style="margin-top:10px"><label>Milestones</label><select id="cfg-path"><option value="guided">Guided \u2014 ready-made milestones</option><option value="custom">My path \u2014 write my own 10 milestones</option><option value="quest">Quest only \u2014 no milestones, one daily quest</option></select><div class="small dim" style="margin-top:6px">You can change this any time from the skill page.</div></div>`;
+  }
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Cancel</button>
     <h2>Configure "${esc(detail || sug.label)}"</h2>
@@ -4957,6 +5056,7 @@ function openSkillConfigModal(sug, detail, onSave){
   if (liftsInput) liftsInput.oninput = updateWeightRows;
   updateWeightRows();
   document.getElementById('cfg-save').onclick = () => {
+    const pcs = document.getElementById('cfg-path'); if (pcs) config.pathChoice = pcs.value;
     const equipChecks = {};
     document.querySelectorAll('[data-eq-check]').forEach(el => { if (el.checked) equipChecks[el.dataset.eqCheck] = true; });
     if (Object.keys(equipChecks).length) config.equipment = Object.keys(equipChecks);
@@ -5014,11 +5114,12 @@ function openSkillDetailModal(skill){
     const prevLv = i === 0 ? 1 : levelAfter[i-1];
     const thisLv = levelAfter[i];
     const prevRank = rankOf(prevLv), thisRank = rankOf(thisLv);
-    const crosses = thisRank !== prevRank;
+    const gate = skill.ladderKind === 'custom' ? CUSTOM_GATES[i] : null;
+    const crosses = skill.ladderKind === 'custom' ? !!gate : thisRank !== prevRank;
     const autoTag = isDone && skill.ladderAuto && skill.ladderAuto[i] ? ' <span class="small dim">(auto)</span>' : '';
     return `<div class="tier-row ${cls}" data-ms="${skill.id}|${i}">
       <div class="chk ${isDone?'done':''}" style="width:20px;height:20px;font-size:12px">${isDone?'\u2713':''}</div>
-      <div class="tier-desc">${esc(m)}${autoTag} ${crosses?`<span class="skill-title" style="margin-left:6px">→ Rank ${thisRank}</span>`:''}</div>
+      <div class="tier-desc">${esc(m)}${autoTag} ${crosses?`<span class="skill-title" style="margin-left:6px">→ Rank ${gate ? gate.rank : thisRank}</span>`:''}</div>
     </div>`;
   }).join('');
   const isWorkout = skill.type === 'workout' && skill.plan;
@@ -5077,6 +5178,15 @@ function openSkillDetailModal(skill){
       <div class="small dim" style="margin-top:8px">Derived from your per-pattern tiers. Advanced variations override the base test for that pattern. Isometric holds are included 3×/week for tendon health.</div>
     </div>
   ` : '';
+  const pm = skill.pathMode || 'guided';
+  const pathDesc = pm === 'custom' ? 'Ten milestones you wrote yourself. Milestones 2, 4, 6, 8 and 10 are rank gates (D, C, B, A, S).' : pm === 'quest' ? 'No milestones. One daily quest that you write yourself, worth 8 XP.' : 'Ready-made milestones for this skill.';
+  const pathSection = skill.type === 'standard' ? `<div class="card">
+    <div class="small dim" style="margin-bottom:8px;text-transform:uppercase;letter-spacing:.1em">Milestones</div>
+    <div class="row" style="gap:6px">${[['guided','Guided'],['custom','My path'],['quest','Quest only']].map(p => `<button type="button" class="sm ${pm === p[0] ? 'primary' : 'ghost'}" style="flex:1" data-path="${p[0]}">${p[1]}</button>`).join('')}</div>
+    <div class="small dim" style="margin-top:8px">${pathDesc}</div>
+    ${pm === 'custom' ? `<button type="button" class="sm ghost" style="margin-top:8px;width:100%" data-path-edit>Edit my milestones</button>` : ''}
+    ${pm === 'custom' || pm === 'quest' ? `<div class="field" style="margin-top:10px"><label>${pm === 'quest' ? 'Daily quest' : 'Daily quest (optional)'}</label><input data-m-quest maxlength="80" value="${esc(skill.customQuest || '')}" placeholder="${pm === 'quest' ? 'e.g. 30 min on the game' : 'Blank = work toward your current milestone'}"></div>` : ''}
+  </div>` : '';
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>${esc(skill.name)}</h2>
@@ -5088,6 +5198,7 @@ function openSkillDetailModal(skill){
     ${goalSection}
     ${scheduleSection}
     ${modeSection}
+    ${pathSection}
     ${restSection}
     ${planDisplay}
     <div style="margin-bottom:10px">
@@ -5096,13 +5207,25 @@ function openSkillDetailModal(skill){
       ${nextRank?`<div class="small dim" style="margin-top:8px">Progress to Rank ${nextRank.rank}: ${curLvl}/${nextRank.level}</div>`:''}
       <div class="bar" style="margin-top:6px"><i style="width:${rankProgress}%"></i></div>
     </div>
-    <div style="margin-top:14px"><div class="small dim" style="margin-bottom:6px">Ladder — tap to tick/untick. Untick fully reverses XP and skill level. Fitness goals auto-tick from your workouts.</div></div>
-    <div class="card" style="padding:8px">${rows}</div>
+    ${pm === 'quest' ? '<div class="card"><div class="small dim">Milestones are off for this skill. Your milestones and progress are kept if you switch back.</div></div>' : `<div style="margin-top:14px"><div class="small dim" style="margin-bottom:6px">Milestones — tap to tick/untick. Untick fully reverses XP and skill level. ${skill.ladderKind === 'custom' ? 'Rank gates move you straight to that rank.' : 'Fitness goals auto-tick from your workouts.'}</div></div>
+    <div class="card" style="padding:8px">${rows}</div>`}
     <div class="row" style="gap:8px;margin-top:12px">
       ${!isLocked() ? `<button class="sm ghost" style="flex:1" id="toggle-park">${skill.active?'Park':'Activate'}</button>
       <button class="sm ghost danger" style="flex:1" id="delete-skill">Delete</button>` : `<span class="small dim">Locked by commitment.</span>`}
     </div>
   `);
+  document.querySelectorAll('[data-path]').forEach(b => { b.onclick = () => {
+    const mode = b.dataset.path;
+    if (mode === (skill.pathMode || 'guided')) return;
+    if (mode === 'custom' && (skill.ladderKind || 'guided') !== 'custom' && !(skill.stash && skill.stash.custom)){ openPathEditor(skill, true); return; }
+    setPathMode(skill, mode);
+    if (mode === 'quest' && !skill.customQuest) skill.customQuest = 'Work on it for 30 minutes';
+    save(); openSkillDetailModal(skill);
+  }; });
+  const pEdit = document.querySelector('[data-path-edit]');
+  if (pEdit) pEdit.onclick = () => openPathEditor(skill, false);
+  const mQuest = document.querySelector('[data-m-quest]');
+  if (mQuest) mQuest.onchange = () => { skill.customQuest = mQuest.value.trim(); skill.milestoneQuests = {}; save(); };
   const mName = document.querySelector('[data-m-name]');
   if (mName) mName.onchange = () => {
     const v = mName.value.trim();
@@ -5713,7 +5836,7 @@ function renderOnboardingInner(){
         const sug = SKILL_SUGGESTIONS.find(s => s.id === sugId);
         if (!sug) return;
         openSkillConfigModal(sug, opt, (config) => {
-          onboardDraft.skills.push(makeSkillFromTemplate(sug, opt, config));
+          { const sk = makeSkillFromTemplate(sug, opt, config); applyPathChoice(sk, config); onboardDraft.skills.push(sk); }
           closeModal(); render();
         });
       };

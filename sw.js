@@ -1,48 +1,44 @@
 // Service worker for The System
-// Network-first for the app shell so updates always arrive; cache is the offline fallback.
-
-const CACHE = 'the-system-v3';
-
+// Offline-first, but always tries the network for the app page so updates arrive.
+const CACHE = 'the-system-v6';
 const CORE = ['./', './index.html', './manifest.json'];
 const OPTIONAL = ['./icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
-      for (const url of CORE) {
-        try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {}
-      }
-      for (const url of OPTIONAL) {
-        try { await cache.add(url); } catch (e) {}
-      }
+      for (const url of CORE) { try { await cache.add(new Request(url, { cache: 'reload' })); } catch (e) {} }
+      for (const url of OPTIONAL) { try { await cache.add(url); } catch (e) {} }
     }).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const isPage = req.mode === 'navigate' || req.destination === 'document' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
+  if (isPage) {
+    // Network first for the app page so a new version shows up straight away; cache is the offline fallback.
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); }
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  // Everything else (icons, theme images): cache first, fill the cache on first use.
   event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request).then((cached) => {
-          if (cached) return cached;
-          if (event.request.mode === 'navigate') return caches.match('./index.html');
-        })
-      )
+    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+      if (res && res.status === 200 && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => cached))
   );
 });

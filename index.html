@@ -408,6 +408,7 @@ button,input,select,textarea{border-radius:calc(var(--r,10px) * .8)}
 .toggle-row:last-child{border-bottom:none}
 .toggle-btn{min-width:64px;font-weight:700}
 .toggle-btn.on{background:var(--accent);color:#06121f;border-color:var(--accent)}
+.theme-btn:has(.theme-thumb){flex-direction:column;align-items:flex-start;text-align:left}
 </style>
 </head>
 <body>
@@ -566,19 +567,19 @@ function applyThemeRaw(themeKey){
 
 /* ═══ SEASONAL THEMES ═══ */
 const SEASON_DEFS = {
-  christmas: { name:'Christmas', desc:'Snowy hills and twinkling lights', dates:'Dec 1\u201328', win:[[12,1,12,28]], particle:'snow',
+  christmas: { name:'Christmas', desc:'Northern lights, pines and falling snow', dates:'Dec 1\u201328', win:[[12,1,12,28]], particle:'snow',
     sky:['#06121f','#18394d'], pal:{ bg:'#0a1913', panel:'#11261c', line:'#24432f', btn:'#173226', input:'#0a1913', txt:'#f3ecd9', dim:'#9db8a5', accent:'#ff5a5f', gold:'#ffd166', danger:'#ff8a65', ok:'#5be08a', violet:'#c8a2ff' } },
   newyear: { name:'New Year', desc:'Fireworks over the city', dates:'Dec 29 \u2013 Jan 3', win:[[12,29,1,3]], particle:'confetti',
     sky:['#05061a','#1b1f55'], pal:{ bg:'#090a1a', panel:'#12142b', line:'#25284d', btn:'#191c3a', input:'#090a1a', txt:'#f1efff', dim:'#8f93c4', accent:'#f5c542', gold:'#ffe08a', danger:'#ff6b81', ok:'#5ef2b0', violet:'#b79cff' } },
-  valentine: { name:'Valentine\u2019s', desc:'Soft pinks and floating hearts', dates:'Feb 7\u201314', win:[[2,7,2,14]], particle:'hearts',
+  valentine: { name:'Valentine\u2019s', desc:'Dusk sky and floating hearts', dates:'Feb 7\u201314', win:[[2,7,2,14]], particle:'hearts',
     sky:['#1d0a18','#5a1f45'], pal:{ bg:'#1b0b14', panel:'#2a1220', line:'#47203a', btn:'#34172a', input:'#1b0b14', txt:'#ffe8f0', dim:'#c898ad', accent:'#ff6fa5', gold:'#ffcf8b', danger:'#ff5c7a', ok:'#8be8b4', violet:'#d6a2ff' } },
-  stpatrick: { name:'St Patrick\u2019s', desc:'Rainbow, clovers and a pot of gold', dates:'Mar 10\u201317', win:[[3,10,3,17]], particle:'clover',
+  stpatrick: { name:'St Patrick\u2019s', desc:'Green hills and golden light', dates:'Mar 10\u201317', win:[[3,10,3,17]], particle:'clover',
     sky:['#06150d','#144c2b'], pal:{ bg:'#07140c', panel:'#0d2013', line:'#1c3d27', btn:'#12291a', input:'#07140c', txt:'#e8f6e8', dim:'#84ac8e', accent:'#3fd86b', gold:'#ffd23f', danger:'#ff6b6b', ok:'#7ef0a1', violet:'#b08cff' } },
-  easter: { name:'Easter', desc:'Pastel eggs, tulips and a bunny', dates:'The week of Easter', win:[], particle:'petal',
+  easter: { name:'Easter', desc:'Soft dawn and drifting petals', dates:'The week of Easter', win:[], particle:'petal',
     sky:['#1b1630','#4b3f7c'], pal:{ bg:'#16121f', panel:'#211b31', line:'#372f50', btn:'#2b2540', input:'#16121f', txt:'#f5f0fd', dim:'#aaa2c6', accent:'#ff9fcf', gold:'#ffe28a', danger:'#ff8aa0', ok:'#9ff0c4', violet:'#c5b3ff' } },
-  halloween: { name:'Halloween', desc:'Haunted house under a full moon', dates:'Oct 18 \u2013 Nov 1', win:[[10,18,11,1]], particle:'ember',
+  halloween: { name:'Halloween', desc:'Full moon, bare trees and fog', dates:'Oct 18 \u2013 Nov 1', win:[[10,18,11,1]], particle:'ember',
     sky:['#080410','#2c1243'], pal:{ bg:'#0d0710', panel:'#1a0f1f', line:'#351d3d', btn:'#251429', input:'#0d0710', txt:'#f4e8da', dim:'#a891b1', accent:'#ff8a1f', gold:'#ffc14d', danger:'#ff4d4d', ok:'#8be04a', violet:'#b46bff' } },
-  autumn: { name:'Autumn', desc:'Falling leaves and warm light', dates:'Sep 22 \u2013 Oct 17, Nov 2\u201330', win:[[9,22,10,17],[11,2,11,30]], particle:'leaf',
+  autumn: { name:'Autumn', desc:'Low sun and falling leaves', dates:'Sep 22 \u2013 Oct 17, Nov 2\u201330', win:[[9,22,10,17],[11,2,11,30]], particle:'leaf',
     sky:['#140a06','#5b2b13'], pal:{ bg:'#160d08', panel:'#22140d', line:'#3e2619', btn:'#2d1b12', input:'#160d08', txt:'#f5e5d3', dim:'#b39679', accent:'#ff9a3c', gold:'#ffd166', danger:'#ff6b57', ok:'#a8d86a', violet:'#d49cff' } }
 };
 Object.keys(SEASON_DEFS).forEach(k => { const s = SEASON_DEFS[k]; THEMES[k] = Object.assign({ name:s.name, desc:s.desc, season:true }, s.pal); });
@@ -6380,6 +6381,24 @@ if ('serviceWorker' in navigator) {
     });
   });
 }
+</script>
+<script>
+/* keep the focus timer through reloads and the phone closing the app */
+(() => {
+  const K = 'the-system-timer', F = ['mode', 'duration', 'remaining', 'running', 'startedAt', 'skillId'];
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify(Object.fromEntries(F.map(f => [f, focusTimer[f]])))); } catch(e){} };
+  const wrap = fn => function(...a){ const r = fn.apply(this, a); keep(); return r; };
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(K)); } catch(e){}
+  startTimer = wrap(startTimer); pauseTimer = wrap(pauseTimer); resetTimer = wrap(resetTimer);
+  setFocusMode = wrap(setFocusMode); completeFocusSession = wrap(completeFocusSession);
+  if (saved && saved.duration > 0){
+    Object.assign(focusTimer, saved, { running:false, intervalId:null });
+    if (saved.running){
+      focusTimer.remaining = Math.max(0, saved.duration - Math.floor((Date.now() - saved.startedAt) / 1000));
+      startTimer(); tickTimer();
+    } else render();
+  } else render();
+})();
 </script>
 <script src="seasons-plus.js"></script>
 </body>

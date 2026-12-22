@@ -1,0 +1,121 @@
+/* Cinematic seasonal layer: one canvas, depth, light and motion */
+(() => {
+const R = document.documentElement, rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+// sky (3 stops), glow, ridges far→near, particle colours, kind, orb [x, y, radius]
+const S = {
+  christmas: { sky:['#030a1a','#0b2340','#24506a'], glow:'#7dffc8', land:['#24485f','#12293c','#07131f'], col:['#fff','#dcefff'], kind:'snow', n:150, orb:[.78,.14,22], aurora:1, trees:1, lights:1 },
+  newyear:   { sky:['#04041a','#141040','#3a1f55'], glow:'#ffd36b', land:['#1b1645','#100d30','#07061a'], col:['#f5c542','#ff7ab8','#6fd6ff','#b79cff'], kind:'fire', n:40, lights:1, city:1 },
+  halloween: { sky:['#0b0414','#2a0e38','#6b2a2a'], glow:'#ff8a1f', land:['#2c1233','#190a22','#08030c'], col:['#ffb04a','#c58bff'], kind:'mote', n:45, orb:[.72,.18,46], fog:1, trees:1 },
+  autumn:    { sky:['#1a0d12','#5a2418','#c9682a'], glow:'#ffc267', land:['#6e2e17','#40190f','#1a0a07'], col:['#ff8a2a','#d9480f','#ffbf3a','#a8340c'], kind:'leaf', n:34, orb:[.3,.3,34], rays:1, fog:1, trees:1 },
+  valentine: { sky:['#1c0716','#571436','#b83b6c'], glow:'#ff8fb8', land:['#78204c','#4a1232','#1e0614'], col:['#ff5c95','#ffb3cf','#e0245e'], kind:'heart', n:30, orb:[.5,.22,26], fog:1 },
+  stpatrick: { sky:['#03130d','#0c3b25','#3d8050'], glow:'#ffe27a', land:['#1f603a','#103d25','#051a0f'], col:['#ffe27a','#8dffac'], kind:'mote', n:60, rays:1, fog:1, orb:[.8,.2,24] },
+  easter:    { sky:['#2b2350','#7a5a8c','#e8a48c'], glow:'#fff0b0', land:['#6b8a78','#44685a','#1f3a30'], col:['#ffc2dd','#fff','#ffe6a0'], kind:'petal', n:40, orb:[.7,.24,32], rays:1 }
+};
+let c, x, key, T, w, h, raf = 0, last = 0, t = 0, parts = [], stars = [], ridges = [], rockets = [], sparks = [], next = .5, glowDot = {};
+
+const css = document.createElement('style');
+css.textContent = `#sp-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.start-screen #sp-canvas{position:absolute;z-index:1}
+html[data-season] :is(#theme-deco-back,#theme-deco-front,#theme-fx,#theme-chars,.start-scene,.start-top,.start-parts){display:none!important}`;
+document.head.appendChild(css);
+
+const dot = col => glowDot[col] ||= (() => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), r = g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0, col); r.addColorStop(.25, col); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0,0,64,64); return s; })();
+const glow = (px, py, r, col, a) => { x.globalAlpha = a; x.drawImage(dot(col), px - r, py - r, r*2, r*2); x.globalAlpha = 1; };
+
+function build(){
+  const d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth || innerWidth; h = c.clientHeight || innerHeight;
+  c.width = w*d; c.height = h*d; x.setTransform(d,0,0,d,0,0);
+  stars = Array.from({length:90}, () => ({ x:rnd(0,w), y:rnd(0,h*.55), r:rnd(.3,1.4), p:rnd(0,TAU) }));
+  ridges = [.68,.76,.86].map((base, i) => {
+    const pts = [], step = T.city ? 22 + i*8 : 14;
+    for (let px = 0; px <= w + step; px += step) pts.push([px, h*base + (T.city ? -rnd(0,90 - i*20) : Math.sin(px*.011 + i*2.4)*24 + Math.sin(px*.027 + i)*9)]);
+    const trees = T.trees && i ? pts.filter(() => Math.random() < .5).map(([a,b]) => [a, b, rnd(16,30)*i]) : [];
+    const lamps = T.lights ? pts.filter(() => Math.random() < (T.city ? .9 : .3)).map(([a,b]) => [a + rnd(3,12), b + rnd(8,45), rnd(0,TAU)]) : [];
+    return { pts, trees, lamps };
+  });
+  parts = T.kind === 'fire' ? [] : Array.from({length:T.n}, (_, i) => { const z = Math.pow(Math.random(), 1.6);
+    return { x:rnd(0,w), y:rnd(0,h), z, p:rnd(0,TAU), col:T.col[i % T.col.length] }; });
+  rockets = []; sparks = [];
+}
+
+function land(r, i){
+  const col = T.land[i];
+  x.fillStyle = col; x.beginPath(); x.moveTo(0,h);
+  r.pts.forEach(([a,b], j) => { if (T.city){ x.lineTo(a,b); x.lineTo((r.pts[j+1]||[w])[0], b); } else x.lineTo(a,b); });
+  x.lineTo(w,h); x.fill();
+  r.trees.forEach(([a,b,s]) => {
+    if (key === 'christmas') for (let k = 0; k < 3; k++){ const y = b - s*.55*k; x.beginPath(); x.moveTo(a, y - s); x.lineTo(a - s*(.5 - k*.1), y + 4); x.lineTo(a + s*(.5 - k*.1), y + 4); x.fill(); }
+    else { x.fillRect(a-1.5, b - s, 3, s + 4); x.strokeStyle = col; x.lineWidth = 1.5;
+      if (key === 'halloween') [-1,1,-1].forEach((m,k) => { x.beginPath(); x.moveTo(a, b - s*(.4 + k*.25)); x.quadraticCurveTo(a + m*s*.3, b - s*(.5 + k*.25), a + m*s*.45, b - s*(.8 + k*.25)); x.stroke(); });
+      else { x.beginPath(); x.ellipse(a, b - s, s*.45, s*.6, 0, 0, TAU); x.fill(); } }
+  });
+  r.lamps.forEach(([a,b,p]) => { const f = .65 + .35*Math.sin(t*1.7 + p); glow(a, b, 8, '#ffcf6b', f*.55); x.fillStyle = '#ffe9a8'; x.fillRect(a-1, b-1.5, 2, 3); });
+}
+
+function shape(k, s){
+  x.beginPath();
+  if (k === 'heart'){ x.moveTo(0,s*.8); x.bezierCurveTo(-s*1.6,-s*.2,-s*.6,-s*1.3,0,-s*.4); x.bezierCurveTo(s*.6,-s*1.3,s*1.6,-s*.2,0,s*.8); }
+  else if (k === 'leaf'){ x.moveTo(0,-s); x.quadraticCurveTo(s,-s*.2,0,s); x.quadraticCurveTo(-s,-s*.2,0,-s); }
+  else x.ellipse(0,0,s*.55,s,0,0,TAU);
+  x.fill();
+  if (k === 'leaf'){ x.strokeStyle = 'rgba(60,20,5,.55)'; x.lineWidth = .8; x.beginPath(); x.moveTo(0,-s*.8); x.lineTo(0,s*1.35); x.stroke(); }
+}
+
+function fireworks(dt){
+  if ((next -= dt) < 0){ next = rnd(.5,1.5); rockets.push({ x:rnd(w*.1,w*.9), y:h*.7, top:rnd(h*.1,h*.4), col:T.col[Math.floor(rnd(0,4))] }); }
+  x.globalCompositeOperation = 'lighter';
+  rockets = rockets.filter(r => { r.y -= 320*dt; glow(r.x, r.y, 5, r.col, 1); if (r.y > r.top) return true;
+    for (let i = 0; i < 70; i++){ const a = rnd(0,TAU), v = Math.sqrt(Math.random())*150; sparks.push({ x:r.x, y:r.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, col:r.col }); }
+    return false; });
+  sparks = sparks.filter(p => { p.life -= dt*.6; p.vx *= .98; p.vy = p.vy*.98 + 45*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+    if (p.life > 0) glow(p.x, p.y, 1.5 + p.life*3, p.col, p.life); return p.life > 0; });
+  x.globalCompositeOperation = 'source-over';
+}
+
+function frame(dt){
+  t += dt;
+  const sky = x.createLinearGradient(0,0,0,h*.85); T.sky.forEach((col,i) => sky.addColorStop(i/2, col));
+  x.fillStyle = sky; x.fillRect(0,0,w,h);
+  stars.forEach(s => { x.globalAlpha = .25 + .5*Math.abs(Math.sin(t*.8 + s.p)); x.fillStyle = '#fff'; x.fillRect(s.x, s.y, s.r, s.r); }); x.globalAlpha = 1;
+  if (T.aurora){ x.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 3; k++) for (let px = 0; px < w; px += 9) glow(px, h*(.2 + k*.05) + Math.sin(px*.012 + t*.25 + k*2)*40, 26 + 16*Math.sin(px*.03 - t*.4 + k), ['#2cffb0','#3ab8ff','#8b6bff'][k], .045);
+    x.globalCompositeOperation = 'source-over'; }
+  if (T.orb){ const [ox,oy,or] = T.orb; glow(w*ox, h*oy, or*5, T.glow, .35 + .05*Math.sin(t)); x.fillStyle = '#fff3d6'; x.beginPath(); x.arc(w*ox, h*oy, or, 0, TAU); x.fill(); }
+  if (T.rays && T.orb){ x.save(); x.translate(w*T.orb[0], h*T.orb[1]); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++){ const a = .4 + i*.45 + Math.sin(t*.15 + i)*.12; x.fillStyle = T.glow; x.globalAlpha = .035; x.beginPath(); x.moveTo(0,0);
+      x.lineTo(Math.cos(a)*h, Math.sin(a)*h); x.lineTo(Math.cos(a+.14)*h, Math.sin(a+.14)*h); x.fill(); } x.restore(); }
+  if (T.kind === 'fire') fireworks(dt);
+  ridges.forEach((r,i) => { land(r,i); if (T.fog && i < 2) for (let k = 0; k < 4; k++) glow((k*w/3 + t*(8 + i*7)) % (w + 300) - 150, h*(.74 + i*.09), 130, T.glow, .09); });
+  parts.forEach(p => {
+    const s = 2 + p.z*9, up = T.kind === 'heart' || T.kind === 'mote';
+    p.y += (up ? -1 : 1)*(12 + p.z*55)*dt; p.x += (Math.sin(t*.7 + p.p)*(8 + p.z*20) + Math.sin(t*.13)*14)*dt;
+    if (p.y > h + 20) p.y = -20; if (p.y < -20) p.y = h + 20; p.x = (p.x + w) % w;
+    if (T.kind === 'snow') glow(p.x, p.y, s*.7, p.col, p.z > .85 ? .45 : .9);
+    else if (T.kind === 'mote') glow(p.x, p.y, s, p.col, .3 + .6*Math.abs(Math.sin(t + p.p)));
+    else { x.save(); x.translate(p.x,p.y); x.rotate(Math.sin(t + p.p)*.9); x.scale(.25 + .75*Math.abs(Math.cos(t*1.3 + p.p)), 1); x.globalAlpha = .45 + p.z*.55; x.fillStyle = p.col; shape(T.kind, s); x.restore(); }
+  });
+  // soften behind text so the app stays readable
+  const veil = x.createLinearGradient(0,0,0,h); veil.addColorStop(0,'rgba(0,0,0,.1)'); veil.addColorStop(.5,'rgba(0,0,0,.28)'); veil.addColorStop(1,'rgba(0,0,0,.2)');
+  x.fillStyle = veil; x.fillRect(0,0,w,h);
+}
+
+const still = () => R.dataset.fx === 'static' || !!document.querySelector('.reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){ raf = requestAnimationFrame(loop); if (now - last < 32) return; const dt = Math.min(.05, (now - last)/1000); last = now; frame(dt * (R.dataset.fx === 'gentle' ? .5 : 1)); }
+function sync(){
+  const k = R.dataset.season, host = document.querySelector('.start-screen.seasonal') || document.body;
+  if (!S[k]){ cancelAnimationFrame(raf); c?.remove(); c = key = null; return; }
+  const mode = k + still() + R.dataset.fx;
+  if (c && c.parentNode === host && mode === key) return;
+  cancelAnimationFrame(raf);
+  if (!c){ c = document.createElement('canvas'); c.id = 'sp-canvas'; c.setAttribute('aria-hidden','true'); x = c.getContext('2d'); }
+  host.prepend(c); key = k; T = S[k]; build(); frame(0); key = mode;
+  if (!still()) raf = requestAnimationFrame(loop);
+}
+// land() and trees check the season name, so read it from the page
+const draw = land; land = (r,i) => { const m = key; key = R.dataset.season; draw(r,i); key = m; };
+let queued = 0; const later = () => queued ||= requestAnimationFrame(() => { queued = 0; sync(); });
+new MutationObserver(later).observe(R, { subtree:true, childList:true, attributes:true, attributeFilter:['data-season','data-fx','class'] });
+addEventListener('resize', () => { if (c){ key = null; later(); } });
+later();
+})();

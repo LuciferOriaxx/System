@@ -2229,7 +2229,8 @@ function focusDur(mode){ const s = state.focusSettings; return (mode==='focus'?s
 function setFocusMode(mode){ if (focusTimer.running) return; focusTimer.mode = mode; focusTimer.duration = focusDur(mode); focusTimer.remaining = focusTimer.duration; render(); }
 function startTimer(){
   if (focusTimer.running) return;
-  if (!focusTimer.startedAt) focusTimer.startedAt = Date.now();
+  // count from the time left, so paused time isn't taken off
+  focusTimer.startedAt = Date.now() - (focusTimer.duration - focusTimer.remaining) * 1000;
   focusTimer.running = true;
   focusTimer.intervalId = setInterval(tickTimer, 250);
   render();
@@ -2264,18 +2265,29 @@ function updateMiniTimer(){
     el.innerHTML = `<span class="dot"></span>${focusTimer.mode==='focus'?'Focus':focusTimer.mode==='short'?'Break':'Long break'} · ${fmtTime(focusTimer.remaining)}`;
   } else el.classList.add('hide');
 }
+// one shared audio context, unlocked by a tap: phones block sound started by a timer
+let audioCtx = null;
+function unlockAudio(){
+  try {
+    if (!audioCtx || audioCtx.state === 'closed') audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== 'running'){
+      audioCtx.resume().catch(() => {});
+      const s = audioCtx.createBufferSource(); s.buffer = audioCtx.createBuffer(1, 1, 22050); s.connect(audioCtx.destination); s.start(0);
+    }
+  } catch(e){}
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, true));
 function beep(){
   if (!state.focusSettings.soundOn) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [880, 660, 880].forEach((f, i) => {
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.connect(g); g.connect(ctx.destination); osc.frequency.value = f;
-      const t0 = ctx.currentTime + i * 0.25;
-      g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
-      osc.start(t0); osc.stop(t0 + 0.3);
-    });
-  } catch(e){}
+  unlockAudio();
+  if (!audioCtx) return;
+  const play = () => [0, 0.9, 1.8].forEach(start => [880, 1175, 1568].forEach((f, i) => {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + start + i * 0.18;
+    osc.connect(g); g.connect(audioCtx.destination); osc.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+    osc.start(t0); osc.stop(t0 + 0.5);
+  }));
+  if (audioCtx.state === 'running') play(); else audioCtx.resume().then(play).catch(() => {});
 }
 function vibrate(){ if (!state.focusSettings.vibrateOn) return; try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){} }
 function completeFocusSession(){

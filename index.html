@@ -278,7 +278,7 @@ details[open]>summary::after{content:'−'}
 .start-screen.seasonal .start-ver{z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .reduce-motion #theme-deco-front,.reduce-motion .start-parts{display:none}
 .reduce-motion .tw,.reduce-motion .sway,.reduce-motion .pulse,.reduce-motion .bat,.reduce-motion .fw{animation:none!important;opacity:1}
-@media (prefers-reduced-motion:reduce){#theme-deco-front,.start-parts{display:none}.tw,.sway,.pulse,.bat,.fw{animation:none!important;opacity:1}}
+
 html[data-season] .card{border-color:color-mix(in srgb,var(--accent) 24%,var(--line))}
 #theme-deco-back{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .tb-sky{position:absolute;inset:0;opacity:.55}
@@ -342,10 +342,10 @@ html[data-season] .card{border-color:color-mix(in srgb,var(--accent) 24%,var(--l
 @keyframes rbwK{from{opacity:.72}to{opacity:1}}
 .ear{transform-box:fill-box;transform-origin:50% 100%;animation:earK 5s ease-in-out infinite}
 @keyframes earK{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-12deg)}96%{transform:rotate(5deg)}}
-html[data-fx="static"] #theme-deco-back *,.theme-thumb *{animation:none!important}
+html[data-fx="static"] #theme-deco-back *,html[data-fx="static"] .start-scene *,html[data-fx="static"] .start-top *,.theme-thumb *{animation:none!important}
 html[data-season] .card{background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .reduce-motion #theme-fx,.reduce-motion #theme-chars{display:none}
-@media (prefers-reduced-motion:reduce){#theme-fx,#theme-chars{display:none}}
+
 
 html[data-season] .primary{background:linear-gradient(135deg,var(--accent),var(--gold));color:#150c0a}
 html[data-season] h1{text-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -362,7 +362,7 @@ html[data-season="autumn"] .bar>i{background:linear-gradient(90deg,#c2410c,#ff9a
 @keyframes startUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion: reduce){html:not([data-fxforce]) *,html:not([data-fxforce]) *::before,html:not([data-fxforce]) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:900px){.wrap{max-width:760px}.modal{max-width:760px}}
 .lock-screen{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 .lock-dots{display:flex;gap:14px;height:18px}
@@ -793,11 +793,12 @@ function BUTTERFLY(a, b){ return `<svg viewBox="0 0 70 60" width="100%" height="
 const SEASON_ASSETS = {
   /* example: christmas: { scene: 'themes/christmas-scene.png', top: 'themes/christmas-top.png' } */
 };
+function deviceReducesMotion(){ try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } }
 function fxLevel(){
   const a = (typeof state !== 'undefined' && state && state.appearance) || {};
   if (a.motion === false) return 'static';
-  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'static'; } catch(e){}
-  return a.seasonfx === 'gentle' || a.seasonfx === 'static' ? a.seasonfx : 'full';
+  if (a.seasonfx === 'full' || a.seasonfx === 'gentle' || a.seasonfx === 'static') return a.seasonfx;
+  return deviceReducesMotion() ? 'static' : 'full';
 }
 
 /* --- canvas particle engine (snow, leaves, hearts, confetti, petals, clovers, embers) --- */
@@ -935,10 +936,11 @@ function renderDeco(){
   ['theme-deco-back', 'theme-deco-front'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
   fxStop(); charsStop();
   const root = document.documentElement;
-  if (!def || !document.body){ root.removeAttribute('data-season'); root.removeAttribute('data-fx'); return; }
+  if (!def || !document.body){ root.removeAttribute('data-season'); root.removeAttribute('data-fx'); root.removeAttribute('data-fxforce'); return; }
   window.__stripN = Math.round(window.innerWidth / 420);
   const lvl = fxLevel();
   root.setAttribute('data-season', key); root.setAttribute('data-fx', lvl);
+  if (deviceReducesMotion() && lvl !== 'static') root.setAttribute('data-fxforce', '1'); else root.removeAttribute('data-fxforce');
   const back = document.createElement('div'); back.id = 'theme-deco-back';
   back.innerHTML = `<div class="tb-sky" style="background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})"></div><div class="tb-top">${seasonTopHtml(key)}</div><div class="tb-scene">${seasonSceneHtml(key)}</div>`;
   document.body.appendChild(back);
@@ -5224,8 +5226,9 @@ function viewAppearanceSub(){
       ${seasonNote}</div>
     <div class="theme-picker">${seasonal}</div>
     <h2>Seasonal effects</h2>
-    ${seg('seasonfx', [['full', 'Full'], ['gentle', 'Gentle'], ['static', 'Static']], a.seasonfx || 'full')}
-    <p class="small dim" style="margin-top:6px">Full adds falling snow, leaves or hearts and characters that pass by now and then. Gentle keeps only the falling effect. Static shows the scenery without any movement. Turning Animations off also makes everything static.</p>
+    ${seg('seasonfx', [['auto', 'Auto'], ['full', 'Full'], ['gentle', 'Gentle'], ['static', 'Static']], a.seasonfx || 'auto')}
+    ${deviceReducesMotion() && !a.seasonfx ? '<div class="small" style="margin-top:8px;color:var(--accent)">Your device has Reduce Motion turned on, so Auto shows still scenery. Choose Full or Gentle to play the effects anyway.</div>' : ''}
+    <p class="small dim" style="margin-top:6px">Auto follows your device\u2019s Reduce Motion setting. Full adds falling snow, leaves or hearts and characters that pass by now and then. Gentle keeps only the falling effect. Static shows the scenery without any movement. Turning Animations off above also makes everything static.</p>
     <h2>Accent colour</h2>${accents}
     <h2>Text colour</h2>${texts}
     <h2>Font style</h2>${fonts}
@@ -6589,6 +6592,7 @@ document.addEventListener('click', function(e){
       const raw = apBtn.getAttribute('data-ap'); const k = raw.slice(0, raw.indexOf('|')); let v = raw.slice(raw.indexOf('|') + 1);
       if (k === 'size' || k === 'radius') v = +v;
       else if (k === 'emojis' || k === 'motion' || k === 'splash' || k === 'seasonal') v = (v === 'true');
+      if (k === 'seasonfx' && v === 'auto'){ const na = Object.assign({}, state.appearance || {}); delete na.seasonfx; state.appearance = na; applyTheme(state.theme || 'default'); save(); return; }
       apSet(k, v); return;
     }
     if (el.closest('[data-ap-reset]')){ if (confirm('Reset appearance to defaults?')) apReset(); return; }

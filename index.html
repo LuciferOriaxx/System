@@ -252,6 +252,47 @@ details[open]>summary::after{content:'−'}
 .start-btn{width:100%;margin-top:32px;min-height:50px;font-size:15px;letter-spacing:.2em;text-transform:uppercase}
 .start-alt{width:100%;margin-top:10px}
 .start-ver{position:absolute;bottom:20px}
+.theme-thumb{width:86px;height:50px;border-radius:8px;flex:0 0 auto;position:relative;overflow:hidden;border:1px solid var(--line)}
+#theme-deco-back{position:fixed;top:0;left:0;right:0;height:92px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#theme-deco-front{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.tp{position:absolute;top:0;left:var(--x);animation:tpFall var(--d) linear var(--dl) infinite;will-change:transform}
+.tp i{display:block;animation:tpSway var(--s) ease-in-out infinite alternate}
+.tp.rise{top:auto;bottom:0;animation-name:tpRise}
+@keyframes tpFall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translate3d(var(--sw),104vh,0) rotate(var(--rot));opacity:0}}
+@keyframes tpRise{0%{transform:translate3d(0,8vh,0) rotate(0);opacity:0}12%{opacity:.9}85%{opacity:.9}100%{transform:translate3d(var(--sw),-104vh,0) rotate(var(--rot));opacity:0}}
+@keyframes tpSway{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+.tw{animation:twk 2.4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.35}}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:swayK 3.2s ease-in-out infinite alternate}
+@keyframes swayK{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.pulse{transform-box:fill-box;transform-origin:50% 50%;animation:pulseK 2.4s ease-in-out infinite}
+@keyframes pulseK{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.bat{animation:batFly 18s linear infinite}
+@keyframes batFly{0%{transform:translate(-40px,0)}50%{transform:translate(220px,-12px)}100%{transform:translate(450px,4px)}}
+.fw{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:fwK 3.4s ease-out infinite}
+@keyframes fwK{0%{transform:scale(.15);opacity:0}15%{opacity:1}65%{transform:scale(1);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+.start-top{position:absolute;top:0;left:0;right:0;height:92px;pointer-events:none}
+.start-scene{position:absolute;left:0;right:0;bottom:0;aspect-ratio:400/260;max-height:62%;pointer-events:none;overflow:hidden}
+.start-parts{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.start-screen.seasonal .start-inner{position:relative;z-index:2}
+.start-screen.seasonal .start-tag,.start-screen.seasonal .start-sub{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.start-screen.seasonal .start-ver{z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.reduce-motion #theme-deco-front,.reduce-motion .start-parts{display:none}
+.reduce-motion .tw,.reduce-motion .sway,.reduce-motion .pulse,.reduce-motion .bat,.reduce-motion .fw{animation:none!important;opacity:1}
+@media (prefers-reduced-motion:reduce){#theme-deco-front,.start-parts{display:none}.tw,.sway,.pulse,.bat,.fw{animation:none!important;opacity:1}}
+html[data-season] .card{border-color:color-mix(in srgb,var(--accent) 24%,var(--line))}
+html[data-season] .primary{background:linear-gradient(135deg,var(--accent),var(--gold));color:#150c0a}
+html[data-season] h1{text-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+html[data-season] nav{border-top-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+html[data-season="christmas"] .bar>i{background:repeating-linear-gradient(45deg,#ff5a5f 0 8px,#f7f3e8 8px 16px)}
+html[data-season="newyear"] .bar>i{background:linear-gradient(90deg,#f5c542,#fff3b0,#f5c542);background-size:200% 100%;animation:shimmerK 2.6s linear infinite}
+@keyframes shimmerK{to{background-position:-200% 0}}
+html[data-season="valentine"] .bar>i{background:linear-gradient(90deg,#ff3d7f,#ff9fcf)}
+html[data-season="stpatrick"] .bar>i{background:linear-gradient(90deg,#3fd86b,#ffd23f)}
+html[data-season="easter"] .bar>i{background:linear-gradient(90deg,#ff9fcf,#ffe28a,#9ff0c4,#a9c8ff)}
+html[data-season="halloween"] .bar>i{background:linear-gradient(90deg,#ff8a1f,#b46bff)}
+html[data-season="autumn"] .bar>i{background:linear-gradient(90deg,#c2410c,#ff9a3c,#ffd166)}
+
 @keyframes startUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -420,7 +461,7 @@ const THEMES = {
     txt:'#f0e8ff', dim:'#8278a0',
     accent:'#ff4dff', gold:'#ffe44d', danger:'#ff3355', ok:'#33ff99', violet:'#bf80ff' }
 };
-function applyTheme(themeKey){
+function applyThemeRaw(themeKey){
   const t = THEMES[themeKey] || THEMES.default;
   const root = document.documentElement.style;
   root.setProperty('--bg', t.bg);
@@ -438,6 +479,206 @@ function applyTheme(themeKey){
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t.bg);
   if (typeof applyAppearance === 'function' && typeof state !== 'undefined') applyAppearance();
+}
+
+
+/* ═══ SEASONAL THEMES ═══ */
+const SEASON_DEFS = {
+  christmas: { name:'Christmas', desc:'Snowy hills and twinkling lights', dates:'Dec 1\u201328', win:[[12,1,12,28]], particle:'snow',
+    sky:['#06121f','#18394d'], pal:{ bg:'#0a1913', panel:'#11261c', line:'#24432f', btn:'#173226', input:'#0a1913', txt:'#f3ecd9', dim:'#9db8a5', accent:'#ff5a5f', gold:'#ffd166', danger:'#ff8a65', ok:'#5be08a', violet:'#c8a2ff' } },
+  newyear: { name:'New Year', desc:'Fireworks over the city', dates:'Dec 29 \u2013 Jan 3', win:[[12,29,1,3]], particle:'confetti',
+    sky:['#05061a','#1b1f55'], pal:{ bg:'#090a1a', panel:'#12142b', line:'#25284d', btn:'#191c3a', input:'#090a1a', txt:'#f1efff', dim:'#8f93c4', accent:'#f5c542', gold:'#ffe08a', danger:'#ff6b81', ok:'#5ef2b0', violet:'#b79cff' } },
+  valentine: { name:'Valentine\u2019s', desc:'Soft pinks and floating hearts', dates:'Feb 7\u201314', win:[[2,7,2,14]], particle:'hearts',
+    sky:['#1d0a18','#5a1f45'], pal:{ bg:'#1b0b14', panel:'#2a1220', line:'#47203a', btn:'#34172a', input:'#1b0b14', txt:'#ffe8f0', dim:'#c898ad', accent:'#ff6fa5', gold:'#ffcf8b', danger:'#ff5c7a', ok:'#8be8b4', violet:'#d6a2ff' } },
+  stpatrick: { name:'St Patrick\u2019s', desc:'Rainbow, clovers and a pot of gold', dates:'Mar 10\u201317', win:[[3,10,3,17]], particle:'clover',
+    sky:['#06150d','#144c2b'], pal:{ bg:'#07140c', panel:'#0d2013', line:'#1c3d27', btn:'#12291a', input:'#07140c', txt:'#e8f6e8', dim:'#84ac8e', accent:'#3fd86b', gold:'#ffd23f', danger:'#ff6b6b', ok:'#7ef0a1', violet:'#b08cff' } },
+  easter: { name:'Easter', desc:'Pastel eggs, tulips and a bunny', dates:'The week of Easter', win:[], particle:'petal',
+    sky:['#1b1630','#4b3f7c'], pal:{ bg:'#16121f', panel:'#211b31', line:'#372f50', btn:'#2b2540', input:'#16121f', txt:'#f5f0fd', dim:'#aaa2c6', accent:'#ff9fcf', gold:'#ffe28a', danger:'#ff8aa0', ok:'#9ff0c4', violet:'#c5b3ff' } },
+  halloween: { name:'Halloween', desc:'Haunted house under a full moon', dates:'Oct 18 \u2013 Nov 1', win:[[10,18,11,1]], particle:'ember',
+    sky:['#080410','#2c1243'], pal:{ bg:'#0d0710', panel:'#1a0f1f', line:'#351d3d', btn:'#251429', input:'#0d0710', txt:'#f4e8da', dim:'#a891b1', accent:'#ff8a1f', gold:'#ffc14d', danger:'#ff4d4d', ok:'#8be04a', violet:'#b46bff' } },
+  autumn: { name:'Autumn', desc:'Falling leaves and warm light', dates:'Sep 22 \u2013 Oct 17, Nov 2\u201330', win:[[9,22,10,17],[11,2,11,30]], particle:'leaf',
+    sky:['#140a06','#5b2b13'], pal:{ bg:'#160d08', panel:'#22140d', line:'#3e2619', btn:'#2d1b12', input:'#160d08', txt:'#f5e5d3', dim:'#b39679', accent:'#ff9a3c', gold:'#ffd166', danger:'#ff6b57', ok:'#a8d86a', violet:'#d49cff' } }
+};
+Object.keys(SEASON_DEFS).forEach(k => { const s = SEASON_DEFS[k]; THEMES[k] = Object.assign({ name:s.name, desc:s.desc, season:true }, s.pal); });
+
+function easterDate(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+function activeSeason(dateStr){
+  const ds = dateStr || today();
+  const y = +ds.slice(0, 4), m = +ds.slice(5, 7), d = +ds.slice(8, 10);
+  const here = m * 100 + d;
+  const ed = easterDate(y), es = new Date(y, ed.getMonth(), ed.getDate() - 7), ee = new Date(y, ed.getMonth(), ed.getDate() + 1);
+  const cur = new Date(y, m - 1, d);
+  if (cur >= es && cur <= ee) return { key:'easter', year:y };
+  const keys = Object.keys(SEASON_DEFS);
+  for (const k of keys){
+    for (const w of SEASON_DEFS[k].win){
+      const a = w[0] * 100 + w[1], b = w[2] * 100 + w[3];
+      if (a <= b){ if (here >= a && here <= b) return { key:k, year:y }; }
+      else if (here >= a) return { key:k, year:y };
+      else if (here <= b) return { key:k, year:y - 1 };
+    }
+  }
+  return null;
+}
+function effectiveThemeKey(){
+  const pinned = state.theme || 'default';
+  if (((state.appearance || {}).seasonal) === false) return pinned;
+  if (THEMES[pinned] && THEMES[pinned].season) return pinned;
+  const s = activeSeason();
+  if (!s) return pinned;
+  if ((state.seasonOpt || {})[s.key + '-' + s.year]) return pinned;
+  return s.key;
+}
+
+/* --- art helpers --- */
+const sv = (vb, inner, par) => `<svg viewBox="${vb}" preserveAspectRatio="${par || 'xMidYMin slice'}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${inner}</svg>`;
+const heartP = (cx, cy, s) => `M${cx} ${cy + 5 * s}C${cx - 8 * s} ${cy - 1 * s} ${cx - 6 * s} ${cy - 7 * s} ${cx} ${cy - 3 * s}C${cx + 6 * s} ${cy - 7 * s} ${cx + 8 * s} ${cy - 1 * s} ${cx} ${cy + 5 * s}Z`;
+const heart = (cx, cy, s, f, x) => `<path d="${heartP(cx, cy, s)}" fill="${f}" ${x || ''}/>`;
+const spark = (cx, cy, s, f, x) => `<path d="M${cx} ${cy - 6 * s}L${cx + 1.6 * s} ${cy - 1.6 * s}L${cx + 6 * s} ${cy}L${cx + 1.6 * s} ${cy + 1.6 * s}L${cx} ${cy + 6 * s}L${cx - 1.6 * s} ${cy + 1.6 * s}L${cx - 6 * s} ${cy}L${cx - 1.6 * s} ${cy - 1.6 * s}Z" fill="${f}" ${x || ''}/>`;
+const leafP = 'M0 -8L2.5 -3L7 -4L4 1L6 5L1.5 4L0 9L-1.5 4L-6 5L-4 1L-7 -4L-2.5 -3Z';
+const tw = (i, d) => `class="tw" style="animation-delay:${((i * 0.37) % (d || 2.4)).toFixed(2)}s"`;
+const HILLS = (a, b, c) => `<path d="M0 168Q90 118 200 156T400 138V260H0Z" fill="${a}"/><path d="M0 200Q120 158 230 192T400 178V260H0Z" fill="${b}"/><path d="M0 232Q100 206 220 226T400 216V260H0Z" fill="${c}"/>`;
+const pine = (x, y, s, f, snow) => `<rect x="${x - 2.5 * s}" y="${y + 10 * s}" width="${5 * s}" height="${8 * s}" fill="#4a2f1f"/><polygon points="${x},${y - 40 * s} ${x - 12 * s},${y - 16 * s} ${x + 12 * s},${y - 16 * s}" fill="${f}"/><polygon points="${x},${y - 30 * s} ${x - 16 * s},${y - 4 * s} ${x + 16 * s},${y - 4 * s}" fill="${f}"/><polygon points="${x},${y - 18 * s} ${x - 20 * s},${y + 12 * s} ${x + 20 * s},${y + 12 * s}" fill="${f}"/>${snow ? `<polygon points="${x},${y - 40 * s} ${x - 5 * s},${y - 31 * s} ${x + 5 * s},${y - 31 * s}" fill="#fff" opacity=".9"/>` : ''}`;
+const pumpkin = (x, y, s, glow) => `<ellipse cx="${x}" cy="${y}" rx="${15 * s}" ry="${11 * s}" fill="#ff7a00"/><ellipse cx="${x - 7 * s}" cy="${y}" rx="${6 * s}" ry="${11 * s}" fill="#e56500"/><ellipse cx="${x + 7 * s}" cy="${y}" rx="${6 * s}" ry="${11 * s}" fill="#e56500"/><ellipse cx="${x}" cy="${y}" rx="${6 * s}" ry="${11 * s}" fill="#ff8f1f"/><rect x="${x - 1.8 * s}" y="${y - 15 * s}" width="${3.6 * s}" height="${6 * s}" rx="1" fill="#3d6b1f"/>${glow ? `<polygon points="${x - 8 * s},${y - 3 * s} ${x - 3 * s},${y - 3 * s} ${x - 5.5 * s},${y - 8 * s}" fill="#ffe08a"/><polygon points="${x + 3 * s},${y - 3 * s} ${x + 8 * s},${y - 3 * s} ${x + 5.5 * s},${y - 8 * s}" fill="#ffe08a"/><path d="M${x - 8 * s} ${y + 3 * s}L${x - 4 * s} ${y + 7 * s}L${x} ${y + 3 * s}L${x + 4 * s} ${y + 7 * s}L${x + 8 * s} ${y + 3 * s}L${x + 6 * s} ${y + 8 * s}L${x - 6 * s} ${y + 8 * s}Z" fill="#ffe08a"/>` : ''}`;
+const egg = (x, y, s, c) => `<ellipse cx="${x}" cy="${y}" rx="${5 * s}" ry="${7 * s}" fill="${c}"/><path d="M${x - 5 * s} ${y}L${x - 2.5 * s} ${y - 2 * s}L${x} ${y}L${x + 2.5 * s} ${y - 2 * s}L${x + 5 * s} ${y}" stroke="#fff" stroke-width="${1.2 * s}" fill="none" opacity=".85"/><circle cx="${x - 2 * s}" cy="${y + 3.5 * s}" r="${0.9 * s}" fill="#fff" opacity=".8"/><circle cx="${x + 2 * s}" cy="${y + 3.5 * s}" r="${0.9 * s}" fill="#fff" opacity=".8"/>`;
+const tulip = (x, y, c) => `<path d="M${x} ${y}V${y + 22}" stroke="#3aa05a" stroke-width="2"/><path d="M${x} ${y + 18}Q${x + 8} ${y + 12} ${x + 7} ${y + 8}" stroke="#3aa05a" stroke-width="2" fill="none"/><path d="M${x - 6} ${y - 8}Q${x - 7} ${y + 4} ${x} ${y + 5}Q${x + 7} ${y + 4} ${x + 6} ${y - 8}L${x + 3} ${y - 3}L${x} ${y - 9}L${x - 3} ${y - 3}Z" fill="${c}"/>`;
+const clover = (x, y, s, f) => `<g fill="${f}"><circle cx="${x - 2.4 * s}" cy="${y}" r="${2.6 * s}"/><circle cx="${x + 2.4 * s}" cy="${y}" r="${2.6 * s}"/><circle cx="${x}" cy="${y - 2.4 * s}" r="${2.6 * s}"/><circle cx="${x}" cy="${y + 2.4 * s}" r="${2.6 * s}"/></g><path d="M${x} ${y}Q${x + 3 * s} ${y + 8 * s} ${x + 6 * s} ${y + 9 * s}" stroke="${f}" stroke-width="${1.2 * s}" fill="none"/>`;
+const batP = 'M0 0C-5 -6 -13 -5 -17 2C-12 0 -9 1 -7 5C-5 1 -2 1 0 4C2 1 5 1 7 5C9 1 12 0 17 2C13 -5 5 -6 0 0Z';
+const burst = (x, y, r, c, delay) => { let ln = ''; for (let i = 0; i < 14; i++){ const a = i * Math.PI * 2 / 14, c1 = Math.cos(a), s1 = Math.sin(a); ln += `<line x1="${(x + c1 * r * .3).toFixed(1)}" y1="${(y + s1 * r * .3).toFixed(1)}" x2="${(x + c1 * r).toFixed(1)}" y2="${(y + s1 * r).toFixed(1)}"/><circle cx="${(x + c1 * r * 1.08).toFixed(1)}" cy="${(y + s1 * r * 1.08).toFixed(1)}" r="1.6" fill="${c}" stroke="none"/>`; } return `<g class="fw" style="animation-delay:${delay}s" stroke="${c}" stroke-width="1.8" stroke-linecap="round">${ln}</g>`; };
+
+/* --- top banners (viewBox 0 0 400 90) --- */
+const SEASON_TOP = {
+  christmas: () => { let b = ''; const cols = ['#ff4d4d', '#ffd166', '#4dd68a', '#5cc8ff', '#ff4d4d', '#ffd166']; let n = 0;
+    for (let s = 0; s < 5; s++){ [[20, 18], [40, 23], [60, 18]].forEach(([dx, y]) => { const x = s * 80 + dx, c = cols[n % cols.length]; b += `<g ${tw(n)}><circle cx="${x}" cy="${y + 7}" r="9" fill="${c}" opacity=".22"/><rect x="${x - 1.8}" y="${y - 1}" width="3.6" height="4" fill="#2c3d33"/><ellipse cx="${x}" cy="${y + 7}" rx="3.4" ry="4.8" fill="${c}"/></g>`; n++; }); }
+    return `<path d="M0 6Q40 38 80 6Q120 38 160 6Q200 38 240 6Q280 38 320 6Q360 38 400 6" stroke="#2c3d33" stroke-width="1.6" fill="none"/>${b}`; },
+  newyear: () => { const cs = ['#f5c542', '#ff7ab8', '#6fd6ff', '#c8c8ff', '#f5c542', '#ff7ab8', '#6fd6ff']; let s = '';
+    cs.forEach((c, i) => { const x = 30 + i * 56; s += `<path d="M${x} 0q10 14 0 28t0 28t0 20" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85" class="sway" style="animation-delay:${i * .4}s"/>`; });
+    for (let i = 0; i < 9; i++) s += `<g ${tw(i, 3)}>${spark(18 + i * 45, 20 + (i * 23) % 50, .8 + (i % 3) * .25, i % 2 ? '#ffe08a' : '#fff')}</g>`; return s; },
+  valentine: () => { let s = ''; [[40, 34, 2], [95, 52, 2.6], [150, 28, 1.8], [210, 60, 3], [265, 36, 2.2], [320, 56, 2.5], [372, 30, 2]].forEach(([x, y, k], i) => { s += `<g class="sway" style="animation-delay:${i * .5}s"><line x1="${x}" y1="0" x2="${x}" y2="${y - 4 * k}" stroke="#ffb3cf" stroke-width="1" opacity=".7"/>${heart(x, y, k, i % 2 ? '#ff6fa5' : '#ff3d7f')}</g>`; }); return s; },
+  stpatrick: () => { const cs = ['#ff5555', '#ff9933', '#ffdd44', '#44cc66', '#44a8ff', '#9966ff']; let s = '';
+    cs.forEach((c, i) => { s += `<circle cx="392" cy="-6" r="${78 - i * 6}" fill="none" stroke="${c}" stroke-width="6" opacity=".85"/>`; });
+    s += '<ellipse cx="312" cy="76" rx="26" ry="9" fill="#fff" opacity=".85"/><ellipse cx="330" cy="70" rx="20" ry="9" fill="#fff" opacity=".85"/>';
+    s += '<path d="M0 8Q60 34 120 10T240 12" stroke="#2c5a3a" stroke-width="1.4" fill="none"/>';
+    [[30, 24], [75, 28], [120, 20], [165, 22], [210, 16]].forEach(([x, y], i) => { s += `<g class="sway" style="animation-delay:${i * .4}s">${clover(x, y, 1.5, '#3fd86b')}</g>`; }); return s; },
+  easter: () => { const cs = ['#ff9fcf', '#9ff0c4', '#ffe28a', '#a9c8ff', '#d9b3ff', '#ffb38a']; let s = '';
+    [[36, 40], [100, 58], [165, 36], [230, 62], [295, 42], [358, 56]].forEach(([x, y], i) => { s += `<g class="sway" style="animation-delay:${i * .45}s"><line x1="${x}" y1="0" x2="${x}" y2="${y - 9}" stroke="#d8c8ef" stroke-width="1" opacity=".7"/>${egg(x, y, 1.45, cs[i])}</g>`; }); return s; },
+  halloween: () => { let web = ''; [[80, 0], [76, 28], [60, 54], [34, 76], [0, 88]].forEach(([x, y]) => { web += `<line x1="0" y1="0" x2="${x}" y2="${y}"/>`; }); web += '<path d="M22 0Q20 18 0 22"/><path d="M44 0Q40 36 0 44"/><path d="M66 0Q60 52 0 66"/><path d="M84 0Q76 70 0 84"/>';
+    return `<g stroke="#cdb8e0" stroke-width=".9" fill="none" opacity=".55">${web}</g>
+      <g class="sway" style="animation-duration:3.6s"><line x1="150" y1="0" x2="150" y2="46" stroke="#cdb8e0" stroke-width=".8"/><ellipse cx="150" cy="53" rx="5.5" ry="6.2" fill="#1c0f24" stroke="#6b3c85" stroke-width=".8"/><circle cx="150" cy="46" r="3.2" fill="#1c0f24" stroke="#6b3c85" stroke-width=".8"/><path d="M144 51l-9 -5M144 55l-10 1M145 58l-8 6M156 51l9 -5M156 55l10 1M155 58l8 6" stroke="#6b3c85" stroke-width="1" fill="none"/><circle cx="148.6" cy="45.5" r=".8" fill="#ff5a5a"/><circle cx="151.4" cy="45.5" r=".8" fill="#ff5a5a"/></g>
+      <circle cx="352" cy="34" r="30" fill="#ffbd59" opacity=".14"/><circle cx="352" cy="34" r="21" fill="#ffd488"/><circle cx="345" cy="28" r="4" fill="#f0b765"/><circle cx="358" cy="40" r="3" fill="#f0b765"/><circle cx="360" cy="26" r="2" fill="#f0b765"/>
+      <g class="bat" style="animation-delay:-3s"><path d="${batP}" fill="#2b153a" stroke="#7b4a99" stroke-width=".7" transform="translate(0 28)"/></g><g class="bat" style="animation-delay:-11s;animation-duration:21s"><path d="${batP}" transform="translate(0 56) scale(.75)" fill="#2b153a" stroke="#7b4a99" stroke-width=".7"/></g>`; },
+  autumn: () => { const cs = ['#ff8a2a', '#e5531b', '#ffbf3a', '#c2410c', '#ff9a3c', '#d9480f']; let s = '<path d="M0 6Q50 36 100 8T200 10T300 8T400 12" stroke="#5a3a22" stroke-width="1.6" fill="none"/>';
+    for (let i = 0; i < 14; i++){ const x = 12 + i * 29, y = 14 + (i % 2 ? 10 : 0) + Math.sin(i) * 6; s += `<g class="sway" style="animation-delay:${i * .3}s"><path d="${leafP}" transform="translate(${x} ${y + 8}) rotate(${(i * 37) % 60 - 30}) scale(1.35)" fill="${cs[i % cs.length]}"/></g>`; } return s; }
+};
+
+/* --- bottom scenes (viewBox 0 0 400 260) --- */
+const SEASON_SCENE = {
+  christmas: () => { let st = ''; for (let i = 0; i < 18; i++) st += `<circle cx="${(i * 61 + 13) % 400}" cy="${8 + (i * 37) % 110}" r="${.8 + (i % 3) * .4}" fill="#fff" ${tw(i, 3)}/>`;
+    let orn = ''; [[322, 150, '#ff4d4d'], [338, 160, '#ffd166'], [326, 172, '#5cc8ff'], [344, 180, '#ff4d4d'], [310, 184, '#ffd166'], [332, 192, '#4dd68a']].forEach(([x, y, c], i) => { orn += `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" ${tw(i)}/>`; });
+    return `${st}<circle cx="64" cy="58" r="30" fill="#fdf6d8" opacity=".12"/><circle cx="64" cy="58" r="19" fill="#fdf6d8"/>
+      ${HILLS('#dbe9f7', '#c3d7ee', '#a9c4e2')}
+      ${pine(48, 196, 1.15, '#17543a', true)}${pine(92, 210, .85, '#1d6845', true)}${pine(334, 188, 1.55, '#17543a', true)}${pine(372, 206, 1.05, '#1d6845', true)}${orn}${spark(334, 120, 1.5, '#ffd166', tw(2))}
+      <rect x="190" y="176" width="54" height="34" fill="#6b4630"/><polygon points="183,178 217,150 251,178" fill="#f4f8ff" stroke="#c3d7ee"/><rect x="232" y="152" width="8" height="16" fill="#6b4630"/><rect x="230" y="149" width="12" height="5" fill="#f4f8ff"/><rect x="200" y="186" width="13" height="13" fill="#ffd36b" ${tw(1)}/><rect x="224" y="190" width="11" height="20" fill="#4a2f1f"/>
+      <rect x="136" y="228" width="18" height="14" fill="#ff4d4d"/><rect x="143" y="228" width="4" height="14" fill="#ffd166"/><rect x="156" y="233" width="14" height="10" fill="#4dd68a"/><rect x="161" y="233" width="4" height="10" fill="#fff"/><rect x="172" y="236" width="11" height="8" fill="#5cc8ff"/>`; },
+  newyear: () => { const B = [[0, 200, 30, 60], [30, 180, 26, 80], [56, 205, 24, 55], [80, 170, 34, 90], [114, 195, 28, 65], [142, 160, 30, 100], [172, 190, 36, 70], [208, 175, 26, 85], [234, 200, 30, 60], [264, 165, 34, 95], [298, 190, 28, 70], [326, 172, 30, 88], [356, 196, 44, 64]]; let bl = '', w = '';
+    B.forEach(([x, y, ww, h], i) => { bl += `<rect x="${x}" y="${y}" width="${ww}" height="${h}" fill="${i % 2 ? '#0b0e29' : '#0e1233'}"/>`; for (let r = 0; r < Math.floor(h / 14); r++) for (let c = 0; c < Math.floor(ww / 9); c++) if ((r * 5 + c * 3 + i) % 4 !== 0) w += `<rect x="${x + 4 + c * 9}" y="${y + 6 + r * 14}" width="4" height="6" fill="#ffd36b" opacity="${(r + c + i) % 3 ? .9 : .45}"/>`; });
+    return `${burst(90, 70, 34, '#f5c542', 0)}${burst(205, 44, 40, '#ff7ab8', 1.1)}${burst(315, 80, 32, '#6fd6ff', 2.2)}${bl}${w}`; },
+  valentine: () => { let tr = ''; [[300, 150, 2.4, '#ff6fa5'], [322, 144, 2.6, '#ff3d7f'], [342, 154, 2.3, '#ff8fb8'], [312, 168, 2.5, '#ff3d7f'], [334, 170, 2.4, '#ff6fa5'], [322, 124, 2.6, '#ff8fb8'], [304, 132, 2.2, '#ff6fa5'], [344, 134, 2.2, '#ff3d7f']].forEach(([x, y, s, c], i) => { tr += heart(x, y, s, c, tw(i)); });
+    let sm = ''; [[40, 214, 1.4], [90, 226, 1.1], [150, 220, 1.3], [250, 232, 1.2], [370, 228, 1.4]].forEach(([x, y, s], i) => { sm += heart(x, y, s, '#ff8fb8'); });
+    return `<circle cx="150" cy="90" r="64" fill="#ff6fa5" opacity=".14"/><g class="pulse">${heart(150, 90, 7.5, '#ff4d8d')}</g>${HILLS('#8a2a5e', '#6d1f4a', '#4f1636')}<rect x="318" y="170" width="8" height="46" fill="#4a2230"/>${tr}${sm}`; },
+  stpatrick: () => { const cs = ['#ff5555', '#ff9933', '#ffdd44', '#44cc66', '#44a8ff', '#9966ff']; let rb = ''; cs.forEach((c, i) => { const r = 104 - i * 7; rb += `<path d="M${130 - r} 222A${r} ${r} 0 0 1 ${130 + r} 222" fill="none" stroke="${c}" stroke-width="7" opacity=".9"/>`; });
+    let cl = ''; [[30, 232, 1.2], [80, 240, 1], [160, 236, 1.3], [300, 230, 1.2], [350, 240, 1]].forEach(([x, y, s], i) => { cl += clover(x, y, s, i % 2 ? '#59e583' : '#3fd86b'); });
+    return `${rb}<ellipse cx="26" cy="210" rx="26" ry="9" fill="#fff" opacity=".85"/><ellipse cx="236" cy="210" rx="26" ry="9" fill="#fff" opacity=".85"/>${HILLS('#1f7a3f', '#16622f', '#0f4a23')}
+      <path d="M212 196Q212 224 232 224Q252 224 252 196Z" fill="#1d1d22"/><ellipse cx="232" cy="196" rx="20" ry="5" fill="#34343c"/>${[[222, 192], [232, 188], [242, 192], [228, 184], [238, 184]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#ffd23f" stroke="#d9a400" ${tw(i)}/>`).join('')}${spark(232, 168, 1.1, '#fff4b0', tw(3))}${cl}`; },
+  easter: () => { let eg = ''; [[40, 206, 1.4, '#ff9fcf'], [96, 222, 1.2, '#a9c8ff'], [160, 236, 1.5, '#ffe28a'], [250, 214, 1.3, '#d9b3ff'], [350, 232, 1.5, '#ff9fcf'], [210, 242, 1, '#9ff0c4']].forEach(([x, y, s, c]) => { eg += egg(x, y, s, c); });
+    let tp = ''; [[30, 222, '#ff7ab8'], [120, 228, '#ffd166'], [280, 226, '#ff7ab8'], [372, 214, '#ffd166']].forEach(([x, y, c]) => { tp += tulip(x, y, c); });
+    return `${HILLS('#a6e6c8', '#8ed7b2', '#74c79c')}<g><ellipse cx="302" cy="150" rx="17" ry="12" fill="#f6f0ff"/><circle cx="320" cy="139" r="8.5" fill="#f6f0ff"/><ellipse cx="317" cy="123" rx="3.2" ry="10" fill="#f6f0ff" transform="rotate(-8 317 123)"/><ellipse cx="325" cy="124" rx="3.2" ry="10" fill="#f6f0ff" transform="rotate(10 325 124)"/><ellipse cx="317" cy="124" rx="1.4" ry="7" fill="#ffb3d1" transform="rotate(-8 317 124)"/><circle cx="285" cy="153" r="5.5" fill="#fff"/><circle cx="323" cy="138" r="1.2" fill="#3a2a5c"/></g>${eg}${tp}`; },
+  halloween: () => { let st = ''; for (let i = 0; i < 12; i++) st += `<circle cx="${(i * 71 + 20) % 400}" cy="${10 + (i * 41) % 100}" r="1" fill="#fff" ${tw(i, 3)} />`;
+    return `${st}<circle cx="292" cy="68" r="52" fill="#ffbd59" opacity=".12"/><circle cx="292" cy="68" r="34" fill="#ffcf70"/><circle cx="280" cy="58" r="6" fill="#f0b765"/><circle cx="302" cy="78" r="4.5" fill="#f0b765"/><circle cx="300" cy="54" r="3" fill="#f0b765"/>
+      <g class="bat" style="animation-delay:-6s;animation-duration:16s"><path d="${batP}" fill="#1a0c24" transform="translate(0 70) scale(1.1)"/></g><g class="bat" style="animation-delay:-2s;animation-duration:22s"><path d="${batP}" fill="#1a0c24" transform="translate(0 110) scale(.8)"/></g>
+      ${HILLS('#1d1029', '#150a1e', '#0d0614')}
+      <path d="M346 214V170M346 186L324 160M346 178L368 150M324 160L312 152M324 160L318 140M368 150L380 140M368 150L376 130" stroke="#0a0510" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <rect x="44" y="150" width="76" height="52" fill="#0a0510"/><polygon points="38,152 82,116 126,152" fill="#0a0510"/><rect x="98" y="118" width="20" height="36" fill="#0a0510"/><polygon points="95,120 108,96 121,120" fill="#0a0510"/><rect x="56" y="162" width="10" height="15" fill="#ffa63d" ${tw(1)}/><rect x="86" y="162" width="10" height="15" fill="#ffa63d" ${tw(2)}/><rect x="103" y="132" width="9" height="11" fill="#ffa63d" ${tw(3)}/><rect x="72" y="184" width="12" height="18" fill="#2a1233"/>
+      ${pumpkin(180, 232, 1, true)}${pumpkin(218, 238, .75, true)}${pumpkin(150, 240, .6, false)}`; },
+  autumn: () => { const tree = (x, y, s, a, b, c) => `<rect x="${x - 3 * s}" y="${y - 6 * s}" width="${6 * s}" height="${26 * s}" fill="#4a2a17"/><circle cx="${x}" cy="${y - 20 * s}" r="${20 * s}" fill="${a}"/><circle cx="${x - 14 * s}" cy="${y - 10 * s}" r="${14 * s}" fill="${b}"/><circle cx="${x + 14 * s}" cy="${y - 10 * s}" r="${15 * s}" fill="${c}"/>`;
+    let lv = ''; [[40, 238], [110, 244], [190, 240], [260, 246], [330, 240]].forEach(([x, y], i) => { lv += `<path d="${leafP}" transform="translate(${x} ${y}) rotate(${i * 47}) scale(1.1)" fill="${['#ff8a2a', '#e5531b', '#ffbf3a'][i % 3]}"/>`; });
+    return `<circle cx="300" cy="70" r="42" fill="#ffb347" opacity=".16"/><circle cx="300" cy="70" r="26" fill="#ffc46b"/>${HILLS('#8a3d10', '#6e2f0c', '#4f200a')}${tree(70, 190, 1.2, '#ff8a2a', '#e5531b', '#ffbf3a')}${tree(330, 186, 1.35, '#e5531b', '#ffbf3a', '#ff8a2a')}${tree(196, 200, .8, '#ffbf3a', '#ff8a2a', '#e5531b')}${pumpkin(250, 238, .8, false)}${lv}`; }
+};
+
+/* --- particles --- */
+function particleSvg(type, i){
+  const cs = { snow:['#fff'], confetti:['#f5c542', '#ff7ab8', '#6fd6ff', '#fff', '#b79cff'], hearts:['#ff6fa5', '#ff3d7f', '#ff8fb8'], clover:['#3fd86b', '#59e583', '#2fb85a'], petal:['#ff9fcf', '#ffd1e8', '#fff'], ember:['#ff8a1f', '#ffc14d', '#b46bff'], leaf:['#ff8a2a', '#e5531b', '#ffbf3a', '#c2410c'] }[type];
+  const c = cs[i % cs.length];
+  if (type === 'snow') return `<svg width="${8 + (i % 3) * 3}" height="${8 + (i % 3) * 3}" viewBox="-5 -5 10 10"><circle r="${3 + (i % 3)}" fill="${c}" opacity=".85"/></svg>`;
+  if (type === 'confetti') return `<svg width="10" height="14" viewBox="-5 -7 10 14"><rect x="-2.5" y="-5" width="5" height="10" rx="1" fill="${c}"/></svg>`;
+  if (type === 'hearts') return `<svg width="${14 + (i % 3) * 5}" height="${14 + (i % 3) * 5}" viewBox="-10 -10 20 20"><path d="${heartP(0, 0, 1.4)}" fill="${c}" opacity=".85"/></svg>`;
+  if (type === 'clover') return `<svg width="16" height="18" viewBox="-8 -8 16 18">${clover(0, 0, 1.3, c)}</svg>`;
+  if (type === 'petal') return `<svg width="14" height="14" viewBox="-7 -7 14 14"><ellipse rx="3" ry="5.5" fill="${c}" opacity=".9" transform="rotate(35)"/></svg>`;
+  if (type === 'ember') return `<svg width="12" height="12" viewBox="-6 -6 12 12"><circle r="4.5" fill="${c}" opacity=".25"/><circle r="2" fill="${c}"/></svg>`;
+  return `<svg width="18" height="18" viewBox="-9 -9 18 18"><path d="${leafP}" fill="${c}" opacity=".92"/></svg>`;
+}
+function particlesHtml(type){
+  const rise = type === 'hearts' || type === 'ember';
+  let out = '';
+  for (let i = 0; i < 16; i++){
+    const x = (i * 53 + 11) % 100, d = 11 + ((i * 7) % 9), dl = -((i * 3.7) % d), sw = ((i % 2) ? 1 : -1) * (20 + (i * 9) % 40), rot = ((i % 2) ? 1 : -1) * (90 + (i * 41) % 270), s = 2.2 + (i % 4) * .7;
+    out += `<span class="tp ${rise ? 'rise' : ''}" style="--x:${x}%;--d:${d}s;--dl:${dl}s;--sw:${sw}px;--rot:${rot}deg;--s:${s}s"><i>${particleSvg(type, i)}</i></span>`;
+  }
+  return out;
+}
+function renderDeco(){
+  const key = effectiveThemeKey(), def = SEASON_DEFS[key];
+  ['theme-deco-back', 'theme-deco-front'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  const root = document.documentElement;
+  if (!def || !document.body){ root.removeAttribute('data-season'); return; }
+  root.setAttribute('data-season', key);
+  const back = document.createElement('div'); back.id = 'theme-deco-back'; back.innerHTML = sv('0 0 400 90', SEASON_TOP[key]());
+  const front = document.createElement('div'); front.id = 'theme-deco-front'; front.innerHTML = particlesHtml(def.particle);
+  document.body.appendChild(back); document.body.appendChild(front);
+}
+function seasonStartHtml(key){
+  const def = SEASON_DEFS[key]; if (!def) return '';
+  return `<div class="start-top">${sv('0 0 400 90', SEASON_TOP[key]())}</div><div class="start-scene">${sv('0 0 400 260', SEASON_SCENE[key](), 'xMidYMax slice')}</div><div class="start-parts">${particlesHtml(def.particle)}</div>`;
+}
+function seasonThumb(key){
+  const def = SEASON_DEFS[key];
+  return `<div class="theme-thumb" style="background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})">${sv('0 0 400 260', SEASON_SCENE[key](), 'xMidYMax slice')}</div>`;
+}
+let _curThemeKey = null;
+function applyTheme(themeKey){
+  const isState = (typeof state !== 'undefined' && state && themeKey === state.theme);
+  const k = isState ? effectiveThemeKey() : themeKey;
+  applyThemeRaw(k);
+  try { renderDeco(); } catch(e){ console.error(e); }
+  _curThemeKey = k;
+  if (isState && k !== themeKey && SEASON_DEFS[k]){
+    const s = activeSeason(); const id = k + '-' + (s ? s.year : '');
+    state.seasonSeen = state.seasonSeen || {};
+    if (!state.seasonSeen[id]){
+      state.seasonSeen[id] = true;
+      window.__seasonNote = SEASON_DEFS[k].name + ' theme is on for the season. You can change or turn it off in Appearance.';
+      if (!document.getElementById('start-screen')) setTimeout(announceSeason, 900);
+    }
+  }
+}
+function announceSeason(){ if (window.__seasonNote){ const m = window.__seasonNote; window.__seasonNote = null; showToast(m, 'var(--accent)'); } }
+function checkSeasonRollover(){ try { if (state && effectiveThemeKey() !== _curThemeKey) applyTheme(state.theme || 'default'); } catch(e){} }
+setInterval(checkSeasonRollover, 600000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSeasonRollover(); });
+function seasonPick(key){
+  const s = activeSeason();
+  state.seasonOpt = state.seasonOpt || {};
+  const isSeasonal = !!(THEMES[key] && THEMES[key].season);
+  if (s && !isSeasonal && ((state.appearance || {}).seasonal) !== false){ state.seasonOpt[s.key + '-' + s.year] = true; showToast('Seasonal theme off until next time', 'var(--accent)'); }
+  if (s && key === s.key) delete state.seasonOpt[s.key + '-' + s.year];
+  state.theme = key;
+  applyTheme(state.theme);
+  save();
 }
 
 /* ═══ FITNESS GOALS ═══ */
@@ -1827,13 +2068,47 @@ function updateRecords(){
   const weekFocus = (state.focusSessions || []).filter(s => s.date >= weekAgo && s.mode === 'focus').reduce((a,b) => a + b.minutes, 0);
   if (weekFocus > (state.records.bestFocusWeek || 0)) state.records.bestFocusWeek = weekFocus;
 }
+
+/* ═══ SAFE SAVING ═══ */
+let _saveFailed = false;
+function hideSaveWarning(){ const e = document.getElementById('save-warn'); if (e) e.remove(); }
+function showSaveWarning(err){
+  console.error('Save failed', err);
+  if (document.getElementById('save-warn')) return;
+  const el = document.createElement('div');
+  el.id = 'save-warn'; el.setAttribute('role', 'alert');
+  el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 2px 12px rgba(0,0,0,.5)';
+  el.innerHTML = '<b>Your latest progress could not be saved on this device.</b> Storage may be full or blocked by the browser. Export a backup now so nothing is lost.<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="sw-export" style="flex:1;min-height:38px">Export backup</button><button id="sw-free" style="flex:1;min-height:38px">Free up space</button><button id="sw-hide" style="min-height:38px">Hide</button></div>';
+  document.body.appendChild(el);
+  document.getElementById('sw-export').onclick = () => { try { exportBackup(); } catch(e){ console.error(e); } };
+  document.getElementById('sw-free').onclick = () => {
+    let freed = false;
+    try { if (localStorage.getItem(SNAP_KEY)){ localStorage.removeItem(SNAP_KEY); freed = true; } } catch(e){}
+    try { if (localStorage.getItem('the-system-corrupt')){ localStorage.removeItem('the-system-corrupt'); freed = true; } } catch(e){}
+    const ok = persistState();
+    showToast(ok ? 'Saved. Old restore points were cleared.' : (freed ? 'Cleared restore points, but saving still fails. Export a backup.' : 'Nothing to clear. Export a backup.'), ok ? 'var(--ok)' : 'var(--danger)');
+  };
+  document.getElementById('sw-hide').onclick = () => el.remove();
+}
+function persistState(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    if (_saveFailed){ _saveFailed = false; hideSaveWarning(); }
+    return true;
+  } catch(e){
+    _saveFailed = true;
+    try { showSaveWarning(e); } catch(_){}
+    return false;
+  }
+}
+
 function save(){
   updateRecords();
   try { refreshActivityStats(); } catch(e){ console.error(e); }
   try { autoMilestones(); } catch(e){ console.error(e); }
   try { checkAchievements(); } catch(e){ console.error(e); }
   try { checkWeeklyChallenge(); } catch(e){ console.error(e); }
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
   checkTitles();
   checkLevelUp();
   render();
@@ -2551,7 +2826,7 @@ function saveExLog(ei, val){
   if (isNaN(v) || v <= 0){ if (idx >= 0) arr.splice(idx, 1); }
   else if (idx >= 0) arr[idx].v = v; else arr.push({ d: today(), v });
   if (arr.length > 60) arr.splice(0, arr.length - 60);
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
 }
 function saveRunLog(field, val){
   if (!curWorkoutQuest) return;
@@ -2563,7 +2838,7 @@ function saveRunLog(field, val){
   if (field === 'km') r.km = distFromDisp(skill, r.km);
   if (!r.km && !r.min) skill.runs = skill.runs.filter(x => x !== r);
   if (skill.runs.length > 100) skill.runs.splice(0, skill.runs.length - 100);
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
 }
 function patternOfExercise(name){
   const n = exBase(name).toLowerCase();
@@ -3156,7 +3431,7 @@ function startMed(skillId, mins){
     if (rem <= 0){
       stopMed(); el.textContent = '0:00';
       const sk = state.skills.find(s => s.id === med.skillId);
-      if (sk){ sk.medLog = sk.medLog || {}; sk.medLog[today()] = (sk.medLog[today()] || 0) + med.mins; localStorage.setItem(KEY, JSON.stringify(state)); }
+      if (sk){ sk.medLog = sk.medLog || {}; sk.medLog[today()] = (sk.medLog[today()] || 0) + med.mins; persistState(); }
       beep(); vibrate();
       const ph = document.getElementById('med-phase'); if (ph) ph.textContent = 'Session complete \u2014 tick your quest';
       return;
@@ -3271,12 +3546,12 @@ function toolClick(el){
   if ((x = el.closest('[data-med-start]'))){ const p = x.getAttribute('data-med-start').split('|'); med.mins = +p[1]; document.querySelectorAll('[data-med-start]').forEach(b => b.classList.toggle('on', b === x)); startMed(p[0], +p[1]); return true; }
   if (el.closest('[data-rec-toggle]')){ toggleRecord(); return true; }
   if ((x = el.closest('[data-photo-del]'))){ const p = x.getAttribute('data-photo-del').split('|'); photoDelete(p[1]).then(() => openToolModal(p[0], 'photos')); return true; }
-  if ((x = el.closest('[data-recipe-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-recipe-add')); const ti = document.getElementById('rc-title').value.trim(); if (sk && ti){ (sk.recipes = sk.recipes || []).push({ id: newId(), title: ti, notes: document.getElementById('rc-notes').value }); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'recipes'); } return true; }
-  if ((x = el.closest('[data-recipe-del]'))){ const p = x.getAttribute('data-recipe-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.recipes = (sk.recipes || []).filter(r => r.id !== p[1]); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'recipes'); } return true; }
-  if ((x = el.closest('[data-mistake-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-mistake-add')); const tx = document.getElementById('mk-text').value.trim(); if (sk && tx){ (sk.mistakes = sk.mistakes || []).push({ id: newId(), d: today(), text: tx }); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'mistakes'); } return true; }
-  if ((x = el.closest('[data-mistake-del]'))){ const p = x.getAttribute('data-mistake-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.mistakes = (sk.mistakes || []).filter(m => m.id !== p[1]); localStorage.setItem(KEY, JSON.stringify(state)); openToolModal(sk.id, 'mistakes'); } return true; }
-  if ((x = el.closest('[data-routine-save]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-save')); const lines = document.getElementById('rt-text').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12); if (sk){ sk.config = sk.config || {}; sk.config.routine = lines.length ? lines : undefined; localStorage.setItem(KEY, JSON.stringify(state)); showToast('Routine saved', 'var(--ok)'); closeModal(); } return true; }
-  if ((x = el.closest('[data-routine-reset]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-reset')); if (sk && sk.config){ delete sk.config.routine; localStorage.setItem(KEY, JSON.stringify(state)); showToast('Routine reset', 'var(--ok)'); closeModal(); } return true; }
+  if ((x = el.closest('[data-recipe-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-recipe-add')); const ti = document.getElementById('rc-title').value.trim(); if (sk && ti){ (sk.recipes = sk.recipes || []).push({ id: newId(), title: ti, notes: document.getElementById('rc-notes').value }); persistState(); openToolModal(sk.id, 'recipes'); } return true; }
+  if ((x = el.closest('[data-recipe-del]'))){ const p = x.getAttribute('data-recipe-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.recipes = (sk.recipes || []).filter(r => r.id !== p[1]); persistState(); openToolModal(sk.id, 'recipes'); } return true; }
+  if ((x = el.closest('[data-mistake-add]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-mistake-add')); const tx = document.getElementById('mk-text').value.trim(); if (sk && tx){ (sk.mistakes = sk.mistakes || []).push({ id: newId(), d: today(), text: tx }); persistState(); openToolModal(sk.id, 'mistakes'); } return true; }
+  if ((x = el.closest('[data-mistake-del]'))){ const p = x.getAttribute('data-mistake-del').split('|'); const sk = state.skills.find(s => s.id === p[0]); if (sk){ sk.mistakes = (sk.mistakes || []).filter(m => m.id !== p[1]); persistState(); openToolModal(sk.id, 'mistakes'); } return true; }
+  if ((x = el.closest('[data-routine-save]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-save')); const lines = document.getElementById('rt-text').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12); if (sk){ sk.config = sk.config || {}; sk.config.routine = lines.length ? lines : undefined; persistState(); showToast('Routine saved', 'var(--ok)'); closeModal(); } return true; }
+  if ((x = el.closest('[data-routine-reset]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-routine-reset')); if (sk && sk.config){ delete sk.config.routine; persistState(); showToast('Routine reset', 'var(--ok)'); closeModal(); } return true; }
   return false;
 }
 function toolChange(el){
@@ -3299,7 +3574,7 @@ function toolChange(el){
     const store = { biz: 'bizLog', lang: 'langLog', read: 'readLog' }[kind];
     if (kind === 'cfg'){ sk.config = sk.config || {}; sk.config[field] = v || undefined; }
     else if (store){ sk[store] = sk[store] || {}; const e = sk[store][today()] = sk[store][today()] || {}; e[field] = v; }
-    localStorage.setItem(KEY, JSON.stringify(state)); return true;
+    persistState(); return true;
   }
   return false;
 }
@@ -3328,7 +3603,7 @@ function vocabAdd(skillId){
   if (!w || !m) return;
   skill.vocab = skill.vocab || [];
   skill.vocab.push({ id: newId(), w, m, box: 0, due: today() });
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
   openVocabModal(skillId);
 }
 function vocabStart(skillId){
@@ -3360,7 +3635,7 @@ function vocabAnswer(knew){
     else { card.box = 0; sess.queue.push(id); }
   }
   sess.shown = false;
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
   renderVocabCard();
 }
 function vocabFinish(skill){
@@ -3401,7 +3676,7 @@ function bookAdd(skillId){
   const title = document.getElementById('b-title').value.trim(), pages = parseInt(document.getElementById('b-pages').value, 10) || 0;
   if (!title) return;
   skill.books.push({ id: newId(), title, pages, page: 0, done: false });
-  localStorage.setItem(KEY, JSON.stringify(state)); openBooksModal(skillId);
+  persistState(); openBooksModal(skillId);
 }
 function bookFinish(skillId, bookId){
   const skill = state.skills.find(s => s.id === skillId); if (!skill) return;
@@ -4600,11 +4875,21 @@ new MutationObserver(() => { if (!_stripping && ap().emojis === false) scheduleE
 
 function viewAppearanceSub(){
   const a = ap();
-  const themes = Object.keys(THEMES).map(k => {
+  const themes = Object.keys(THEMES).filter(k => !THEMES[k].season).map(k => {
     const th = THEMES[k];
     return `<div class="theme-btn ${state.theme === k ? 'active' : ''}" data-set-theme="${k}">
       <div class="theme-swatch" style="background: linear-gradient(135deg, ${th.accent}, ${th.gold})"></div>
       <div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13px">${th.name}</div><div class="small dim" style="margin-top:2px">${th.desc}</div></div>
+      ${state.theme === k ? '<span style="color:var(--accent);font-size:18px">\u2713</span>' : ''}
+    </div>`;
+  }).join('');
+  const effKey = effectiveThemeKey(), curSeason = activeSeason();
+  const seasonNote = (effKey !== (state.theme || 'default') && SEASON_DEFS[effKey]) ? `<div class="small" style="margin-top:8px;color:var(--accent)">${SEASON_DEFS[effKey].name} is on right now. Pick any theme above to switch it off for this season.</div>`
+    : (curSeason && (state.seasonOpt || {})[curSeason.key + '-' + curSeason.year] ? `<div class="small dim" style="margin-top:8px">You turned off ${SEASON_DEFS[curSeason.key].name} for this season. Tap it below to use it.</div>` : '');
+  const seasonal = Object.keys(SEASON_DEFS).map(k => {
+    const th = THEMES[k], on = curSeason && curSeason.key === k;
+    return `<div class="theme-btn ${state.theme === k ? 'active' : ''}" data-set-theme="${k}">${seasonThumb(k)}
+      <div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13px">${esc(th.name)}${on ? ' <span class="small" style="color:var(--accent)">\u00B7 in season</span>' : ''}</div><div class="small dim" style="margin-top:2px">${esc(th.desc)}</div><div class="small dim" style="margin-top:2px">${esc(SEASON_DEFS[k].dates)}</div></div>
       ${state.theme === k ? '<span style="color:var(--accent);font-size:18px">\u2713</span>' : ''}
     </div>`;
   }).join('');
@@ -4629,6 +4914,10 @@ function viewAppearanceSub(){
       <button class="primary" style="margin-top:12px">Sample button</button>
     </div>
     <h2>Theme</h2><div class="theme-picker">${themes}</div>
+    <h2>Seasonal themes</h2>
+    <div class="card">${tog('seasonal', 'Switch automatically', 'Use a seasonal theme during its dates, then go back to your own theme', a.seasonal !== false)}
+      ${seasonNote}</div>
+    <div class="theme-picker">${seasonal}</div>
     <h2>Accent colour</h2>${accents}
     <h2>Text colour</h2>${texts}
     <h2>Font style</h2>${fonts}
@@ -4770,11 +5059,7 @@ function bind(){
   };
   const mt = document.getElementById('mini-timer'); if (mt) mt.onclick = () => navTo('focus');
   document.querySelectorAll('[data-set-theme]').forEach(el => {
-    el.onclick = () => {
-      state.theme = el.dataset.setTheme;
-      applyTheme(state.theme);
-      save();
-    };
+    el.onclick = () => { seasonPick(el.dataset.setTheme); };
   });
   document.querySelectorAll('[data-nudge-action]').forEach(el => {
     el.onclick = () => {
@@ -5398,8 +5683,10 @@ function snapshotList(){ try { return JSON.parse(localStorage.getItem(SNAP_KEY) 
 function restoreSnapshot(i){
   const s = snapshotList()[i]; if (!s) return;
   if (!confirm('Restore the snapshot from ' + fmtDate(s.d) + '? Your current data will be replaced.')) return;
-  localStorage.setItem(KEY, s.raw);
-  localStorage.setItem('the-system-post-import', '1');
+  try {
+    localStorage.setItem(KEY, s.raw);
+    localStorage.setItem('the-system-post-import', '1');
+  } catch(e){ showToast('Could not restore: the device storage is full or blocked', 'var(--danger)'); return; }
   location.reload();
 }
 
@@ -5418,9 +5705,16 @@ function showStartScreen(){
     <button class="primary start-btn" id="start-go">${returning ? 'Continue' : 'Start'}</button>
     ${returning ? '' : '<button class="ghost start-alt" id="start-import">Import backup</button>'}</div>
     <div class="start-ver small dim">v${APP_VERSION}</div>`;
+  const sk = effectiveThemeKey();
+  if (SEASON_DEFS[sk]){
+    el.classList.add('seasonal');
+    el.style.background = `linear-gradient(180deg, ${SEASON_DEFS[sk].sky[0]}, ${SEASON_DEFS[sk].sky[1]})`;
+    el.style.justifyContent = 'flex-start'; el.style.paddingTop = '17vh';
+    el.insertAdjacentHTML('afterbegin', seasonStartHtml(sk));
+  }
   document.body.appendChild(el);
   const go = document.getElementById('start-go');
-  go.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); };
+  go.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); setTimeout(announceSeason, 500); };
   const imp = document.getElementById('start-import'); if (imp) imp.onclick = importBackup;
   try { go.focus({ preventScroll: true }); } catch(e){}
 }
@@ -5484,7 +5778,8 @@ function openPinModal(){
     if (!/^\d{4,8}$/.test(a)){ showToast('Use 4\u20138 digits', 'var(--danger)'); return; }
     if (a !== b){ showToast('PINs do not match', 'var(--danger)'); return; }
     const salt = newId();
-    localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash: await hashPin(a, salt) }));
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash: await hashPin(a, salt) })); }
+    catch(e){ showToast('Could not save the PIN: storage is full or blocked', 'var(--danger)'); return; }
     closeModal(); render(); showToast('PIN set', 'var(--ok)');
   };
 }
@@ -5580,7 +5875,7 @@ window.addEventListener('online', () => { if (tab === 'more') render(); });
 window.addEventListener('offline', () => { if (tab === 'more') render(); });
 function exportBackup(){
   state.lastBackup = today();
-  localStorage.setItem(KEY, JSON.stringify(state));
+  persistState();
   const data = JSON.stringify(state, null, 2);
   const fname = `the-system-${today()}.json`;
   try {
@@ -5617,7 +5912,7 @@ function importBackup(){
         localStorage.setItem(KEY, JSON.stringify(data));
         localStorage.setItem('the-system-post-import', '1');
         location.reload();
-      } catch(err){ alert('Invalid backup file.'); input.remove(); }
+      } catch(err){ alert(err && err.name === 'QuotaExceededError' ? 'Not enough storage space on this device to import this backup.' : 'Invalid backup file.'); input.remove(); }
     };
     reader.readAsText(f);
   });
@@ -6021,11 +6316,11 @@ document.addEventListener('change', function(e){
       const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!sk) return;
       sk.wordLog = sk.wordLog || {}; const n = Math.max(0, parseInt(el.value, 10) || 0);
       if (n) sk.wordLog[today()] = n; else delete sk.wordLog[today()];
-      localStorage.setItem(KEY, JSON.stringify(state)); return;
+      persistState(); return;
     }
     if (el.hasAttribute('data-bookpage')){
       const p = el.getAttribute('data-bookpage').split('|'); const sk = state.skills.find(s => s.id === p[0]);
-      const b = sk && sk.books.find(x => x.id === p[1]); if (b){ b.page = Math.max(0, Math.min(b.pages || 99999, parseInt(el.value, 10) || 0)); localStorage.setItem(KEY, JSON.stringify(state)); openBooksModal(p[0]); }
+      const b = sk && sk.books.find(x => x.id === p[1]); if (b){ b.page = Math.max(0, Math.min(b.pages || 99999, parseInt(el.value, 10) || 0)); persistState(); openBooksModal(p[0]); }
     }
   } catch (err){ console.error(err); showToast('Error: ' + err.message, 'var(--danger)'); }
 });
@@ -6045,7 +6340,7 @@ if (localStorage.getItem('the-system-post-import')) {
     state.lastPlayerRank = rankOf(state.lastPlayerLevel);
     if (state.onboarded) recomputeStreak();
     (state.skills || []).forEach(sk => { try { recalcMilestoneXP(sk); } catch(e){} });
-    localStorage.setItem(KEY, JSON.stringify(state));
+    persistState();
   } catch(e){ console.error(e); }
 }
 if (state.onboarded) {

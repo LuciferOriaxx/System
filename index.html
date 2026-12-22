@@ -786,9 +786,9 @@ function currentMilestoneIdx(skill){
 /* ═══ LADDER TICK / UNTICK ═══ */
 function milestoneSkillXP(skill, idx){
   const L = (skill.ladder || []).length || 15;
-  const T = 12500;
-  const weight = 1.5 + idx * 0.15;
-  const sumWeights = 1.5 * L + 0.075 * L * (L - 1);
+  const T = 9000;
+  const weight = 0.35 + idx * 0.5;
+  const sumWeights = 0.35 * L + 0.25 * L * (L - 1);
   return Math.round(T * weight / sumWeights);
 }
 function tickLadderMilestone(skill, idx, opts){
@@ -980,6 +980,52 @@ DETAIL_LADDERS.writing = {
   'Non-fiction': ['Write the one-sentence promise of the book','Outline the chapters','Write the introduction','Write chapter 1','Write 5,000 words','Write 10,000 words','Write 20,000 words','Write 30,000 words','Finish the first draft','Rest, then reread the draft','Revise the structure','Add examples and sources','Line edit','Get feedback from readers','Final revision','Publish or pitch']
 };
 
+
+/* ═══ NEW SKILL DATA (v2 skill list) ═══ */
+LADDER_PRESETS.money = ['Write down what you are saving for','Open a separate savings account','Save \u00A325','Set up an automatic monthly transfer','Save \u00A3100','Save \u00A3250','Save \u00A3500 \u2014 starter emergency buffer','Save \u00A31,000','Save \u00A32,000','Save \u00A33,000','Save \u00A35,000 \u2014 around three months of costs','Save \u00A37,500','Save \u00A310,000'];
+DETAIL_LADDERS.money = {
+  'Build savings': LADDER_PRESETS.money,
+  'Budgeting': ['List your income and fixed costs','Track every purchase for one week','Set a monthly budget','Review your budget at month end','Cancel one unused subscription','Do a no-spend week','4 weeks consistent','Create a fund for annual bills','3 months consistent','Review your budget every quarter','6 months consistent','1 year consistent'],
+  'Pay off debt': ['List every debt with its balance and rate','Choose a payoff method (avalanche or snowball)','Make every minimum payment on time for a month','Pay off your smallest debt','Pay off 10% of your total debt','Pay off 25% of your total debt','Pay off 50% of your total debt','Pay off 75% of your total debt','Pay off all your debt','Build a \u00A31,000 starter buffer'],
+  'Investing basics': ['Learn the difference between saving and investing','Build a three-month emergency buffer first','Learn about index funds and fees','Check your pension and workplace contributions','Open an investment account (ISA or similar)','Make your first investment','Set up a monthly contribution','Review your investments twice a year, not daily','Increase your contribution by 1%','Keep investing for 12 months']
+};
+LADDER_PRESETS.nutrition = ['Drink water with every meal for a week','Eat fruit or veg with every meal for a week','Cook at home 3 times in a week','Plan your meals for a week','Cut sugary drinks for a week','Eat 5 portions of fruit and veg a day for a week','Cook at home 5 times in a week','4 weeks consistent','Learn to read nutrition labels','Try 5 new healthy recipes','8 weeks consistent','Include protein at every meal for a week','3 months consistent','6 months consistent'];
+DETAIL_LADDERS.nutrition = {
+  'Eat healthier': LADDER_PRESETS.nutrition,
+  'Lose weight': ['Record your starting weight','Set a realistic goal (about 0.25\u20130.5 kg a week)','Track your food for a week','Walk 7,000+ steps a day for a week','Lose 2% of your starting weight','Lose 5% of your starting weight','4 weeks consistent','Lose 7% of your starting weight','Lose 10% of your starting weight','3 months consistent','Reach your goal weight','Hold your weight for a month','6 months consistent'],
+  'Meal prep': ['Plan a week of meals','Write a shopping list and shop once','Prep one meal in advance','Prep three lunches','Prep a full week of lunches','Prep lunches and dinners for a week','4 weeks consistent','Build five prep-friendly recipes','Batch cook and freeze a meal','8 weeks consistent','3 months consistent']
+};
+LADDER_PRESETS.sleep = ['Choose a target bedtime and wake time','Keep a sleep log for a week','Get 7+ hours for 3 nights in a row','Screens off 30 minutes before bed for a week','Keep a consistent wake time for a week','Get 7+ hours for 7 nights in a row','4 weeks consistent','Create a wind-down routine you repeat nightly','Make your bedroom cool, dark and quiet','8 weeks consistent','Get 7+ hours for 14 nights in a row','3 months consistent','6 months consistent'];
+LADDER_PRESETS.outdoors = ['Spend 15 minutes outside today','Go outside every day for a week','Take a walk in a green space','Spend 2 hours outside in a week','4 weeks consistent','Visit a new park or trail','Spend 5 hours outside in a week','8 weeks consistent','Take a half-day outing','3 months consistent','Spend a full day in nature','6 months consistent'];
+DETAIL_LADDERS.outdoors = {
+  'Time outside': LADDER_PRESETS.outdoors,
+  'Gardening': ['Choose what you want to grow','Prepare a pot or bed with good soil','Sow your first seeds','Water on a regular schedule for 2 weeks','See your first sprout','Thin or repot your seedlings','Harvest or flower your first plant','Grow three different plants','Start composting kitchen scraps','4 weeks consistent','Plan a full growing season','Cook a meal using your harvest','Save seeds for next year','3 months consistent'],
+  'Hiking': ['Walk 3 km on a trail','Walk 5 km on a trail','Pack a day bag with the essentials','Complete an 8 km hike','Learn to read a map or use a navigation app','Complete a 12 km hike','Climb a hill with 300 m of ascent','4 weeks consistent','Complete a 16 km hike','Hike with 600 m of ascent','Plan a full-day route yourself','Complete a 20 km hike','3 months consistent']
+};
+LADDER_PRESETS.connection = ['Message someone you have not spoken to in a while','Arrange to meet someone in person','Meet a friend or family member in person','Call someone for 20 minutes','Host or organise a get-together','Reconnect with three old friends','4 weeks consistent','Join a group, club or class','Do something kind for someone without being asked','8 weeks consistent','Keep up five regular friendships','3 months consistent'];
+DETAIL_LADDERS.connection = {
+  'Family time': ['Plan one device-free meal together','Have a device-free meal together','Call a family member you rarely speak to','Plan a weekly family activity','Do a family activity every week for a month','4 weeks consistent','Write a note of thanks to someone in your family','Plan a day out together','8 weeks consistent','Start a family tradition','3 months consistent','Create a shared photo album or memory book'],
+  'Friendships': LADDER_PRESETS.connection,
+  'Volunteering': ['Pick a cause you care about','Find a local volunteering opportunity','Contact an organisation','Complete your first session','Volunteer three times','Volunteer for a month','Volunteer 10 hours in total','4 weeks consistent','Take on a regular role','Volunteer 25 hours in total','Volunteer 50 hours in total','3 months consistent']
+};
+LADDER_PRESETS.digital = ['Check your screen-time stats for a week','Set a daily limit on your most-used app','Turn off non-essential notifications','Keep your phone out of the bedroom for a week','Have one phone-free hour every day for a week','Stay under your daily limit for 3 days','Stay under your daily limit for 7 days','4 weeks consistent','Take a phone-free half day','Delete or hide one time-wasting app','8 weeks consistent','Take a phone-free full day','3 months consistent'];
+LADDER_PRESETS.study = ['Pick a subject and a resource (book or course)','Set a weekly study schedule','Study for 5 hours in a week','Complete the first unit or chapter','Do 20 practice problems','Study for 10 hours in a week','Complete 25% of your course','4 weeks consistent','Complete 50% of your course','Do 100 practice problems','Teach a concept to someone else','Complete 75% of your course','8 weeks consistent','Finish the course or syllabus','Pass a test or exam on the material'];
+DETAIL_LADDERS.study = {
+  'Exam revision': ['Collect the syllabus and past papers','Make a revision timetable','Revise your first topic','Complete one past paper','Revise half of the syllabus','Complete three past papers','Revise the whole syllabus','Complete a past paper under timed conditions','Review every mistake you made','Sit the exam']
+};
+DETAIL_LADDERS.custom = {
+  'Dance': ['Learn the basic step or rhythm','Dance to a full song','Learn 8 counts of a routine','Learn a full routine','Dance every week for a month','4 weeks consistent','Perform for a friend or family','Learn a second style or routine','8 weeks consistent','Join a class or group','Perform in front of a small audience','3 months consistent'],
+  'Climbing': ['Learn the basics and safety','Complete your first session','Climb 5 easy routes in one session','Learn proper footwork and balance','Climb a route at your current grade','4 weeks consistent','Move up one grade','Climb outdoors or on a lead wall','8 weeks consistent','Move up another grade','3 months consistent','Complete a project route you have been working on'],
+  'Martial arts': ['Learn the stance and basic guard','Complete your first class','Learn 3 basic techniques','Practise techniques with a partner','4 weeks consistent','Learn your first combination','Spar lightly or practise a forms routine','8 weeks consistent','Earn your next belt or level','3 months consistent','Teach a basic technique to someone','6 months consistent'],
+  'Football': ['Juggle the ball 10 times','Pass accurately against a wall','Practise with both feet','Play a casual game','4 weeks consistent','Learn a new skill move','Join a team or regular game','8 weeks consistent','Score in a match','3 months consistent','Play 10 matches','6 months consistent'],
+  'Tennis': ['Learn the grip and basic strokes','Rally for 10 shots in a row','Learn the serve','Play a first set','4 weeks consistent','Rally for 20 shots in a row','Win a game on your own serve','8 weeks consistent','Play a full match','3 months consistent','Join a club or league','6 months consistent']
+};
+Object.assign(DETAIL_LADDERS.fitness, {
+  'Walking': ['Complete your first brisk walk','1 week of consistent walking','4 weeks consistent','First longer walk (new distance PR)','Noticeable energy gain','8 weeks consistent \u2014 habit locked','Walk 5 km in one go','Walk 10 km in one go','6 months consistent','Walk 15 km in one go','Lead a walk for someone else','Walk a half marathon distance (21 km)','1 year consistent','Complete a long-distance trail section','Maintain consistency for 2 years'],
+  'Cycling': ['Complete your first ride','1 week of consistent riding','4 weeks consistent','First longer ride (new distance PR)','Noticeable stamina gain','8 weeks consistent \u2014 habit locked','Ride 20 km in one go','Ride 40 km in one go','6 months consistent','Ride 60 km in one go','Lead a ride for someone else','Ride 100 km in one go','1 year consistent','Climb a long hill without stopping','Maintain consistency for 2 years'],
+  'Swimming': ['Complete your first swim session','1 week of consistent swimming','4 weeks consistent','First longer swim (new distance PR)','Noticeable stamina gain','8 weeks consistent \u2014 habit locked','Swim 500 m without stopping','Swim 1 km','6 months consistent','Swim 1.5 km','Teach someone a stroke','Swim 2 km','1 year consistent','Swim in open water safely, with supervision','Maintain consistency for 2 years']
+});
+
 function defaultLadderFor(subtype, detail){
   if (detail && DETAIL_LADDERS[subtype] && DETAIL_LADDERS[subtype][detail]){
     return [...DETAIL_LADDERS[subtype][detail]];
@@ -988,7 +1034,12 @@ function defaultLadderFor(subtype, detail){
 }
 
 /* ═══ MILESTONE QUESTS ═══ */
-function questFromPool(subtype, idx, skillName){
+function questFromPool(subtype, idx, skillName, detail){
+  const gp = GEN_POOLS[subtype];
+  if (gp){
+    const arr = (gp.byDetail && gp.byDetail[detail]) || gp.list;
+    return [{ text: `${skillName}: ${arr[(idx || 0) % arr.length]}`, xp: gp.xp }];
+  }
   const pool = QUEST_POOLS[subtype];
   if (!pool) return null;
   const seed = idx || 0;
@@ -1107,15 +1158,16 @@ function generateMilestoneQuestsRaw(skill, milestoneText, idx){
     ];
   }
   if (sub === 'mind'){
-    if (detail === 'Meditation') return [{ text: `${name}: 5–10 min sit — watch the breath`, xp: 2 }];
-    if (detail === 'Journaling') return [{ text: `${name}: Write one page — no editing`, xp: 3 }];
+    const pick = (arr, off) => arr[((idx || 0) + (off || 0)) % arr.length];
+    if (detail === 'Meditation') return [{ text: `${name}: ${pick(['5\u201310 min sit \u2014 watch the breath','5\u201310 min body scan, head to toes','5\u201310 min sit \u2014 count breaths from 1 to 10','5 min walking meditation, slow and mindful','5\u201310 min sit \u2014 notice the sounds around you','5 min loving-kindness: wish three people well','10 min sit \u2014 return to the breath each time you drift','5 min box breathing (4 in, 4 hold, 4 out, 4 hold)','5\u201310 min sit \u2014 notice thoughts without following them','5 min mindful drink or snack \u2014 slow, full attention','5\u201310 min sit \u2014 feel the weight of your body','3 min breathing space, then carry the calm into your day','5 min gratitude sit: recall three good things slowly','5\u201310 min sit \u2014 soften your jaw, shoulders and hands','5 min counting breaths backwards from 10','5\u201310 min sit in a new spot with fresh surroundings','10 min open awareness: no object of focus, just notice'])}`, xp: 2 }];
+    if (detail === 'Journaling') return [{ text: `${name}: ${pick(['Write one page \u2014 no editing','Write three things that went well today and why','Write about something you are avoiding','Write a letter to your future self','Write about someone you are grateful for','List 10 ideas, good or bad, about anything','Describe your ideal day in detail','Write what is on your mind right now','Write about a small win from this week','Write about something you learned recently','Write about a worry, then one thing you can do about it','Describe a place where you feel calm','Write what you would tell your younger self','Write about what energises and drains you','Write about a decision you are facing and what each option means','Write about a person who shaped you','Write a list of things you are proud of','Write about a fear and what is behind it','Write about what you want more of in your life','Write down tomorrow\u2019s top three priorities and why'])}`, xp: 3 }];
     if (detail === 'Chess') return [
-      { text: `${name}: 15 min puzzles`, xp: 3 },
-      { text: `${name}: Play one focused game`, xp: 3 }
+      { text: `${name}: ${pick(['15 min puzzles \u2014 forks and pins','15 min puzzles \u2014 mate in two','15 min puzzles \u2014 tactics mix','15 min puzzles \u2014 skewers and discovered attacks','15 min endgame puzzles','15 min puzzles \u2014 defend and counter','15 min puzzles \u2014 back-rank mates','15 min puzzles \u2014 trapped pieces','15 min puzzles \u2014 removing the defender','15 min endgame technique puzzles'])}`, xp: 3 },
+      { text: `${name}: ${pick(['Play one focused game','Play one game and review your biggest mistake','Review a lost game for 10 minutes','Study one opening idea for 10 minutes','Play one slower game and think before each move','Replay a master game for 10 minutes','Play one blitz game and review a blunder','Study a classic checkmate pattern for 10 minutes','Solve a puzzle without moving the pieces','Analyse one game with an engine after you have tried yourself'], 2)}`, xp: 3 }
     ];
-    if (detail === 'Deep work') return [{ text: `${name}: 45-min focus block, phone away`, xp: 4 }];
+    if (detail === 'Deep work') return [{ text: `${name}: ${pick(['45-min focus block, phone away','45-min block on your hardest task first','60-min block with notifications off','Two 25-min blocks with a 5-min break','45-min block on one task, one tab only','90-min block with a stretch halfway','45-min block \u2014 write down what you will finish before you start','30-min block on the task you have been putting off','45-min block in a new location','50-min block, then a real break away from your desk','45-min block with a written goal and a written result','Two 45-min blocks with a walk in between','25-min sprint on your single most important task','60-min block with your phone in another room','45-min block planning, then 45-min block doing','20-min block just to start the thing you dread'])}`, xp: 4 }];
   }
-  const poolQs = questFromPool(sub, idx, name);
+  const poolQs = questFromPool(sub, idx, name, detail);
   if (poolQs) return poolQs;
   return [{ text: `${name}: ${milestoneText}`, xp: 5 }];
 }
@@ -1256,21 +1308,58 @@ function deriveWeightliftingPlan(skill){
   }
   return plan;
 }
+const CARDIO_DETAILS = ['Running', 'Walking', 'Cycling', 'Swimming'];
 function runBaseKm(target){ return { '5k':3, '10k':5, 'half':8, 'marathon':10 }[target] || 3; }
 function runCapKm(target){ return { '5k':5, '10k':8, 'half':14, 'marathon':24 }[target] || 5; }
-function deriveRunningPlan(skill){
+function cardioBaseKm(skill){
+  const d = skill.detail;
+  if (d === 'Walking') return 2; if (d === 'Cycling') return 8; if (d === 'Swimming') return 0.4;
+  return runBaseKm((skill.config && skill.config.target) || '5k');
+}
+function cardioCapKm(skill){
+  const d = skill.detail;
+  if (d === 'Walking') return 8; if (d === 'Cycling') return 40; if (d === 'Swimming') return 2;
+  return runCapKm((skill.config && skill.config.target) || '5k');
+}
+function distUnitLabel(skill){ return skill.detail === 'Swimming' ? (isImp() ? 'yd' : 'm') : dUnit(); }
+function distToDisp(skill, km){ if (skill.detail === 'Swimming') return Math.round(km * (isImp() ? 1093.61 : 1000)); return dispD(km); }
+function distFromDisp(skill, v){ if (skill.detail === 'Swimming') return Math.round(v / (isImp() ? 1093.61 : 1000) * 10000) / 10000; return Math.round(fromDispD(v) * 1000) / 1000; }
+function fmtDist(skill, km){
+  if (skill.detail === 'Swimming'){ const v = isImp() ? Math.round(km * 1093.61 / 25) * 25 : Math.round(km * 1000 / 25) * 25; return v + ' ' + distUnitLabel(skill); }
+  return dispD(km) + ' ' + dUnit();
+}
+function deriveCardioPlan(skill){
   const cfg = skill.config || {};
-  const target = cfg.target || '5k';
   const goalKey = cfg.goal || 'endurance';
+  const det = skill.detail;
   const plan = [];
-  let km = runBaseKm(target);
+  let km = cardioBaseKm(skill);
   const recent = (skill.runs || []).filter(r => r.km > 0 && daysSinceDate(r.d) !== null && daysSinceDate(r.d) <= 21);
   if (recent.length >= 2){
     const last = recent.slice(-3);
     const typical = last.reduce((a, r) => a + r.km, 0) / last.length;
-    km = Math.min(runCapKm(target), Math.max(km, Math.ceil(typical * 1.08 * 2) / 2));
+    const step = det === 'Swimming' ? 0.05 : 0.5;
+    km = Math.min(cardioCapKm(skill), Math.max(km, Math.ceil(typical * 1.08 / step) * step));
   }
-  plan.push({ name: `Easy run ${dispD(km)} ${dUnit()}`, sets: 1, reps: 1, unit: 'run' });
+  if (det === 'Walking'){
+    plan.push({ name: `Brisk walk ${fmtDist(skill, km)}`, sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Easy cool-down stroll \u2014 5 min', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Calf raise hold (isometric)', sets: 3, reps: 30, unit: 'sec' });
+    return plan;
+  }
+  if (det === 'Cycling'){
+    plan.push({ name: `Easy ride ${fmtDist(skill, km)}`, sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: goalKey === 'endurance' ? 'Long steady ride \u2014 conversational pace' : (goalKey === 'strength' || goalKey === 'hypertrophy') ? 'Hill repeats \u2014 5 \u00D7 1 min hard' : 'Intervals \u2014 5 \u00D7 2 min hard', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Wall sit (isometric)', sets: 3, reps: 30, unit: 'sec' });
+    return plan;
+  }
+  if (det === 'Swimming'){
+    plan.push({ name: `Easy swim ${fmtDist(skill, km)}`, sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Technique drills \u2014 4 \u00D7 50 m', sets: 1, reps: 1, unit: 'run' });
+    plan.push({ name: 'Kick set \u2014 4 \u00D7 50 m', sets: 1, reps: 1, unit: 'run' });
+    return plan;
+  }
+  plan.push({ name: `Easy run ${fmtDist(skill, km)}`, sets: 1, reps: 1, unit: 'run' });
   if (goalKey === 'endurance'){
     plan.push({ name: 'Long easy run \u2014 nasal breathing only', sets: 1, reps: 1, unit: 'run' });
   } else if (goalKey === 'strength' || goalKey === 'hypertrophy'){
@@ -1345,7 +1434,7 @@ function deloadActive(skill){
 function deriveExercisesRaw(skill){
   if (skill.subtype === 'fitness'){
     if (skill.detail === 'Weightlifting') return deriveWeightliftingPlan(skill);
-    if (skill.detail === 'Running') return deriveRunningPlan(skill);
+    if (CARDIO_DETAILS.includes(skill.detail)) return deriveCardioPlan(skill);
     if (skill.detail === 'Yoga' || skill.detail === 'Pilates') return deriveFlowPlan(skill);
     if (skill.detail === 'Mixed fitness') return deriveMixedPlan(skill);
   }
@@ -1391,36 +1480,116 @@ function deriveFlowPlan(skill){
 }
 
 /* ═══ SKILL SUGGESTIONS ═══ */
+
+/* ═══ SKILL NAMES & DESCRIPTIONS ═══ */
+const SKILL_NAME_MAP = {
+  reading: { 'Both':'Reading', 'Non-fiction':'Non-fiction reading', 'Fiction':'Fiction reading', 'Business':'Business reading', 'Science':'Science reading', 'History':'History reading', 'Philosophy':'Philosophy reading' },
+  writing: { 'Non-fiction':'Non-fiction writing', 'Fiction':'Fiction writing', 'Essays':'Essay writing', 'Memoir':'Memoir writing', 'Technical':'Technical writing' },
+  study: { 'Other subject':'Study' },
+  cooking: { 'Everyday':'Everyday cooking', 'Specific cuisine':'Cuisine cooking', 'Professional':'Professional cooking' },
+  publicspeaking: { 'Work presentations':'Presentations', 'Debate':'Debating', 'Teaching':'Teaching', 'Content creation':'Speaking for content' },
+  sleep: { 'Sleep routine':'Better sleep' },
+  language: { 'Other':'Language' },
+  custom: { 'Other':'My skill' }
+};
+const SUG_DESC = {
+  fitness:'Training plans that grow with you, with rest days, set tracking and progression.',
+  nutrition:'Build healthier eating habits, with optional weight tracking.',
+  sleep:'Build a steady bedtime and sleep routine, and track hours slept.',
+  mind:'Calm, focus and clarity: meditation, journaling, chess or deep work.',
+  digital:'Spend less time on screens and more time on what matters to you.',
+  money:'Save, budget, pay off debt or start investing, with a savings tracker.',
+  language:'Learn a language from first words to fluency, with a spaced-repetition vocab trainer.',
+  reading:'Read more and finish books, with a tracker for each book.',
+  writing:'Write a book or regular pieces, with a daily word target.',
+  study:'Learn a subject or revise for an exam with focused study routines.',
+  instrument:'Learn an instrument with practice routines, a metronome and a tuner.',
+  art:'Draw, paint or take photos, with progress photos to see your growth.',
+  cooking:'Cook better meals, save your recipes and learn techniques.',
+  outdoors:'Spend more time outside: walks, gardening or hiking.',
+  connection:'Invest in the people who matter: family, friends and community.',
+  publicspeaking:'Speak with more confidence, with a record-and-review routine.',
+  coding:'A general path from your first line of code to shipping a project.',
+  business:'A general path from idea to first customers and steady income.',
+  custom:'Dance, sports and anything else you want to get better at.'
+};
+const OPT_DESC = {
+  'fitness|Calisthenics':'Bodyweight strength. Pushups, squats, pulls and core.',
+  'fitness|Weightlifting':'Barbell and dumbbell lifts with automatic progression.',
+  'fitness|Running':'Easy runs that lengthen gradually toward a 5k, 10k or more.',
+  'fitness|Walking':'Brisk walks that lengthen gradually. No equipment.',
+  'fitness|Cycling':'Easy rides and intervals that build distance gradually.',
+  'fitness|Swimming':'Easy swims and technique drills in metres or yards.',
+  'fitness|Yoga':'Poses and flows for flexibility, balance and calm.',
+  'fitness|Pilates':'Controlled core and mobility work.',
+  'fitness|Mixed fitness':'Rotates strength, cardio and mobility sessions.',
+  'nutrition|Eat healthier':'More vegetables, water and home cooking.',
+  'nutrition|Lose weight':'Small daily habits plus a weight log that tracks the trend.',
+  'nutrition|Meal prep':'Plan, shop and prepare meals ahead of the week.',
+  'money|Build savings':'Grow an emergency fund toward milestones from \u00A325 up.',
+  'money|Budgeting':'Know where your money goes and plan it.',
+  'money|Pay off debt':'List, prioritise and clear what you owe.',
+  'money|Investing basics':'Learn the fundamentals before you invest.',
+  'digital|Less social media':'Cut down on scrolling and notifications.',
+  'digital|Phone-free time':'Protect blocks of the day from your phone.',
+  'digital|Digital detox':'Longer breaks from screens, building up gradually.',
+  'outdoors|Time outside':'Get outside every day.',
+  'outdoors|Gardening':'Grow plants from seed to harvest.',
+  'outdoors|Hiking':'Build up trail distance and ascent.',
+  'connection|Family time':'Time together, device-free.',
+  'connection|Friendships':'Reach out, meet up and keep friendships alive.',
+  'connection|Volunteering':'Give time to a cause you care about.',
+  'study|Exam revision':'Past papers, timetables and recall practice.',
+  'study|Other subject':'Any subject you want to learn.',
+  'coding|Learn to code':'One general path. Deeper paths are planned as expansion packs.',
+  'business|Side project or business':'One general path. Deeper paths are planned as expansion packs.',
+  'custom|Other':'Name anything you want to get better at.'
+};
+function skillPickerHtml(attr){
+  return SKILL_SUGGESTIONS.map(sug => `<details style="margin-bottom:8px"><summary>${esc(sug.label)}</summary>
+    <div class="small dim" style="padding:0 14px 8px">${esc(SUG_DESC[sug.id] || '')}</div>
+    ${sug.options.map(opt => { const od = OPT_DESC[sug.id + '|' + opt]; return `<div class="tier-row" ${attr}="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}${od ? `<div class="small dim">${esc(od)}</div>` : ''}</div></div>`; }).join('')}
+  </details>`).join('');
+}
+
 const SKILL_SUGGESTIONS = [
-  { id:'fitness', label:'Fitness & strength', options:['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'], subtype:'fitness' },
+  { id:'fitness', label:'Fitness & movement', options:['Calisthenics','Weightlifting','Running','Walking','Cycling','Swimming','Yoga','Pilates','Mixed fitness'], subtype:'fitness' },
+  { id:'nutrition', label:'Healthy eating', options:['Eat healthier','Lose weight','Meal prep'], subtype:'nutrition' },
+  { id:'sleep', label:'Better sleep', options:['Sleep routine'], subtype:'sleep' },
+  { id:'mind', label:'Mind & focus', options:['Meditation','Journaling','Chess','Deep work'], subtype:'mind' },
+  { id:'digital', label:'Digital wellbeing', options:['Less social media','Phone-free time','Digital detox'], subtype:'digital' },
+  { id:'money', label:'Money & saving', options:['Build savings','Budgeting','Pay off debt','Investing basics'], subtype:'money' },
   { id:'language', label:'Learn a language', options:['Spanish','French','German','Italian','Japanese','Mandarin','Arabic','Portuguese','Dutch','Other'], subtype:'language' },
-  { id:'coding', label:'Learn to code', options:['Web development','Mobile apps','Game development','Data science','Automation','Full-stack'], subtype:'coding' },
-  { id:'business', label:'Build a business', options:['Freelancing','E-commerce','SaaS','Consulting','Local service','Content / creator'], subtype:'business' },
   { id:'reading', label:'Read more', options:['Non-fiction','Fiction','Both','Business','Science','History','Philosophy'], subtype:'reading' },
   { id:'writing', label:'Write a book', options:['Non-fiction','Fiction','Essays','Memoir','Technical'], subtype:'writing' },
+  { id:'study', label:'Study a subject', options:['Maths','Science','Engineering','Exam revision','Other subject'], subtype:'study' },
   { id:'instrument', label:'Learn an instrument', options:['Guitar','Piano','Drums','Bass','Violin','Ukulele'], subtype:'instrument' },
-  { id:'art', label:'Art & drawing', options:['Drawing','Painting','Digital art','Sculpture','Photography'], subtype:'art' },
-  { id:'mind', label:'Mind & focus', options:['Meditation','Journaling','Chess','Deep work'], subtype:'mind' },
+  { id:'art', label:'Art & photography', options:['Drawing','Painting','Digital art','Sculpture','Photography'], subtype:'art' },
+  { id:'cooking', label:'Cooking', options:['Everyday','Baking','Specific cuisine','Professional'], subtype:'cooking' },
+  { id:'outdoors', label:'Outdoors & nature', options:['Time outside','Gardening','Hiking'], subtype:'outdoors' },
+  { id:'connection', label:'Family & friends', options:['Family time','Friendships','Volunteering'], subtype:'connection' },
   { id:'publicspeaking', label:'Public speaking', options:['Work presentations','Debate','Teaching','Content creation'], subtype:'publicspeaking' },
-  { id:'engineering', label:'Engineering / technical', options:['Civil','Mechanical','Electrical','Software'], subtype:'engineering' },
-  { id:'cooking', label:'Cooking', options:['Everyday','Baking','Specific cuisine','Professional'], subtype:'cooking' }
+  { id:'coding', label:'Learn to code', options:['Learn to code'], subtype:'coding' },
+  { id:'business', label:'Side project or business', options:['Side project or business'], subtype:'business' },
+  { id:'custom', label:'Dance, sport or other', options:['Dance','Climbing','Martial arts','Football','Tennis','Other'], subtype:'custom' }
 ];
 function smartSkillName(sug, detail){
   if (!detail) return sug.label || 'New skill';
+  if (typeof SKILL_NAME_MAP !== 'undefined' && SKILL_NAME_MAP[sug.id] && SKILL_NAME_MAP[sug.id][detail]) return SKILL_NAME_MAP[sug.id][detail];
   const generic = ['not decided yet','not sure yet','other','new'];
   if (generic.includes(String(detail).toLowerCase().trim())) return sug.label || 'Skill';
   return detail;
 }
 function defaultGoalFor(detail){
   if (detail === 'Weightlifting') return 'strength';
-  if (detail === 'Running') return 'endurance';
+  if (detail === 'Running' || detail === 'Walking' || detail === 'Cycling' || detail === 'Swimming') return 'endurance';
   return 'general';
 }
 function makeSkillFromTemplate(sug, detail, config){
   config = config || {};
   const subtype = sug.subtype || 'custom';
-  const name = smartSkillName(sug, detail);
-  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'].includes(detail);
+  const name = (config && config.customName) ? config.customName : smartSkillName(sug, detail);
+  const isWorkout = subtype === 'fitness' && ['Calisthenics','Weightlifting','Running','Walking','Cycling','Swimming','Yoga','Pilates','Mixed fitness'].includes(detail);
   const workoutDays = Array.isArray(config.workoutDays) ? config.workoutDays : [1,3,5];
   const attemptDay = config.attemptDay !== undefined ? config.attemptDay : null;
   const cardioEnabled = config.cardioEnabled === true;
@@ -2112,7 +2281,12 @@ const GOAL_STYLE = {
 };
 function howToExercise(name, unit){
   const n = name.toLowerCase();
-  if (unit === 'run') return /hill/.test(n) ? 'Warm up 10 min easy. Sprint uphill hard for 20 s, walk down to recover.' : /interval/.test(n) ? 'Warm up 10 min easy. Run each 400 m fast but controlled, jog 90 s between.' : 'Keep the pace easy enough to talk in full sentences. Log distance and time below.';
+  if (unit === 'run'){
+    if (/swim|drill|kick/.test(n)) return /drill/.test(n) ? 'Focus on one thing per length: long reach, steady kick, relaxed breathing. Rest 20 s between lengths.' : /kick/.test(n) ? 'Hold a board or float, keep legs long with a small steady kick, and breathe out slowly.' : 'Swim at an easy pace and keep strokes smooth and relaxed. Rest at the wall whenever you need to.';
+    if (/ride|repeat|cycl/.test(n)) return /hill/.test(n) ? 'Warm up 10 min easy, then ride each hill repeat hard for a minute and spin easy to recover.' : /interval/.test(n) ? 'Warm up 10 min easy. Ride each interval hard but controlled, then spin easy for 2 min between.' : 'Keep a steady cadence and an easy effort you could talk through. Log distance and time below.';
+    if (/walk|stroll/.test(n)) return /stroll/.test(n) ? 'Slow right down, relax your shoulders, and let your breathing settle.' : 'Walk briskly enough that you can talk but not sing. Stand tall and swing your arms.';
+    return /hill/.test(n) ? 'Warm up 10 min easy. Sprint uphill hard for 20 s, walk down to recover.' : /interval/.test(n) ? 'Warm up 10 min easy. Run each 400 m fast but controlled, jog 90 s between.' : 'Keep the pace easy enough to talk in full sentences. Log distance and time below.';
+  }
   if (/cat-cow/.test(n)) return 'On hands and knees, inhale to arch and lift the chest, exhale to round the spine. Move with your breath.';
   if (/downward dog/.test(n)) return 'Hips high, heels reaching down, press the floor away, long spine. Breathe slowly.';
   if (/lunge hold/.test(n)) return 'Back knee down or lifted, front knee over ankle, hips sink forward. Do both sides.';
@@ -2199,10 +2373,10 @@ function openWorkoutModal(skill, quest){
   const goal = goalOf(skill);
   let style = GOAL_STYLE[goalKey] || GOAL_STYLE.general;
   const det = skill.detail;
-  const isFlow = det === 'Yoga' || det === 'Pilates', isRun = det === 'Running', isMixed = det === 'Mixed fitness';
+  const isFlow = det === 'Yoga' || det === 'Pilates', isRun = CARDIO_DETAILS.includes(det), isMixed = det === 'Mixed fitness';
   if (det === 'Yoga') style = { name:'Flow', how:'Move through the poses in order, breathing slowly through the nose. Hold each pose for the time shown, then tick the set. Never push into sharp pain; ease off if it pinches.' };
   else if (det === 'Pilates') style = { name:'Controlled reps', how:'Move slowly and keep your core braced throughout. Quality of movement matters more than speed or count.' };
-  else if (isRun) style = { name:'Easy effort', how:'Most of your running should feel easy and conversational. Log distance and time after each run so progress shows.' };
+  else if (isRun) style = { name:'Easy effort', how:'Most of your sessions should feel easy and conversational. Log distance and time after each one so your plan can grow gently.' };
   else if (isMixed){
     const ty = mixedSessionType(skill);
     style = ty === 'cardio' ? { name:'Conditioning circuit', how:'Do one round of every exercise, then repeat. Keep rest short (30\u201345 s) and the effort hard but sustainable.' }
@@ -2244,11 +2418,11 @@ function openWorkoutModal(skill, quest){
   if (isRun){
     const runs = skill.runs || [];
     const cur = runs.find(r => r.d === today()) || {};
-    const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${dispD(r.km)} ${dUnit()} in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (r.min / dispD(r.km)).toFixed(1) + ' min/' + dUnit() : ''}</div>`).join('');
-    runBlock = `<div class="card" style="padding:12px"><b>Log today\u2019s run</b>
-      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="${dUnit()}" value="${cur.km ? dispD(cur.km) : ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
-      <div style="margin-top:8px">${rows || '<div class="small dim">No earlier runs logged.</div>'}</div>
-      <div class="small dim" style="margin-top:6px">Your plan lengthens gently as you log runs.</div></div>`;
+    const rows = runs.filter(r => r.d !== today()).slice(-3).reverse().map(r => `<div class="small dim">${esc(fmtDate(r.d))}: ${distToDisp(skill, r.km)} ${distUnitLabel(skill)} in ${r.min} min${r.km > 0 ? ' \u00B7 ' + (skill.detail === 'Swimming' ? (r.min / (distToDisp(skill, r.km) / 100)).toFixed(1) + ' min/100' + distUnitLabel(skill) : (r.min / dispD(r.km)).toFixed(1) + ' min/' + dUnit()) : ''}</div>`).join('');
+    runBlock = `<div class="card" style="padding:12px"><b>Log today\u2019s session</b>
+      <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="0.1" placeholder="${distUnitLabel(skill)}" value="${cur.km ? distToDisp(skill, cur.km) : ''}" data-runlog="km"><input type="number" inputmode="decimal" min="0" step="1" placeholder="minutes" value="${cur.min || ''}" data-runlog="min"></div>
+      <div style="margin-top:8px">${rows || '<div class="small dim">No earlier sessions logged.</div>'}</div>
+      <div class="small dim" style="margin-top:6px">Your plan lengthens gently as you log sessions.</div></div>`;
   }
   const strengthy = !isFlow && !isRun && (!isMixed || mixedSessionType(skill) === 'strength');
   const warm = strengthy ? `<div class="style-box"><b>Warm up (3\u20135 min)</b><br>Arm circles, shoulder rolls, bodyweight squats, and a few easy reps of your first exercise. Raise your heart rate before the first working set.</div>` : '';
@@ -2294,7 +2468,7 @@ function saveRunLog(field, val){
   let r = skill.runs.find(x => x.d === today());
   if (!r){ r = { d: today(), km: 0, min: 0 }; skill.runs.push(r); }
   r[field] = Math.max(0, parseFloat(val) || 0);
-  if (field === 'km') r.km = Math.round(fromDispD(r.km) * 1000) / 1000;
+  if (field === 'km') r.km = distFromDisp(skill, r.km);
   if (!r.km && !r.min) skill.runs = skill.runs.filter(x => x !== r);
   if (skill.runs.length > 100) skill.runs.splice(0, skill.runs.length - 100);
   localStorage.setItem(KEY, JSON.stringify(state));
@@ -2515,6 +2689,212 @@ const ROUTINES = {
     { n:'Focused block (25 min)', how:'Timer on, distractions off.' },
     { n:'Log what you did', how:'One line. It becomes your progress record.' } ] }
 };
+Object.assign(FITNESS_TITLES, {
+  'Walking': { D:'Stroller', C:'Walker', B:'Trailblazer', A:'Long-Distance Walker', S:'Wayfarer' },
+  'Cycling': { D:'Cyclist', C:'Rider', B:'Road Warrior', A:'Climber', S:'Peloton Legend' },
+  'Swimming': { D:'Paddler', C:'Swimmer', B:'Lane Master', A:'Open-Water Adept', S:'Tidebreaker' }
+});
+Object.assign(SKILL_TITLES, {
+  money: { D:'Saver', C:'Budgeter', B:'Steward', A:'Treasurer', S:'Financier' },
+  nutrition: { D:'Mindful Eater', C:'Home Cook', B:'Nourished', A:'Nutrition Adept', S:'Vital' },
+  sleep: { D:'Early Bird', C:'Rested', B:'Sleep Keeper', A:'Dream Warden', S:'Restorer' },
+  outdoors: { D:'Outdoorer', C:'Trailwalker', B:'Pathfinder', A:'Ranger', S:'Wilderness Sage' },
+  connection: { D:'Friend', C:'Companion', B:'Confidant', A:'Pillar', S:'Heart of the Circle' },
+  digital: { D:'Unplugged', C:'Mindful User', B:'Digital Minimalist', A:'Focus Keeper', S:'Master of Attention' },
+  study: { D:'Student', C:'Learner', B:'Academic', A:'Polymath', S:'Grand Scholar' }
+});
+Object.assign(SUBTYPE_TITLE_NAMES, { money:'money', nutrition:'healthy eating', sleep:'sleep', outdoors:'the outdoors', connection:'connection', digital:'digital wellbeing', study:'study' });
+const GEN_POOLS = {
+  money: { xp:3, list:['Check your balance and note today\u2019s spending','Move any spare money to savings','Skip one non-essential purchase today','Review one bill or subscription','Write down what you spent today','Check your progress toward your goal'],
+    byDetail:{ 'Budgeting':['Log today\u2019s spending','Check your budget categories','Review last week\u2019s spending','Plan tomorrow\u2019s meals to save money','Review one subscription','Do a five-minute money check-in'],
+      'Pay off debt':['Make or schedule a payment','Review your debt list','Find one expense to cut','Check your interest rates','Plan this week\u2019s payments'],
+      'Investing basics':['Read one short article on investing basics','Review your goals and timeline','Check your monthly contribution','Learn one new investing term','Review the fees on one account'] } },
+  nutrition: { xp:3, list:['Add a vegetable to a meal today','Drink water with every meal','Swap one sugary drink for water','Eat a piece of fruit','Cook one meal from scratch','Read one food label','Eat slowly at one meal','Add protein to breakfast'],
+    byDetail:{ 'Lose weight':['Weigh in and log it','Track what you eat today','Walk for 20 minutes','Stop eating when 80% full at one meal','Prepare tomorrow\u2019s healthy lunch','Drink a glass of water before each meal','Plan a satisfying dinner'],
+      'Meal prep':['Plan tomorrow\u2019s meals','Chop vegetables for tomorrow','Prep one container for lunch','Check the fridge and plan a meal','Make a shopping list for the week','Cook a double portion and store half'] } },
+  sleep: { xp:3, list:['Set a wind-down alarm 30 minutes before bed','Put your phone away 30 minutes before bed','Get 10 minutes of morning daylight','No caffeine after midday','Dim the lights this evening','Write tomorrow\u2019s to-do list before bed','Keep your wake time the same today','Avoid a heavy meal late tonight'] },
+  outdoors: { xp:3, list:['Go outside for 15 minutes','Take a walk without headphones','Have a meal or a drink outside','Look at the sky for five minutes','Walk a different route today','Notice three things in nature','Take a phone call while walking'],
+    byDetail:{ 'Gardening':['Water and check your plants','Weed or tidy for 10 minutes','Check for pests','Plan what to plant next','Read about one plant you are growing','Add to your compost','Take a photo of your plants'],
+      'Hiking':['Plan your next route','Check your gear and pack','Walk 20 minutes with a loaded pack','Do 10 minutes of leg strength work for hills','Study a map of a local trail','Stretch your calves, hips and hamstrings'] } },
+  connection: { xp:3, list:['Send someone a message or voice note','Reply to someone you have been meaning to','Make a plan to meet someone','Call someone instead of texting','Congratulate someone on something','Share a memory or photo with someone'],
+    byDetail:{ 'Family time':['Ask someone in your family about their day and listen','Message a family member','Share a meal without phones','Plan something to do together this week','Thank someone in your family','Look through old photos together'],
+      'Volunteering':['Look for an opportunity near you','Contact an organisation','Prepare for your next session','Do a small act of kindness today','Read about your cause for 10 minutes','Ask how you can help someone'] } },
+  digital: { xp:3, list:['Check your screen time and note the number','Put your phone in another room for an hour','Turn off one type of notification','Swap one scroll session for a walk or a book','Leave your phone behind on a short walk','Charge your phone outside the bedroom','No phone for the first 30 minutes of the day','Log out of one app you check too often'] },
+  study: { xp:4, list:['Study for 25 minutes with no distractions','Do five practice problems','Explain one concept out loud in your own words','Summarise yesterday\u2019s study from memory','Make flashcards for one topic','Review your mistakes from last time','Read one section and note three key points','Test yourself without looking at your notes'],
+    byDetail:{ 'Exam revision':['Do 15 minutes of past-paper questions','Revise one topic from your timetable','Make a one-page summary of a topic','Test yourself from memory','Review your mistakes','Do one timed question'] } },
+  custom: { xp:4, list:['Practise for 20 minutes','Work on one weakness for 10 minutes','Watch one tutorial or technique video','Review what went well last session','Practise something you find hard','Warm up and drill the basics'],
+    byDetail:{ 'Dance':['Learn eight counts of a new routine','Practise one move slowly in front of a mirror','Dance to one song you love','Work on balance and posture for 10 minutes','Watch a tutorial and try it'],
+      'Climbing':['Do 10 minutes of finger and shoulder prep','Climb five routes below your limit','Work on footwork or balance','Review your sends and projects','Stretch your shoulders and hips'],
+      'Martial arts':['Shadow-box or drill for 10 minutes','Practise one technique 20 times each side','Work on footwork and balance','Stretch hips and hamstrings','Watch a technique video'],
+      'Football':['Do 100 touches or juggles','Pass against a wall for 10 minutes','Work on your weaker foot','Do a short fitness circuit','Practise shooting'],
+      'Tennis':['Hit against a wall for 15 minutes','Practise serves for 10 minutes','Do footwork drills','Watch a technique video','Do a short fitness drill'] } }
+};
+Object.assign(ROUTINES, {
+  money: { mini:'Check your balance and log today\u2019s spending.', steps:[
+    { n:'Check in (2 min)', how:'Look at your balance and today\u2019s spending.' },
+    { n:'Do one money action', how:'Move money, pay a bill, cancel something or log what you spent.' },
+    { n:'Note your decision', how:'Write one line on what you decided and why.' } ] },
+  nutrition: { mini:'Add one vegetable or a glass of water to a meal.', steps:[
+    { n:'Plan the day\u2019s meals (2 min)', how:'Decide roughly what you will eat so you are not choosing when hungry.' },
+    { n:'Make one healthy choice at each meal', how:'Add a vegetable, choose water, or add protein.' },
+    { n:'Log how it went', how:'One line: what worked, what was hard.' } ] },
+  sleep: { mini:'Set your bedtime alarm and put your phone away 30 minutes before bed.', steps:[
+    { n:'Log last night\u2019s sleep', how:'Enter the hours below. It takes ten seconds.' },
+    { n:'Morning daylight (10 min)', how:'Go outside or sit by a window. Light early in the day helps set your body clock.' },
+    { n:'Evening wind-down', how:'Screens off, lights low, and the same routine each night.' } ] },
+  outdoors: { mini:'Go outside for 10 minutes.', steps:[
+    { n:'Step outside', how:'Any green space or quiet street counts.' },
+    { n:'Be present', how:'Leave the headphones out for at least part of it and notice what is around you.' },
+    { n:'Log your minutes', how:'Enter the time below.' } ] },
+  connection: { mini:'Send one message to someone you care about.', steps:[
+    { n:'Pick one person', how:'Someone you have been meaning to contact.' },
+    { n:'Reach out', how:'A call or voice note means more than a reaction or a like.' },
+    { n:'Be present', how:'Phone away, full attention for the conversation.' } ] },
+  digital: { mini:'Log your screen time and keep your phone out of reach for 30 minutes.', steps:[
+    { n:'Check your screen time (1 min)', how:'Look at yesterday\u2019s number without judging it, and log it below.' },
+    { n:'Choose one phone-free block', how:'Meals, the first 30 minutes of the day, or the hour before bed work well.' },
+    { n:'Replace one scroll', how:'Swap a scroll for a walk, a book, a call or a drink of water.' } ] },
+  study: { mini:'10 minutes of focused study and 3 practice questions.', steps:[
+    { n:'Set a goal (1 min)', how:'Write the one thing you want to understand or finish.' },
+    { n:'Focused study block (25 min)', how:'Timer on, phone away. Start with the hardest part.' },
+    { n:'Recall from memory (5 min)', how:'Close your notes and write down everything you remember.' },
+    { n:'Note what is next', how:'One line so tomorrow starts instantly.' } ] }
+});
+
+
+/* ═══ DAILY METRICS FOR WELLBEING SKILLS ═══ */
+const METRICS = {
+  sleep:      { key:'sleepLog',  label:'Hours slept last night', unit:'h',  step:0.5 },
+  digital:    { key:'screenLog', label:'Screen time yesterday (minutes)', unit:'min', step:5 },
+  outdoors:   { key:'outLog',    label:'Minutes outside today', unit:'min', step:5 },
+  connection: { key:'connLog',   label:'People you connected with today', unit:'', step:1 },
+  nutrition:  { key:'mealLog',   label:'Healthy meals today', unit:'', step:1 }
+};
+function metricCard(skill){
+  const m = METRICS[skill.subtype]; if (!m) return '';
+  const log = skill[m.key] || {};
+  const days = Array.from({ length: 7 }, (_, i) => dateOffset(-6 + i));
+  const vals = days.map(d => log[d] || 0);
+  const max = Math.max(1, ...vals);
+  const bars = vals.map(v => `<div class="col ${v ? 'filled' : ''}" style="height:${Math.max(4, Math.round(v / max * 40))}px"></div>`).join('');
+  const nz = vals.filter(v => v > 0);
+  const avg = nz.length ? (nz.reduce((a, b) => a + b, 0) / nz.length).toFixed(1) : '\u2013';
+  const cur = log[today()];
+  return `<div class="card" style="padding:12px;margin-top:8px"><b>${esc(m.label)}</b>
+    <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="${m.step}" value="${cur === undefined ? '' : cur}" data-metric="${m.key}" placeholder="0" style="max-width:120px"><span class="small dim">${m.unit}</span></div>
+    <div class="bar-chart" style="height:44px;margin-top:10px">${bars}</div>
+    <div class="small dim" style="margin-top:6px">Last 7 days average: ${avg} ${m.unit}</div></div>`;
+}
+function savedCard(skill){
+  const debt = skill.detail === 'Pay off debt';
+  return `<div class="card" style="padding:12px;margin-top:8px"><b>${debt ? 'Debt paid off so far' : 'Saved so far'} (\u00A3)</b>
+    <div class="row" style="gap:8px;margin-top:8px"><input type="number" inputmode="decimal" min="0" step="10" value="${skill.saved || ''}" data-metric="saved" placeholder="0" style="max-width:160px"></div>
+    <div class="small dim" style="margin-top:6px">Update this whenever your total changes. ${debt ? '' : 'Savings milestones tick themselves when you pass them.'}</div></div>`;
+}
+function autoRule(skill, m){
+  const sub = skill.subtype;
+  if (sub === 'money'){
+    const mm = m.match(/^save\s*\u00A3([\d,]+)/i);
+    if (mm) return (skill.saved || 0) >= parseInt(mm[1].replace(/,/g, ''), 10);
+  }
+  if (sub === 'nutrition'){
+    const wl = skill.weightLog || {}, ds = Object.keys(wl).sort();
+    if (/^record your starting weight/i.test(m)) return ds.length >= 1;
+    const mm = m.match(/lose (\d+)% of your starting weight/i);
+    if (mm) return ds.length >= 2 && ((wl[ds[0]] - wl[ds[ds.length - 1]]) / wl[ds[0]] * 100) >= +mm[1];
+  }
+  if (sub === 'sleep'){
+    const sl = skill.sleepLog || {};
+    if (/keep a sleep log for a week/i.test(m)) return Object.keys(sl).length >= 7;
+    const mm = m.match(/(\d+)\+ hours for (\d+) nights/i);
+    if (mm){
+      let run = 0;
+      for (let i = 0; i < 120; i++){
+        const d = dateOffset(-i);
+        if (sl[d] >= +mm[1]) run++;
+        else if (i === 0 && sl[d] === undefined) continue;
+        else break;
+      }
+      return run >= +mm[2];
+    }
+  }
+  return undefined;
+}
+function openWeightModal(skill){
+  const wl = skill.weightLog || {}, ds = Object.keys(wl).sort();
+  const vals = ds.map(d => wl[d]);
+  const cur = wl[today()];
+  const change = vals.length >= 2 ? ((vals[vals.length - 1] - vals[0]) / vals[0] * 100) : null;
+  openModal(`<button class="back-btn" onclick="closeModal()">\u2039 Back</button><h2>Weight log</h2>
+    <div class="card"><div class="row" style="gap:8px"><input type="number" inputmode="decimal" min="0" step="0.1" id="wt-input" placeholder="${wUnit()}" value="${cur ? dispW(cur) : ''}"><button class="primary" data-weight-save="${esc(skill.id)}">Save today</button></div>
+      <div class="small dim" style="margin-top:8px">Weigh yourself at the same time of day. One reading is noisy, so look at the trend.</div></div>
+    ${vals.length >= 2 ? `<div class="card">${sparkline(vals)}<div class="row between small" style="margin-top:6px"><span class="dim">${dispW(vals[0])} ${wUnit()} \u2192 ${dispW(vals[vals.length - 1])} ${wUnit()}</span><b class="mono">${change > 0 ? '+' : ''}${change.toFixed(1)}%</b></div></div>` : ''}
+    ${ds.slice(-8).reverse().map(d => `<div class="logrow"><span>${esc(fmtDate(d))}</span><b class="mono">${dispW(wl[d])} ${wUnit()}</b></div>`).join('')}`);
+}
+
+Object.assign(GEN_POOLS.money, { list: GEN_POOLS.money.list.concat(['Compare prices before one purchase','Check your bank app for charges you do not recognise','Transfer a small amount to savings, even \u00A31','Wait 24 hours before one non-essential purchase','Cook at home instead of buying a meal','Pause or cancel a subscription you barely use','Look up the interest rate on your savings','Give your savings goal a date','Review your spending from last week','Find one bill you could negotiate or switch','Read one short article on personal finance','Sell or donate one thing you no longer use','Plan next week\u2019s groceries around a budget','Note one money win from this week','Tidy your financial paperwork for 10 minutes','Round up one purchase and save the difference','Check that your savings are somewhere safe']) });
+GEN_POOLS.money.byDetail['Budgeting'] = GEN_POOLS.money.byDetail['Budgeting'].concat(['Compare your spending to your plan so far this month','Move money between categories if needed','Add up what you spent on food this week','Find one category you can trim by 10%','Check upcoming bills for the next two weeks','Make a no-spend plan for tomorrow','Write down your three biggest expenses','Set a spending limit for the weekend']);
+GEN_POOLS.money.byDetail['Pay off debt'] = GEN_POOLS.money.byDetail['Pay off debt'].concat(['Check your balance and note the change','Find a small expense to redirect to debt','Read about the avalanche and snowball methods','Look for a lower-interest option and compare','Update your payoff chart or list','Plan a small reward for your next milestone','Check that every payment is set up on time']);
+GEN_POOLS.money.byDetail['Investing basics'] = GEN_POOLS.money.byDetail['Investing basics'].concat(['Read about how compound growth works','Learn what an index fund is','Look up the difference between a stocks and shares ISA and a pension','Review how much of your income you could invest','Learn what a diversified portfolio means','Read about why timing the market is hard','Check what your workplace pension offers']);
+Object.assign(GEN_POOLS.nutrition, { list: GEN_POOLS.nutrition.list.concat(['Add a handful of nuts or seeds to a snack','Eat a different coloured vegetable today','Drink a glass of water first thing','Choose wholegrain for one meal','Prepare a healthy snack in advance','Have a meal without screens','Cook with one herb or spice you rarely use','Swap a processed snack for fruit','Try one new healthy recipe','Eat breakfast with protein and fibre','Check portion sizes at one meal','Stock your fridge with something healthy you can grab','Add beans or lentils to a meal','Drink water instead of a second coffee or fizzy drink']) });
+GEN_POOLS.nutrition.byDetail['Lose weight'] = GEN_POOLS.nutrition.byDetail['Lose weight'].concat(['Log your food before you eat it','Go for a 10-minute walk after a meal','Fill half your plate with vegetables','Pause for five minutes before seconds','Swap one high-calorie drink for water','Plan a healthy snack for the afternoon slump','Keep treats out of sight today','Step on the scale or note how your clothes fit','Cook a filling, high-protein meal']);
+GEN_POOLS.nutrition.byDetail['Meal prep'] = GEN_POOLS.nutrition.byDetail['Meal prep'].concat(['Cook a batch of grains or beans','Wash and portion fruit and vegetables','Label and date what is in the freezer','Plan one meal that uses your leftovers','Prepare breakfast for tomorrow','Batch-cook one sauce or soup','Clear out and organise one shelf of the fridge','Check your containers and gather what you need']);
+Object.assign(GEN_POOLS.sleep, { list: GEN_POOLS.sleep.list.concat(['Open the window or air your bedroom for 10 minutes','Take a warm shower or bath in the evening','Do five minutes of gentle stretching before bed','Read a few pages of a paper book in bed','Write down any worries before bed','Keep your phone charging outside the bedroom','Stop work or study an hour before bed','Choose a calming sound or silence for bedtime','Get out of bed at the same time as yesterday','Have a light, early dinner','Dim your screens and use night mode','Take a short walk in the daylight after lunch','Keep naps under 20 minutes today','Set your bedtime alarm for tonight']) });
+Object.assign(GEN_POOLS.outdoors, { list: GEN_POOLS.outdoors.list.concat(['Take a short walk after a meal','Sit outside for five minutes with no phone','Visit a park you have not been to in a while','Look for birds or insects for five minutes','Walk to one errand instead of driving','Take your lunch outside','Listen to an outdoor sound for a full minute','Notice how the weather feels on your skin','Stretch or exercise outdoors','Watch the sunset or sunrise if you can','Photograph one thing you find beautiful outside']) });
+GEN_POOLS.outdoors.byDetail['Gardening'] = GEN_POOLS.outdoors.byDetail['Gardening'].concat(['Check the soil moisture with your finger','Harvest or pinch back something','Label your plants','Sow or plant something new','Look up what your plants need this month','Turn the soil or refresh a pot','Collect a few leaves or stems for the compost']);
+GEN_POOLS.outdoors.byDetail['Hiking'] = GEN_POOLS.outdoors.byDetail['Hiking'].concat(['Check the weather for your next hike','Break in or check your footwear','Walk up and down stairs for 10 minutes','Review the safety basics and your emergency plan','Pack water and a snack in your bag','Walk somewhere with a hill']);
+Object.assign(GEN_POOLS.connection, { list: GEN_POOLS.connection.list.concat(['Ask someone how they are, then really listen','Write a short thank-you message','Invite someone for a walk or a coffee','Send a photo with a note about why it made you think of them','Check in on someone who has been going through something','Compliment someone sincerely','Start a conversation with a neighbour or colleague','Put your phone away during a conversation','Reply to an invite or message you have left waiting','Plan a catch-up for this week']) });
+GEN_POOLS.connection.byDetail['Family time'] = GEN_POOLS.connection.byDetail['Family time'].concat(['Ask about a favourite family memory','Cook or eat together','Play a quick game together','Help someone at home without being asked','Call a grandparent, cousin or old family friend','Write down something you appreciate about someone']);
+GEN_POOLS.connection.byDetail['Volunteering'] = GEN_POOLS.connection.byDetail['Volunteering'].concat(['Write down skills you could offer','Share a volunteering opportunity with a friend','Donate or collect one useful item','Check the schedule for your next shift','Check in with someone you volunteer with','Think about what you want to learn from volunteering']);
+Object.assign(GEN_POOLS.digital, { list: GEN_POOLS.digital.list.concat(['Replace a morning scroll with a stretch or a glass of water','Mute a group chat for the day','Unfollow three accounts that drain you','Take a lunch break with no screen','Switch your phone to greyscale','Delete one app you have not opened this week','Put your phone in a drawer for the evening meal','Check email only at set times today']),
+  byDetail: {
+    'Less social media': ['Check your social media time and note it','Move social apps off your home screen','Set a daily limit on your most-used social app','Log out after each session','Unfollow accounts that make you feel worse','Turn off like and follower notifications','Replace one scroll with a walk, call or book','Post or message something real instead of scrolling','Take a social-free morning','Spend your commute screen-free','Mute one group chat for today','Keep social apps off your phone for one day','Write down what you wanted from your last scroll','Wait 10 minutes before opening a social app'],
+    'Phone-free time': ['Leave your phone in another room for one hour','Have a meal with your phone out of sight','No phone for the first 30 minutes of the day','Charge your phone outside the bedroom','Take a walk without your phone','Have a phone-free conversation','Switch on Do Not Disturb for your focus time','Put your phone in a drawer after 9pm','Take a bath or shower phone-free','Leave your phone at home for a short errand','Read a paper book for 20 minutes without checking your phone','Turn off all notifications for two hours'],
+    'Digital detox': ['Pick a detox window and tell someone about it','Remove one app or account for the day','Turn off all non-essential notifications','Plan three offline things to do instead','Spend an evening without screens','Do one thing you usually do on your phone on paper','Spend a morning offline','Plan a screen-free half day','Reflect on how you feel without constant checking','Unsubscribe from five newsletters','Clear your phone\u2019s home screen','Write down what you missed and what you did not']
+  } });
+Object.assign(GEN_POOLS.study, { list: GEN_POOLS.study.list.concat(['Teach the topic to an imaginary student for five minutes','Space out your revision: review what you studied three days ago','Do 10 minutes of the hardest topic first','Write a one-page summary from memory','Do two past examples without looking at the solution','Mark what you do not understand and look it up','Quiz yourself with flashcards for 10 minutes','Draw a diagram of how concepts connect','Study in a different spot for a fresh start','Plan tomorrow\u2019s study before you stop','Read the next section before you study it','Watch a short lecture and write three key points']) });
+GEN_POOLS.study.byDetail['Exam revision'] = GEN_POOLS.study.byDetail['Exam revision'].concat(['Check your syllabus and tick off what you can do','Do a mixed set of questions from different topics','Write a list of formulas or key facts from memory','Mark a past paper and note the lost marks','Revise your weakest topic for 20 minutes','Make a "one thing I always forget" list','Practise a full answer under time pressure','Sort your notes into must-know and nice-to-know']);
+Object.assign(GEN_POOLS.custom, { list: GEN_POOLS.custom.list.concat(['Record or note your progress today','Do five minutes of focused repetition','Try a harder variation of something you already know','Warm up properly before you practise','Watch someone better than you and note one thing to copy','Set a small goal for the next session','Practise slowly and focus on form','Teach someone one thing you have learned','Cool down, stretch and reflect for five minutes']) });
+Object.keys(GEN_POOLS.custom.byDetail).forEach(k => {
+  const extra = { 'Dance':['Dance freestyle for one song','Practise turns or balance for 10 minutes','Record yourself and review one thing','Stretch hips and hamstrings','Learn the next 8 counts of a routine','Practise your posture and arms'],
+    'Climbing':['Practise downclimbing or controlled falls safely','Work on one hold type, like crimps or slopers','Do 10 minutes of core work','Plan your route before you start','Practise breathing and resting on the wall','Stretch your forearms and shoulders'],
+    'Martial arts':['Practise your stance and balance for five minutes','Do 20 reps of one strike or movement','Work on flexibility for kicks','Visualise one technique step by step','Do a short conditioning set','Practise falling or rolling safely'],
+    'Football':['Practise first touch against a wall','Dribble through cones or objects','Practise passing with the inside of your foot','Work on a skill move','Do a sprint-and-recover set','Practise weak-foot shooting'],
+    'Tennis':['Practise your serve toss for 10 minutes','Work on your forehand against a wall','Practise footwork and split-step','Hit 20 backhands in a row','Shadow-swing your strokes slowly','Do a short fitness or agility drill'] }[k] || [];
+  GEN_POOLS.custom.byDetail[k] = GEN_POOLS.custom.byDetail[k].concat(extra);
+});
+QUEST_POOLS.coding.c.push('build a countdown timer','create a simple notes app','make a random quote generator','build a tip calculator','write a script that sorts a list of files','create a simple habit tracker','build a flashcard app','clone a simple landing page');
+QUEST_POOLS.business.t.push('write down three assumptions to test','talk to someone who might use your idea','sketch a simple pricing idea','reach out to one possible partner','review what you spent and earned this week','write one sentence about who you help');
+QUEST_POOLS.reading.f.push('questions you want answered by the end','how this connects to something you know','one idea you disagree with','the structure of each chapter','people, places and dates worth remembering','what the author wants you to feel or do');
+QUEST_POOLS.publicspeaking.t.push('why small habits matter','a time you changed your mind','what makes a good teacher','a place that changed you','why you should try something new','a lesson from a mistake at work');
+QUEST_POOLS.instrument.t.push('learn a short riff or phrase by ear','practise playing quietly with control','practise starting and stopping together with a metronome','play along with a recording','learn the first section of a new piece','work on rhythm by clapping it first');
+QUEST_POOLS.language.t.push('talking about your job','describing your home','ordering a meal','asking for help','talking about your family','making plans with a friend','shopping for clothes','talking about your health','describing your morning routine','talking about travel');
+QUEST_POOLS.writing.s.push('a letter from a stranger','a promise broken','a smell that brings memories back','a town after midnight','an argument at a dinner table','a secret kept for years','the first snow','a message that arrives too late');
+QUEST_POOLS.art.s.push('a coffee cup in morning light','a pair of old boots','a crowded train station','a face in profile','a plant on a windowsill','a city skyline at dusk','a hand holding something','a reflection in water');
+QUEST_POOLS.engineering.c.push('trace a signal or load path through a simple system','estimate an answer before calculating it','explain a concept to a beginner in writing','list assumptions behind a formula','sketch a free-body diagram');
+QUEST_POOLS.cooking.d.push('a vegetable curry','scrambled eggs done properly','a simple tomato sauce','roast vegetables with herbs','a fresh fruit salad with a dressing','homemade soup from leftovers','a stir-fried rice dish');
+
+GEN_POOLS.nutrition.byDetail['Lose weight'] = GEN_POOLS.nutrition.byDetail['Lose weight'].concat(['Eat your protein first at one meal','Swap one snack for fruit or veg','Plan tomorrow\u2019s meals tonight']);
+GEN_POOLS.nutrition.byDetail['Meal prep'] = GEN_POOLS.nutrition.byDetail['Meal prep'].concat(['Roast a tray of vegetables for the week','Cook a batch of protein','Set up a snack box for tomorrow','Plan a no-cook meal for a busy day','Check what needs using up before it spoils','Write a shopping list by recipe']);
+GEN_POOLS.digital.byDetail['Phone-free time'] = GEN_POOLS.digital.byDetail['Phone-free time'].concat(['Spend 30 minutes on a hobby with your phone out of reach','Leave your phone in your bag at a social event','Go to bed with your phone outside the bedroom','Have a phone-free breakfast','Take the first 10 minutes of a commute without your phone','Use a paper notebook instead of your phone for notes today']);
+GEN_POOLS.digital.byDetail['Digital detox'] = GEN_POOLS.digital.byDetail['Digital detox'].concat(['Switch off your phone for a set block','Delete the news app for a day','Replace one screen activity with an outdoor one','Ask someone to hold you to a screen-free hour','Spend time with a hobby you do offline','Review what you actually missed after a break']);
+GEN_POOLS.money.byDetail['Pay off debt'] = GEN_POOLS.money.byDetail['Pay off debt'].concat(['Celebrate one payment made, however small','Write down why you want to be debt-free','Look at your total debt falling over time','Avoid one new purchase on credit today','Check for fees or penalties on any account','Read one article on handling debt','Make an extra payment if you can']);
+GEN_POOLS.money.byDetail['Investing basics'] = GEN_POOLS.money.byDetail['Investing basics'].concat(['Learn what a fund fee (OCF) is and why it matters','Read about risk and how much you can handle','Learn what inflation does to cash savings','Write your own investing rules in a few lines','Learn what a bond is in simple terms','Look up what an ISA allowance is','Read about the difference between active and passive funds']);
+GEN_POOLS.money.byDetail['Budgeting'] = GEN_POOLS.money.byDetail['Budgeting'].concat(['Check that your direct debits match what you expect','Pick one \u201Cfun money\u201D amount for the week','Review your largest spending category','Check your subscriptions list']);
+GEN_POOLS.study.byDetail['Exam revision'] = GEN_POOLS.study.byDetail['Exam revision'].concat(['Make a mind map of one topic','Explain a topic out loud without notes','Do 10 minutes on a topic you have been avoiding','Check the mark scheme and see what earns marks']);
+GEN_POOLS.outdoors.byDetail['Gardening'] = GEN_POOLS.outdoors.byDetail['Gardening'].concat(['Water in the morning or evening instead of midday','Pull a few weeds at the root','Feed or mulch one plant','Make a plan sketch of your growing space']);
+GEN_POOLS.outdoors.byDetail['Hiking'] = GEN_POOLS.outdoors.byDetail['Hiking'].concat(['Practise a hill walk at a steady pace','Learn to read one map symbol or navigation tip','Check your first aid kit','Pack and weigh your bag','Do 10 minutes of ankle and balance work','Look at photos or reports of a route you want to try']);
+GEN_POOLS.connection.byDetail['Family time'] = GEN_POOLS.connection.byDetail['Family time'].concat(['Cook a family recipe together','Ask someone to teach you something','Go for a walk together','Send a photo of something that made you smile','Plan a tradition for the holidays','Read or listen to something together']);
+GEN_POOLS.connection.byDetail['Volunteering'] = GEN_POOLS.connection.byDetail['Volunteering'].concat(['Learn about the impact of your cause','Offer to help a neighbour','Share your volunteering story with a friend','Sign up for another shift','Set a goal for hours this month','Thank someone you volunteer alongside']);
+GEN_POOLS.connection.byDetail['Friendships'] = [].concat(GEN_POOLS.connection.list, ['Remember something a friend mentioned and follow up','Share something you found useful or funny','Suggest a regular call or walk','Say yes to an invitation','Write a long message to someone','Offer to help a friend with something']);
+GEN_POOLS.custom.byDetail['Dance'] = GEN_POOLS.custom.byDetail['Dance'].concat(['Learn one new step and drill it','Practise a transition between two moves','Dance in a different style for one song','Warm up your ankles, hips and spine','Work on your counting and timing','Watch a performer and note one thing to try']);
+GEN_POOLS.custom.byDetail['Climbing'] = GEN_POOLS.custom.byDetail['Climbing'].concat(['Practise reading a route from the ground','Work on a move you keep failing','Climb a route slowly and quietly','Do a short mobility routine for hips','Climb the same route three times and improve it','Rest and review your session']);
+GEN_POOLS.custom.byDetail['Martial arts'] = GEN_POOLS.custom.byDetail['Martial arts'].concat(['Practise a combination slowly in front of a mirror','Work on your guard and distance','Shadow-box for three rounds','Review a belt syllabus or forms','Practise breathing with each strike','Do a short mobility routine']);
+GEN_POOLS.custom.byDetail['Football'] = GEN_POOLS.custom.byDetail['Football'].concat(['Practise turning with the ball','Do a juggling challenge','Work on striking the ball cleanly','Practise receiving passes on the move','Do a short agility ladder or cone drill','Watch a match and note a position or movement']);
+GEN_POOLS.custom.byDetail['Tennis'] = GEN_POOLS.custom.byDetail['Tennis'].concat(['Work on your volley against a wall','Practise your return stance','Do a short running and recovery drill','Practise consistent cross-court rallies','Work on your grip and swing path','Watch a match and note one tactic']);
+
+GEN_POOLS.digital.byDetail['Less social media'] = GEN_POOLS.digital.byDetail['Less social media'].concat(['Replace one social check with a message to a real person','Mute notifications for a whole afternoon','Search for something specific instead of scrolling the feed','Set a timer before you open a social app','Delete an app from your phone and use the website instead','Notice what you feel after you scroll']);
+
 function openRoutineModal(skill, quest){
   curWorkoutQuest = quest;
   const base = ROUTINES[skill.subtype] || ROUTINES.custom;
@@ -2570,6 +2950,10 @@ function openRoutineModal(skill, quest){
     tools += `<div class="card" style="padding:12px;margin-top:8px"><b>Today\u2019s numbers</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${logInput('biz:outreach', 'Outreach', bl.outreach)}${logInput('biz:replies', 'Replies', bl.replies)}${logInput('biz:revenue', 'Revenue', bl.revenue, 1)}</div>
       <div class="small dim" style="margin-top:6px">Last 7 days: ${sum7(skill.bizLog, 'outreach')} outreach \u00B7 ${sum7(skill.bizLog, 'replies')} replies \u00B7 ${sum7(skill.bizLog, 'revenue')} revenue</div></div>`;
   }
+  if (METRICS[sub]) tools += metricCard(skill);
+  if (sub === 'money') tools += savedCard(skill);
+  if (sub === 'nutrition' && skill.detail === 'Lose weight') tools += tb('weight', `Weight log (${Object.keys(skill.weightLog || {}).length})`);
+  if (sub === 'study') tools += tb('mistakes', `Mistake log (${(skill.mistakes || []).length})`);
   tools += `<button class="ghost tool-btn" data-tool="${sid}|routine">Edit this routine</button>`;
   const done = state.quests[today()] && state.quests[today()][quest.id];
   openModal(`
@@ -2775,6 +3159,8 @@ async function openToolModal(skillId, tool){
     openModal(`${back}<h2>Mistake log</h2><p class="small dim">Write down each error and why it happened. Reviewing them is one of the fastest ways to improve.</p>
       <div class="card"><div class="field"><textarea id="mk-text" rows="3" placeholder="What went wrong, and why?"></textarea></div><button class="ghost" style="width:100%" data-mistake-add="${esc(skillId)}">Add</button></div>
       ${ms.slice().reverse().map(m => `<div class="logrow"><span>${esc(m.text)} <span class="small dim">${esc(fmtDate(m.d))}</span></span><button class="sm danger" data-mistake-del="${esc(skillId)}|${m.id}">\u00D7</button></div>`).join('')}`);
+  } else if (tool === 'weight'){
+    openWeightModal(skill);
   } else if (tool === 'routine'){
     const r = (skill.config && skill.config.routine) || (ROUTINES[skill.subtype] || ROUTINES.custom).steps.map(s => s.n);
     openModal(`${back}<h2>Edit routine</h2><p class="small dim">One step per line. These become the tickable steps in your daily quest.</p>
@@ -2785,6 +3171,7 @@ async function openToolModal(skillId, tool){
 }
 function toolClick(el){
   let x;
+  if ((x = el.closest('[data-weight-save]'))){ const sk = state.skills.find(s => s.id === x.getAttribute('data-weight-save')); const v = parseFloat(document.getElementById('wt-input').value); if (sk && v > 0){ sk.weightLog = sk.weightLog || {}; sk.weightLog[today()] = Math.round(fromDispW(v) * 100) / 100; save(); openWeightModal(sk); } return true; }
   if ((x = el.closest('[data-tool]'))){ const p = x.getAttribute('data-tool').split('|'); openToolModal(p[0], p[1]); return true; }
   if (el.closest('[data-metro-toggle]')){ toggleMetro(); return true; }
   if ((x = el.closest('[data-bpm]'))){ setBpm(metro.bpm + (+x.getAttribute('data-bpm'))); return true; }
@@ -2801,6 +3188,13 @@ function toolClick(el){
   return false;
 }
 function toolChange(el){
+  if (el.hasAttribute('data-metric') && curWorkoutQuest){
+    const sk = state.skills.find(s => s.id === curWorkoutQuest.skillId); if (!sk) return true;
+    const k = el.getAttribute('data-metric');
+    if (k === 'saved'){ sk.saved = Math.max(0, parseFloat(el.value) || 0); }
+    else { sk[k] = sk[k] || {}; if (el.value === '') delete sk[k][today()]; else sk[k][today()] = Math.max(0, parseFloat(el.value) || 0); }
+    save(); return true;
+  }
   if (el.hasAttribute('data-bpm-range')){ setBpm(+el.value); return true; }
   if (el.hasAttribute('data-photo-input')){
     const f = el.files && el.files[0]; const sid = el.getAttribute('data-photo-input');
@@ -3630,7 +4024,8 @@ function autoMilestones(){
     (skill.ladder || []).forEach((m, i) => {
       if (done.includes(i)) return;
       let ok = false;
-      if (skill.subtype === 'reading'){
+      const ar = autoRule(skill, m); if (ar !== undefined) ok = ar;
+      if (ok){} else if (skill.subtype === 'reading'){
         const mm = m.match(/\b(\d+)\+?\s*books?\b/i);
         if (mm){ const n = +mm[1]; ok = (skill.books || []).filter(b => b.done).length >= n; }
       } else if (skill.subtype === 'writing'){
@@ -4413,7 +4808,8 @@ function openAddSkillModal(){
   openModal(`
     <button class="back-btn" onclick="closeModal()">‹ Back</button>
     <h2>Add skill</h2>
-    ${SKILL_SUGGESTIONS.map(sug => `<details><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-add-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
+    ${skillPickerHtml('data-add-sug')}
+    <div class="notice" style="margin-top:12px"><b>Coming later:</b> expansion packs with deeper paths for web development, mobile apps, game development, data science, freelancing, e-commerce, SaaS and engineering.</div>
   `);
   document.querySelectorAll('[data-add-sug]').forEach(el => {
     el.onclick = () => {
@@ -4431,11 +4827,15 @@ function openAddSkillModal(){
 }
 function openSkillConfigModal(sug, detail, onSave){
   const sub = sug.subtype;
-  const isWorkoutDetail = sub === 'fitness' && ['Calisthenics','Weightlifting','Running','Yoga','Pilates','Mixed fitness'].includes(detail);
+  const isWorkoutDetail = sub === 'fitness' && ['Calisthenics','Weightlifting','Running','Walking','Cycling','Swimming','Yoga','Pilates','Mixed fitness'].includes(detail);
   let body = '';
   const config = {};
   const workoutDays = new Set([1,3,5]);
-  if (sub === 'fitness' && detail === 'Weightlifting'){
+  if (sub === 'custom' && detail === 'Other'){
+    body = `<div class="field"><label>What is it called?</label><input id="cfg-custom-name" maxlength="40" placeholder="e.g. Knitting, Skateboarding, Chess club"></div>`;
+  } else if (sub === 'fitness' && ['Walking','Cycling','Swimming'].includes(detail)){
+    body = `<p class="small dim">No equipment needed. Your plan starts short and grows gently as you log sessions.</p>`;
+  } else if (sub === 'fitness' && detail === 'Weightlifting'){
     body = `
       <div class="field"><label>Equipment you have</label>
         <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><input type="checkbox" data-eq-check="barbell"> Barbell + plates</label>
@@ -4565,6 +4965,7 @@ function openSkillConfigModal(sug, detail, onSave){
       });
     }
     const tgt = document.getElementById('cfg-target'); if (tgt) config.target = tgt.value;
+    const cn = document.getElementById('cfg-custom-name'); if (cn && cn.value.trim()) config.customName = cn.value.trim();
     const cur = document.getElementById('cfg-current'); if (cur) config.current = cur.value;
     const pace = document.getElementById('cfg-pace'); if (pace) config.pace = pace.value;
     const gs = document.getElementById('cfg-goal'); if (gs) config.goal = gs.value;
@@ -4987,6 +5388,11 @@ function exportCsv(){
     Object.keys(s.wordLog || {}).forEach(d => rows.push(['words', d, '', s.name, 'words written', s.wordLog[d]]));
     (s.books || []).filter(b => b.done).forEach(b => rows.push(['book', b.finished || '', '', s.name, b.title, b.pages]));
   });
+  (state.skills || []).forEach(s => {
+    Object.keys(METRICS).forEach(sub => { const m = METRICS[sub]; if (s.subtype === sub) Object.keys(s[m.key] || {}).forEach(d => rows.push(['metric', d, '', s.name, m.label, s[m.key][d]])); });
+    Object.keys(s.weightLog || {}).forEach(d => rows.push(['weight', d, '', s.name, 'kg', s.weightLog[d]]));
+    if (s.saved) rows.push(['money', '', '', s.name, 'saved so far', s.saved]);
+  });
   (state.reflections || []).forEach(r => rows.push(['reflection', r.date, '', '', 'mood ' + (r.mood || ''), r.text || '']));
   shareOrDownload(`the-system-${today()}.csv`, rows.map(r => r.map(csvEsc).join(',')).join('\n'), 'text/csv');
 }
@@ -5276,7 +5682,7 @@ function renderOnboardingInner(){
       ${atCap ? `<div class="notice" style="margin-top:12px">Too many skills.</div>` : `
         <details><summary>Add a skill</summary>
           <div style="padding:10px">
-            ${SKILL_SUGGESTIONS.map(sug => `<details style="margin-bottom:8px"><summary>${esc(sug.label)}</summary>${sug.options.map(opt => `<div class="tier-row" data-ob-sug="${sug.id}|${esc(opt)}"><div class="tier-desc">${esc(opt)}</div></div>`).join('')}</details>`).join('')}
+            ${skillPickerHtml('data-ob-sug')}
           </div>
         </details>
       `}

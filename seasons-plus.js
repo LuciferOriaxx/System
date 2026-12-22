@@ -11,12 +11,11 @@ const S = {
   stpatrick: { sky:['#03130d','#0c3b25','#3d8050'], glow:'#ffe27a', land:['#1f603a','#103d25','#051a0f'], col:['#ffe27a','#8dffac'], kind:'mote', n:60, rays:1, fog:1, orb:[.8,.2,24] },
   easter:    { sky:['#2b2350','#7a5a8c','#e8a48c'], glow:'#fff0b0', land:['#6b8a78','#44685a','#1f3a30'], col:['#ffc2dd','#fff','#ffe6a0'], kind:'petal', n:40, orb:[.7,.24,32], rays:1 }
 };
-let c, x, key, T, w, h, raf = 0, last = 0, t = 0, parts = [], stars = [], ridges = [], rockets = [], sparks = [], next = .5, glowDot = {};
+let c, x, key, T, w, h, raf = 0, last = 0, t = 0, parts = [], stars = [], ridges = [], rockets = [], sparks = [], next = .5, glowDot = {}, season;
 
 const css = document.createElement('style');
 css.textContent = `#sp-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.start-screen #sp-canvas{position:absolute;z-index:1}
-html[data-season] :is(#theme-deco-back,#theme-deco-front,#theme-fx,#theme-chars,.start-scene,.start-top,.start-parts){display:none!important}`;
+.start-screen #sp-canvas{position:absolute;z-index:1}`;
 document.head.appendChild(css);
 
 const dot = col => glowDot[col] ||= (() => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), r = g.createRadialGradient(32,32,0,32,32,32);
@@ -25,7 +24,7 @@ const glow = (px, py, r, col, a) => { x.globalAlpha = a; x.drawImage(dot(col), p
 
 function build(){
   const d = Math.min(devicePixelRatio || 1, 2); w = c.clientWidth || innerWidth; h = c.clientHeight || innerHeight;
-  c.width = w*d; c.height = h*d; x.setTransform(d,0,0,d,0,0);
+  if (c.tagName){ c.width = w*d; c.height = h*d; x.setTransform(d,0,0,d,0,0); }
   stars = Array.from({length:90}, () => ({ x:rnd(0,w), y:rnd(0,h*.55), r:rnd(.3,1.4), p:rnd(0,TAU) }));
   ridges = [.68,.76,.86].map((base, i) => {
     const pts = [], step = T.city ? 22 + i*8 : 14;
@@ -45,9 +44,9 @@ function land(r, i){
   r.pts.forEach(([a,b], j) => { if (T.city){ x.lineTo(a,b); x.lineTo((r.pts[j+1]||[w])[0], b); } else x.lineTo(a,b); });
   x.lineTo(w,h); x.fill();
   r.trees.forEach(([a,b,s]) => {
-    if (key === 'christmas') for (let k = 0; k < 3; k++){ const y = b - s*.55*k; x.beginPath(); x.moveTo(a, y - s); x.lineTo(a - s*(.5 - k*.1), y + 4); x.lineTo(a + s*(.5 - k*.1), y + 4); x.fill(); }
+    if (season === 'christmas') for (let k = 0; k < 3; k++){ const y = b - s*.55*k; x.beginPath(); x.moveTo(a, y - s); x.lineTo(a - s*(.5 - k*.1), y + 4); x.lineTo(a + s*(.5 - k*.1), y + 4); x.fill(); }
     else { x.fillRect(a-1.5, b - s, 3, s + 4); x.strokeStyle = col; x.lineWidth = 1.5;
-      if (key === 'halloween') [-1,1,-1].forEach((m,k) => { x.beginPath(); x.moveTo(a, b - s*(.4 + k*.25)); x.quadraticCurveTo(a + m*s*.3, b - s*(.5 + k*.25), a + m*s*.45, b - s*(.8 + k*.25)); x.stroke(); });
+      if (season === 'halloween') [-1,1,-1].forEach((m,k) => { x.beginPath(); x.moveTo(a, b - s*(.4 + k*.25)); x.quadraticCurveTo(a + m*s*.3, b - s*(.5 + k*.25), a + m*s*.45, b - s*(.8 + k*.25)); x.stroke(); });
       else { x.beginPath(); x.ellipse(a, b - s, s*.45, s*.6, 0, 0, TAU); x.fill(); } }
   });
   r.lamps.forEach(([a,b,p]) => { const f = .65 + .35*Math.sin(t*1.7 + p); glow(a, b, 8, '#ffcf6b', f*.55); x.fillStyle = '#ffe9a8'; x.fillRect(a-1, b-1.5, 2, 3); });
@@ -109,12 +108,21 @@ function sync(){
   if (c && c.parentNode === host && mode === key) return;
   cancelAnimationFrame(raf);
   if (!c){ c = document.createElement('canvas'); c.id = 'sp-canvas'; c.setAttribute('aria-hidden','true'); x = c.getContext('2d'); }
-  host.prepend(c); key = k; T = S[k]; build(); frame(0); key = mode;
+  host.prepend(c); season = k; T = S[k]; build(); frame(0); key = mode;
   if (!still()) raf = requestAnimationFrame(loop);
 }
-// land() and trees check the season name, so read it from the page
-const draw = land; land = (r,i) => { const m = key; key = R.dataset.season; draw(r,i); key = m; };
-let queued = 0; const later = () => queued ||= requestAnimationFrame(() => { queued = 0; sync(); });
+// still previews for the theme picker, drawn by the same scene code
+function thumbs(){
+  document.querySelectorAll('canvas[data-thumb]:not([data-done])').forEach(el => {
+    const saved = { c, x, T, w, h, t, parts, stars, ridges, rockets, sparks, next, season };
+    el.dataset.done = 1; season = el.dataset.thumb; T = S[season]; T = { ...T, n: Math.ceil(T.n / 3) };
+    c = { clientWidth:344, clientHeight:200 }; x = el.getContext('2d'); t = 2; next = 0;
+    build(); x.setTransform(.5,0,0,.5,0,0);
+    for (let i = 0; i < (T.kind === 'fire' ? 18 : 1); i++) frame(.07);
+    ({ c, x, T, w, h, t, parts, stars, ridges, rockets, sparks, next, season } = saved);
+  });
+}
+let queued = 0; const later = () => queued ||= requestAnimationFrame(() => { queued = 0; thumbs(); sync(); });
 new MutationObserver(later).observe(R, { subtree:true, childList:true, attributes:true, attributeFilter:['data-season','data-fx','class'] });
 addEventListener('resize', () => { if (c){ key = null; later(); } });
 later();

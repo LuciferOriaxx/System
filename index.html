@@ -342,6 +342,22 @@ html[data-season] .card{border-color:color-mix(in srgb,var(--accent) 24%,var(--l
 @keyframes rbwK{from{opacity:.72}to{opacity:1}}
 .ear{transform-box:fill-box;transform-origin:50% 100%;animation:earK 5s ease-in-out infinite}
 @keyframes earK{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-12deg)}96%{transform:rotate(5deg)}}
+
+.tb-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.38))}
+.tb-rays{position:absolute;inset:-20%;background:conic-gradient(from 195deg at 88% 0%,transparent 0 6%,var(--rc) 8% 11%,transparent 13% 18%,var(--rc) 20% 22%,transparent 24% 32%,var(--rc) 34% 38%,transparent 40%);mix-blend-mode:screen;animation:raysK 22s ease-in-out infinite alternate;transform-origin:88% 0}
+@keyframes raysK{from{transform:rotate(-3deg);opacity:.7}to{transform:rotate(3deg);opacity:1}}
+.tb-flash{position:absolute;inset:0;background:#cfd8ff;opacity:0;animation:flashK 15s infinite}
+@keyframes flashK{0%,91%,100%{opacity:0}92%{opacity:.4}93%{opacity:0}94.5%{opacity:.25}96%{opacity:0}}
+.tb-scene.has-art,.start-scene.has-art{inset:0;left:0;width:auto;height:auto;transform:none;opacity:1;-webkit-mask-image:none;mask-image:none;bottom:0}
+.tb-scene.has-art{bottom:0}
+.art-layer{position:absolute;left:0;right:0;transform:translate3d(0,calc(var(--art-y,0px) * var(--d,0)),0);will-change:transform}
+.art-layer img{display:block;width:100%;scale:1.06}
+.art-fill{inset:0}.art-fill img{height:100%;object-fit:cover}
+.art-bottom{bottom:0}.art-top{top:0}
+.adrift{animation:driftK 40s ease-in-out infinite alternate}
+.spr{width:100%;height:100%;background-repeat:no-repeat;background-size:calc(var(--fw) * var(--n)) 100%;animation-name:sprK;animation-iteration-count:infinite}
+@keyframes sprK{from{background-position-x:0}to{background-position-x:calc(var(--fw) * var(--n) * -1)}}
+html[data-fx="static"] .spr{animation:none!important}
 html[data-fx="static"] #theme-deco-back *,html[data-fx="static"] .start-scene *,html[data-fx="static"] .start-top *,.theme-thumb *{animation:none!important}
 html[data-season] .card{background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .reduce-motion #theme-fx,.reduce-motion #theme-chars{display:none}
@@ -801,6 +817,62 @@ function fxLevel(){
   return deviceReducesMotion() ? 'static' : 'full';
 }
 
+
+/* ═══ ART PACKS: drop your own PNG/WebP layers and sprite sheets into a themes/ folder ═══
+   Example (put this inside SEASON_ASSETS above):
+   christmas: {
+     layers: [
+       { src:'themes/christmas/sky.webp',   depth:0,   anchor:'fill'   },
+       { src:'themes/christmas/far.webp',   depth:.25, anchor:'bottom' },
+       { src:'themes/christmas/mid.webp',   depth:.55, anchor:'bottom' },
+       { src:'themes/christmas/near.webp',  depth:1,   anchor:'bottom' }
+     ],
+     sprites: [ { src:'themes/christmas/santa.webp', frames:8, fps:10, w:240, ratio:.5, motion:'fly', y:[8,24], dur:[16,22] } ]
+   }
+   Layers move at different speeds when you scroll (parallax). Sprites are horizontal strips of equal frames. */
+const ART = { ok:{} };
+function artDef(key){ const a = SEASON_ASSETS[key]; return a && ((a.layers && a.layers.length) || (a.sprites && a.sprites.length)) ? a : null; }
+function preloadArt(key){
+  const a = artDef(key); if (!a) return Promise.resolve(false);
+  if (ART.ok[key] !== undefined) return Promise.resolve(ART.ok[key]);
+  const srcs = (a.layers || []).map(l => l.src).concat((a.sprites || []).map(s => s.src));
+  return Promise.all(srcs.map(s => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = s; })))
+    .then(r => { ART.ok[key] = r.length > 0 && r.every(Boolean); return ART.ok[key]; });
+}
+function artLayersHtml(key){
+  const a = artDef(key); if (!a || !a.layers) return '';
+  return a.layers.map(l => `<div class="art-layer art-${l.anchor || 'bottom'}" style="--d:${l.depth || 0};opacity:${l.opacity === undefined ? 1 : l.opacity}"><img class="${l.drift ? 'adrift' : ''}" src="${l.src}" alt="" decoding="async"${l.drift ? ` style="animation-duration:${l.drift}s"` : ''}></div>`).join('');
+}
+function mountArt(container, key){
+  if (!container) return;
+  container.classList.add('has-art');
+  container.innerHTML = artLayersHtml(key);
+}
+function artSpriteDefs(key){
+  const a = artDef(key); if (!a || !a.sprites || ART.ok[key] !== true) return [];
+  return a.sprites.map((s, i) => ({ id:'art' + i, w:s.w || 200, h:Math.round((s.w || 200) * (s.ratio || .6)), motion:s.motion || 'fly', dur:s.dur || [16, 22], y:s.y || [8, 24],
+    svg:(scale) => { const w = Math.round((s.w || 200) * (scale || 1)); return `<div class="spr" style="--n:${s.frames || 1};--fw:${w}px;background-image:url(${s.src});animation-duration:${(s.frames || 1) / (s.fps || 10)}s;animation-timing-function:steps(${s.frames || 1})"></div>`; } }));
+}
+let _artRaf = 0;
+window.addEventListener('scroll', () => { if (_artRaf) return; _artRaf = requestAnimationFrame(() => { _artRaf = 0; document.documentElement.style.setProperty('--art-y', (-(window.scrollY || 0) * .06).toFixed(1) + 'px'); }); }, { passive:true });
+
+/* --- ambient lighting: bokeh lights, glints, vignette, light rays, lightning --- */
+const AMB = {
+  christmas: { bokeh:['#ffd27a', '#ff7a7a', '#9fe0ff', '#7dffb0'], glint:'#fff7d0' },
+  newyear:   { bokeh:['#ffd36b', '#ff7ab8', '#6fd6ff'], glint:'#ffffff' },
+  valentine: { bokeh:['#ff6fa5', '#ffb3cf', '#ff3d7f'], glint:'#ffe0ee' },
+  stpatrick: { bokeh:['#3fd86b', '#ffd23f', '#9fffb0'], glint:'#fff6b0' },
+  easter:    { bokeh:['#ff9fcf', '#a9c8ff', '#ffe28a', '#9ff0c4'], glint:'#ffffff' },
+  halloween: { bokeh:['#ff8a1f', '#b46bff'], glint:'#ffd9a8' },
+  autumn:    { bokeh:['#ffb347', '#ff8a2a', '#ffd166'], glint:'#fff0c0' }
+};
+const RAYS = { christmas:'rgba(170,200,255,.11)', autumn:'rgba(255,200,120,.15)', easter:'rgba(255,240,170,.14)', stpatrick:'rgba(255,230,120,.13)', valentine:'rgba(255,170,210,.12)' };
+function ambSprites(key, dpr){
+  const a = AMB[key]; if (!a) return null;
+  return { bk:a.bokeh.map(c => fxSprite(128, 128, dpr, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, c + '44'); g.addColorStop(.72, c + '66'); g.addColorStop(.92, c + 'aa'); g.addColorStop(1, c + '00'); x.fillStyle = g; x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, 7); x.fill(); })),
+    gl:fxSprite(64, 64, dpr, (x, w, h) => { x.translate(w / 2, h / 2); x.fillStyle = a.glint; x.beginPath(); x.moveTo(0, -30); x.quadraticCurveTo(2, -2, 30, 0); x.quadraticCurveTo(2, 2, 0, 30); x.quadraticCurveTo(-2, 2, -30, 0); x.quadraticCurveTo(-2, -2, 0, -30); x.fill(); const g = x.createRadialGradient(0, 0, 0, 0, 0, 13); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 13, 0, 7); x.fill(); }) };
+}
+
 /* --- canvas particle engine (snow, leaves, hearts, confetti, petals, clovers, embers) --- */
 const FX_TYPES = {
   snow:     { n:110, size:[3, 11], vy:[20, 90], wind:1, sw:[10, 26], alpha:[.3, .95], rise:false, flip:false, spin:0 },
@@ -837,7 +909,7 @@ function fxSize(){
   FX.c.style.width = FX.w + 'px'; FX.c.style.height = FX.h + 'px';
   FX.x.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function fxStart(type){
+function fxStart(type, key){
   fxStop();
   const cfg = FX_TYPES[type]; if (!cfg || !document.body) return;
   const c = document.createElement('canvas'); c.id = 'theme-fx'; c.setAttribute('aria-hidden', 'true');
@@ -846,12 +918,14 @@ function fxStart(type){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   fxSize();
   FX.spr = fxSprites(type, dpr);
+  FX.amb = ambSprites(key, dpr); FX.bk = []; FX.gl = []; FX.gt = 0.4;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const areaK = Math.max(1, Math.min(2.4, (FX.w * FX.h) / (390 * 780))), sizeK = Math.max(1, Math.min(1.6, Math.sqrt(areaK)));
   for (let i = 0; i < Math.round(cfg.n * areaK); i++){
     const z = Math.random();
     FX.parts.push({ x:Math.random() * FX.w, y:Math.random() * FX.h, z, s:sizeK * (cfg.size[0] + (cfg.size[1] - cfg.size[0]) * (type === 'snow' ? z : Math.random())), vy:cfg.vy[0] + (cfg.vy[1] - cfg.vy[0]) * (type === 'snow' ? z : Math.random()), sw:rnd(cfg.sw[0], cfg.sw[1]), f:rnd(.6, 1.8), ph:rnd(0, 6.28), a:cfg.alpha[0] + (cfg.alpha[1] - cfg.alpha[0]) * (type === 'snow' ? z : Math.random()), rot:rnd(0, 6.28), vr:(Math.random() - .5) * 2 * cfg.spin, fl:rnd(0, 6.28), ff:rnd(1.5, 4), sp:Math.floor(Math.random() * FX.spr.length) });
   }
+  if (FX.amb){ const nb = Math.round(11 * Math.min(areaK, 1.8)); for (let i = 0; i < nb; i++) FX.bk.push({ x:Math.random() * FX.w, y:Math.random() * FX.h, r:(22 + Math.random() * 46) * sizeK, vx:(Math.random() - .5) * 9, vy:(Math.random() - .5) * 7, a:.05 + Math.random() * .09, ph:Math.random() * 6.28, c:Math.floor(Math.random() * FX.amb.bk.length) }); }
   FX.last = performance.now();
   const loop = (now) => {
     FX.raf = requestAnimationFrame(loop);
@@ -859,6 +933,25 @@ function fxStart(type){
     const t = now / 1000, x = FX.x;
     const wind = Math.sin(t * .31) * .5 + Math.sin(t * .77 + 1.3) * .3 + Math.pow(Math.max(0, Math.sin(t * .11)), 3) * 1.5;
     x.clearRect(0, 0, FX.w, FX.h);
+    if (FX.amb){
+      x.globalCompositeOperation = 'lighter';
+      for (const b of FX.bk){
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < -b.r) b.x = FX.w + b.r; else if (b.x > FX.w + b.r) b.x = -b.r;
+        if (b.y < -b.r) b.y = FX.h + b.r; else if (b.y > FX.h + b.r) b.y = -b.r;
+        x.globalAlpha = b.a * (.65 + .35 * Math.sin(t * .5 + b.ph));
+        x.drawImage(FX.amb.bk[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+      }
+      FX.gt -= dt;
+      if (FX.gt <= 0){ FX.gt = .25 + Math.random() * .5; if (FX.gl.length < 9) FX.gl.push({ x:Math.random() * FX.w, y:Math.random() * FX.h * .85, age:0, life:.9 + Math.random() * .9, s:10 + Math.random() * 16 * sizeK }); }
+      for (let i = FX.gl.length - 1; i >= 0; i--){
+        const g = FX.gl[i]; g.age += dt;
+        if (g.age > g.life){ FX.gl.splice(i, 1); continue; }
+        const k = Math.sin(Math.PI * g.age / g.life); x.globalAlpha = .85 * k; const sz = g.s * (.4 + .6 * k);
+        x.drawImage(FX.amb.gl, g.x - sz, g.y - sz, sz * 2, sz * 2);
+      }
+      x.globalCompositeOperation = 'source-over';
+    }
     if (type === 'ember') x.globalCompositeOperation = 'lighter';
     for (const p of FX.parts){
       const dir = cfg.rise ? -1 : 1;
@@ -889,7 +982,8 @@ window.addEventListener('resize', () => {
 let _chTimer = null;
 function charsStop(){ clearTimeout(_chTimer); _chTimer = null; const h = document.getElementById('theme-chars'); if (h) h.remove(); }
 function spawnCharacter(key, forceId){
-  const list = CHARS[key]; if (!list) return;
+  const art = artSpriteDefs(key);
+  const list = art.length ? art : CHARS[key]; if (!list) return;
   let host = document.getElementById('theme-chars');
   if (!host){ host = document.createElement('div'); host.id = 'theme-chars'; document.body.appendChild(host); }
   if (host.children.length >= 2) return;
@@ -904,13 +998,13 @@ function spawnCharacter(key, forceId){
   if (def.motion === 'hop' || def.motion === 'walk') el.style.bottom = 'calc(58px + env(safe-area-inset-bottom))';
   else if (def.motion === 'float'){ el.style.top = '100vh'; el.style.left = (6 + Math.random() * 62) + 'vw'; }
   else el.style.top = (def.y[0] + Math.random() * (def.y[1] - def.y[0])) + 'vh';
-  el.innerHTML = `<div class="tci ${rtl ? 'flip' : ''} ${def.motion === 'flutter' ? 'wob' : ''}">${def.svg()}</div>`;
+  el.innerHTML = `<div class="tci ${rtl ? 'flip' : ''} ${def.motion === 'flutter' ? 'wob' : ''}">${def.svg(scale)}</div>`;
   host.appendChild(el);
   el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
 }
 function scheduleChars(key, first){
   clearTimeout(_chTimer);
-  if (!CHARS[key]) return;
+  if (!CHARS[key] && !artDef(key)) return;
   _chTimer = setTimeout(() => {
     if (!document.hidden && !document.querySelector('.modal-bg')) spawnCharacter(key);
     scheduleChars(key, false);
@@ -942,9 +1036,14 @@ function renderDeco(){
   root.setAttribute('data-season', key); root.setAttribute('data-fx', lvl);
   if (deviceReducesMotion() && lvl !== 'static') root.setAttribute('data-fxforce', '1'); else root.removeAttribute('data-fxforce');
   const back = document.createElement('div'); back.id = 'theme-deco-back';
-  back.innerHTML = `<div class="tb-sky" style="background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})"></div><div class="tb-top">${seasonTopHtml(key)}</div><div class="tb-scene">${seasonSceneHtml(key)}</div>`;
+  back.innerHTML = `<div class="tb-sky" style="background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})"></div>${RAYS[key] ? `<div class="tb-rays" style="--rc:${RAYS[key]}"></div>` : ''}<div class="tb-top">${seasonTopHtml(key)}</div><div class="tb-scene">${seasonSceneHtml(key)}</div>${key === 'halloween' ? '<div class="tb-flash"></div>' : ''}<div class="tb-vig"></div>`;
   document.body.appendChild(back);
-  if (lvl !== 'static'){ fxStart(def.particle); }
+  if (artDef(key)) preloadArt(key).then(ok => { if (ok && effectiveThemeKey() === key){ const sc = document.querySelector('#theme-deco-back .tb-scene'); if (sc) mountArt(sc, key); const sk = document.querySelector('#theme-deco-back .tb-sky'); if (sk && (artDef(key).layers || []).some(l => l.anchor === 'fill')) sk.style.display = 'none'; } });
+  if (lvl === 'static' && deviceReducesMotion() && !((state.appearance || {}).seasonfx)){
+    state.seasonSeen = state.seasonSeen || {};
+    if (!state.seasonSeen.fxNotice){ state.seasonSeen.fxNotice = true; window.__seasonNote2 = 'Your device has Reduce Motion on, so the effects are paused. Appearance, then Seasonal effects, then Full plays them.'; if (!document.getElementById('start-screen')) setTimeout(announceSeason, 1200); }
+  }
+  if (lvl !== 'static'){ fxStart(def.particle, key); }
   if (lvl === 'full') scheduleChars(key, true);
 }
 function seasonStartHtml(key){
@@ -973,7 +1072,11 @@ function applyTheme(themeKey){
     }
   }
 }
-function announceSeason(){ if (window.__seasonNote){ const m = window.__seasonNote; window.__seasonNote = null; showToast(m, 'var(--accent)'); } }
+function announceSeason(){
+  let delay = 0;
+  if (window.__seasonNote){ const m = window.__seasonNote; window.__seasonNote = null; showToast(m, 'var(--accent)'); delay = 3400; }
+  if (window.__seasonNote2){ const m2 = window.__seasonNote2; window.__seasonNote2 = null; setTimeout(() => showToast(m2, 'var(--accent)'), delay); }
+}
 function checkSeasonRollover(){ try { if (state && effectiveThemeKey() !== _curThemeKey) applyTheme(state.theme || 'default'); } catch(e){} }
 setInterval(checkSeasonRollover, 600000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkSeasonRollover(); });
@@ -6023,6 +6126,7 @@ function showStartScreen(){
     el.style.background = `linear-gradient(180deg, ${SEASON_DEFS[sk].sky[0]}, ${SEASON_DEFS[sk].sky[1]})`;
     el.style.justifyContent = 'flex-start'; el.style.paddingTop = '17vh';
     el.insertAdjacentHTML('afterbegin', seasonStartHtml(sk));
+    if (artDef(sk)) preloadArt(sk).then(ok => { if (ok){ const sc = el.querySelector('.start-scene'); if (sc) mountArt(sc, sk); } });
   }
   document.body.appendChild(el);
   const go = document.getElementById('start-go');

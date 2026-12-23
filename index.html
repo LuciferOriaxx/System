@@ -4923,10 +4923,11 @@ function viewAppearanceSub(){
     <div class="card">${tog('seasonal', 'Switch automatically', 'Use a seasonal theme during its dates, then go back to your own theme', a.seasonal !== false)}
       ${seasonNote}</div>
     <div class="theme-picker">${seasonal}</div>
+    ${window.celebrationPicker ? celebrationPicker() : ''}
     <h2>Seasonal effects</h2>
     ${seg('seasonfx', [['auto', 'Auto'], ['full', 'Full'], ['gentle', 'Gentle'], ['static', 'Static']], a.seasonfx || 'auto')}
     ${deviceReducesMotion() && !a.seasonfx ? '<div class="small" style="margin-top:8px;color:var(--accent)">Your device has Reduce Motion turned on, so Auto shows still scenery. Choose Full or Gentle to play the effects anyway.</div>' : ''}
-    <p class="small dim" style="margin-top:6px">Auto follows your device\u2019s Reduce Motion setting. Full adds falling snow, leaves or hearts and characters that pass by now and then. Gentle keeps only the falling effect. Static shows the scenery without any movement. Turning Animations off above also makes everything static.</p>
+    <p class="small dim" style="margin-top:6px">Auto follows your device\u2019s Reduce Motion setting. Full plays every effect. Gentle slows the movement down. Static shows the scenery without any movement. Turning Animations off above also makes everything static.</p>
     <h2>Accent colour</h2>${accents}
     <h2>Text colour</h2>${texts}
     <h2>Font style</h2>${fonts}
@@ -6400,6 +6401,7 @@ if ('serviceWorker' in navigator) {
   } else render();
 })();
 </script>
+<script src="celebrate.js"></script>
 <script src="seasons-plus.js"></script>
 </body>
 </html>

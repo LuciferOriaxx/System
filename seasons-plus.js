@@ -105,6 +105,8 @@ function hero(){
 }
 function frame(dt){
   t += dt;
+  const im = artFor(season);
+  if (im) painting(im); else {
   const sky = x.createLinearGradient(0,0,0,h*.85); T.sky.forEach((col,i) => sky.addColorStop(i/2, col));
   x.fillStyle = sky; x.fillRect(0,0,w,h);
   stars.forEach(s => { x.globalAlpha = .25 + .5*Math.abs(Math.sin(t*.8 + s.p)); x.fillStyle = '#fff'; x.fillRect(s.x, s.y, s.r, s.r); }); x.globalAlpha = 1;
@@ -115,9 +117,10 @@ function frame(dt){
   if (T.rays && T.orb){ x.save(); x.translate(w*T.orb[0], h*T.orb[1]); x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 6; i++){ const a = .4 + i*.45 + Math.sin(t*.15 + i)*.12; x.fillStyle = T.glow; x.globalAlpha = .035; x.beginPath(); x.moveTo(0,0);
       x.lineTo(Math.cos(a)*h, Math.sin(a)*h); x.lineTo(Math.cos(a+.14)*h, Math.sin(a+.14)*h); x.fill(); } x.restore(); }
+  }
   if (T.kind === 'fire') fireworks(dt);
-  ridges.forEach((r,i) => { land(r,i); if (T.fog && i < 2) for (let k = 0; k < 4; k++) glow((k*w/3 + t*(8 + i*7)) % (w + 300) - 150, h*(.74 + i*.09), 130, T.glow, .09); });
-  hero();
+  if (!im) ridges.forEach((r,i) => { land(r,i); if (T.fog && i < 2) for (let k = 0; k < 4; k++) glow((k*w/3 + t*(8 + i*7)) % (w + 300) - 150, h*(.74 + i*.09), 130, T.glow, .09); });
+  if (!im) hero();
   parts.forEach(p => {
     const s = 2 + p.z*9, up = T.kind === 'heart' || T.kind === 'mote';
     p.y += (up ? -1 : 1)*(12 + p.z*55)*dt; p.x += (Math.sin(t*.7 + p.p)*(8 + p.z*20) + Math.sin(t*.13)*14)*dt;
@@ -142,6 +145,21 @@ function sync(){
   if (!c){ c = document.createElement('canvas'); c.id = 'sp-canvas'; c.setAttribute('aria-hidden','true'); x = c.getContext('2d'); }
   host.prepend(c); season = k; T = S[k]; build(); frame(0); key = mode;
   if (!still()) raf = requestAnimationFrame(loop);
+}
+// painted artwork: art/<season>.jpg takes over from the drawn scene when present
+const art = {};
+function artFor(k){
+  if (k in art) return art[k];
+  art[k] = null; const im = new Image();
+  im.onload = () => { art[k] = im; key = null; document.querySelectorAll('canvas[data-thumb="'+k+'"]').forEach(e => delete e.dataset.done); later(); };
+  im.src = 'art/' + k + '.jpg'; return null;
+}
+function painting(im){
+  const z = Math.max(w/im.width, h/im.height) * (1.07 + .03*Math.sin(t*.09)), iw = im.width*z, ih = im.height*z;
+  x.drawImage(im, (w-iw)/2 + Math.sin(t*.06)*w*.015, (h-ih)/2, iw, ih);
+  x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 9; i++) glow((i*97 + t*(5 + i)) % (w+80) - 40, h*(.35 + (i%5)*.13) + Math.sin(t*.4 + i)*20, 18 + i%4*9, T.glow, .08 + .05*Math.sin(t + i*2));
+  x.globalCompositeOperation = 'source-over';
 }
 // still previews for the theme picker, drawn by the same scene code
 function thumbs(){

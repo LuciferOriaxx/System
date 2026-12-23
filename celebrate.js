@@ -28,7 +28,8 @@ css.textContent = `
 .t2 .cl-ring,.t3 .cl-ring{filter:drop-shadow(0 0 14px var(--a))}
 .t4 .cl-ring,.t5 .cl-ring{filter:drop-shadow(0 0 28px var(--a));transform:scale(1.12)}
 .t3 .cl-card,.t4 .cl-card,.t5 .cl-card{animation:clSlam .8s cubic-bezier(.2,1.3,.4,1) both,clShake .5s .3s}
-.t5 .cl-ring b,.t5 .cl-t{background:linear-gradient(90deg,#ffd45c,#ff5fa2,#5fd8ff,#ffd45c);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:clHue 2s linear infinite}
+.t5 .cl-ring b,.t5 .cl-em{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 0 24px var(--a))}
+.cl-t{background:linear-gradient(90deg,#ffd45c,#ff5fa2,#5fd8ff,#ffd45c);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:clHue 2s linear infinite}
 @keyframes clSlam{from{opacity:0;transform:scale(3.2)}} @keyframes clShake{20%{translate:-9px 4px}40%{translate:8px -5px}60%{translate:-5px -3px}80%{translate:4px 3px}} @keyframes clHue{to{background-position:300%}}
 .cl.min .cl-ring b,.cl.min .cl-t{animation:none}
 .cl-t{font-size:22px;letter-spacing:.4em;text-transform:uppercase;font-weight:700}
@@ -85,6 +86,7 @@ function show(){
   el.className = 'cl t' + tier + (still() ? ' min' : ''); paint(el, s); el.setAttribute('role','alert');
   el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring">${tier > 3 ? '<em>♛</em>' : ''}<b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue</div></div>`;
   document.body.appendChild(el);
+  if (tier){ const im = new Image(); im.alt = item[1] + ' rank'; im.className = 'cl-em'; im.onload = () => el.querySelector('.cl-ring b')?.replaceWith(im); im.src = 'art/rank-' + String(item[1]).toLowerCase() + '.png'; }
   if (!still()) particles(el.firstChild, s, tier);
   const close = () => { if (!el.isConnected) return; el.remove(); show(); };
   el.onclick = () => { if (Date.now() - born > 500) close(); };

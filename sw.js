@@ -1,6 +1,6 @@
 // Service worker for The System
 // Offline-first, but always tries the network for the app page so updates arrive.
-const CACHE = 'the-system-v17';
+const CACHE = 'the-system-v18';
 const CORE = ['./', './index.html', './manifest.json', './seasons-plus.js', './celebrate.js'];
 const OPTIONAL = ['./icon-192.png', './icon-512.png'];
 

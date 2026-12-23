@@ -15,7 +15,9 @@ let c, x, key, T, w, h, raf = 0, last = 0, t = 0, parts = [], stars = [], ridges
 
 const css = document.createElement('style');
 css.textContent = `#sp-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.start-screen #sp-canvas{position:absolute;z-index:1}`;
+.start-screen #sp-canvas{position:absolute;z-index:1}
+html[data-season] .start-screen .start-inner{text-shadow:0 1px 3px #000,0 0 14px #000}
+html[data-season] .start-screen .start-inner button{text-shadow:none}`;
 document.head.appendChild(css);
 
 const dot = col => glowDot[col] ||= (() => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), r = g.createRadialGradient(32,32,0,32,32,32);
@@ -121,7 +123,8 @@ function frame(dt){
   if (T.kind === 'fire') fireworks(dt);
   if (!im) ridges.forEach((r,i) => { land(r,i); if (T.fog && i < 2) for (let k = 0; k < 4; k++) glow((k*w/3 + t*(8 + i*7)) % (w + 300) - 150, h*(.74 + i*.09), 130, T.glow, .09); });
   if (!im) hero();
-  parts.forEach(p => {
+  parts.forEach((p,n) => {
+    if (im && n % 2) return;
     const s = 2 + p.z*9, up = T.kind === 'heart' || T.kind === 'mote';
     p.y += (up ? -1 : 1)*(12 + p.z*55)*dt; p.x += (Math.sin(t*.7 + p.p)*(8 + p.z*20) + Math.sin(t*.13)*14)*dt;
     if (p.y > h + 20) p.y = -20; if (p.y < -20) p.y = h + 20; p.x = (p.x + w) % w;
@@ -130,7 +133,8 @@ function frame(dt){
     else { x.save(); x.translate(p.x,p.y); x.rotate(Math.sin(t + p.p)*.9); x.scale(.25 + .75*Math.abs(Math.cos(t*1.3 + p.p)), 1); x.globalAlpha = .45 + p.z*.55; x.fillStyle = p.col; shape(T.kind, s); x.restore(); }
   });
   // soften behind text so the app stays readable
-  const veil = x.createLinearGradient(0,0,0,h); veil.addColorStop(0,'rgba(0,0,0,.1)'); veil.addColorStop(.5,'rgba(0,0,0,.14)'); veil.addColorStop(1,'rgba(0,0,0,.2)');
+  const veil = x.createLinearGradient(0,0,0,h);
+  if (im){ x.fillStyle = 'rgba(6,6,16,.18)'; x.fillRect(0,0,w,h); } veil.addColorStop(0,'rgba(0,0,0,.1)'); veil.addColorStop(.5,'rgba(0,0,0,.14)'); veil.addColorStop(1,'rgba(0,0,0,.2)');
   x.fillStyle = veil; x.fillRect(0,0,w,h);
 }
 
@@ -148,6 +152,13 @@ function sync(){
 }
 // painted artwork: art/<season>.jpg takes over from the drawn scene when present
 const art = {};
+const LIGHTS = {
+  christmas:[[.52,.81,.09],[.6,.82,.09],[.72,.82,.09],[.19,.7,.08],[.35,.59,.05],[.49,.59,.05],[.85,.59,.05],[.13,.47,.04]],
+  halloween:[[.16,.86,.16],[.53,.82,.18],[.86,.8,.14],[.12,.69,.09],[.89,.65,.08],[.7,.655,.05],[.34,.42,.04],[.61,.42,.04],[.33,.5,.04]],
+  valentine:[[.085,.37,.14],[.095,.49,.04],[.19,.52,.03],[.84,.51,.03]],
+  autumn:[[.57,.56,.08],[.4,.12,.28]],
+  newyear:[[.12,.86,.07],[.52,.86,.04],[.65,.92,.04],[.82,.96,.04],[.36,.74,.04],[.93,.76,.04]]
+};
 function artFor(k){
   if (k in art) return art[k];
   art[k] = null; const im = new Image();
@@ -158,6 +169,9 @@ function painting(im){
   const z = Math.max(w/im.width, h/im.height) * (1.07 + .03*Math.sin(t*.09)), iw = im.width*z, ih = im.height*z;
   x.drawImage(im, (w-iw)/2 + Math.sin(t*.06)*w*.015, (h-ih)/2, iw, ih);
   x.globalCompositeOperation = 'lighter';
+  const left = (w-iw)/2 + Math.sin(t*.06)*w*.015, top = (h-ih)/2;
+  (LIGHTS[season] || []).forEach(([px,py,s],i) => glow(left + px*iw, top + py*ih, s*iw*(1 + .06*Math.sin(t*3.1 + i*2)), '#ff9d3c', .2 + .07*Math.sin(t*5 + i*1.9) + .05*Math.sin(t*11 + i)));
+  if (season === 'christmas') for (let i = 0; i < 6; i++) glow(left + (.25 + i*.11 + .03*Math.sin(t*.3 + i))*iw, top + (.15 + .025*Math.sin(t*.5 + i*2))*ih, iw*.13, '#2cffb0', .045 + .035*Math.sin(t*.7 + i));
   for (let i = 0; i < 9; i++) glow((i*97 + t*(5 + i)) % (w+80) - 40, h*(.35 + (i%5)*.13) + Math.sin(t*.4 + i)*20, 18 + i%4*9, T.glow, .08 + .05*Math.sin(t + i*2));
   x.globalCompositeOperation = 'source-over';
 }

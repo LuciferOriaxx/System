@@ -24,6 +24,13 @@ css.textContent = `
 .cl-ring{width:210px;height:210px;margin:0 auto 22px;position:relative;display:grid;place-items:center}
 .cl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),transparent 30%,var(--b),transparent 75%,var(--a));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);animation:clSpin 4s linear infinite}
 .cl-ring b{font-size:78px;line-height:1;color:var(--a);text-shadow:0 0 30px var(--a)}
+.cl-ring em{position:absolute;top:-34px;font-style:normal;font-size:54px;color:#ffd45c;text-shadow:0 0 24px #ffd45c}
+.t2 .cl-ring,.t3 .cl-ring{filter:drop-shadow(0 0 14px var(--a))}
+.t4 .cl-ring,.t5 .cl-ring{filter:drop-shadow(0 0 28px var(--a));transform:scale(1.12)}
+.t3 .cl-card,.t4 .cl-card,.t5 .cl-card{animation:clSlam .8s cubic-bezier(.2,1.3,.4,1) both,clShake .5s .3s}
+.t5 .cl-ring b,.t5 .cl-t{background:linear-gradient(90deg,#ffd45c,#ff5fa2,#5fd8ff,#ffd45c);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:clHue 2s linear infinite}
+@keyframes clSlam{from{opacity:0;transform:scale(3.2)}} @keyframes clShake{20%{translate:-9px 4px}40%{translate:8px -5px}60%{translate:-5px -3px}80%{translate:4px 3px}} @keyframes clHue{to{background-position:300%}}
+.cl.min .cl-ring b,.cl.min .cl-t{animation:none}
 .cl-t{font-size:22px;letter-spacing:.4em;text-transform:uppercase;font-weight:700}
 .cl-s{margin-top:8px;opacity:.75;font-size:14px}
 .cl-ban{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:9998;max-width:440px;margin:auto;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,var(--bg2),#0b0b14);border:1px solid var(--a);box-shadow:0 10px 36px rgba(0,0,0,.5),0 0 22px -6px var(--a);overflow:hidden;animation:clDrop .55s cubic-bezier(.2,1.3,.4,1) both}
@@ -36,45 +43,52 @@ css.textContent = `
 document.head.appendChild(css);
 const paint = (el, s) => { el.style.setProperty('--a', s[1]); el.style.setProperty('--b', s[2]); el.style.setProperty('--bg2', s[3]); };
 
-function particles(cv, s){
-  const x = cv.getContext('2d'), w = cv.width = innerWidth, h = cv.height = innerHeight, [, a, b, , shape, move] = s;
-  let ps = [], last = performance.now(), next = 0;
-  const add = (px, py, vx, vy) => ps.push({ x:px, y:py, vx, vy, r:rnd(3,8), c:Math.random() < .5 ? a : b, p:rnd(0,TAU), life:rnd(1.6,3) });
-  const burst = (px, py, n) => { for (let i = 0; i < n; i++){ const d = rnd(0,TAU), v = rnd(40,330); add(px, py, Math.cos(d)*v, Math.sin(d)*v); } };
-  burst(w/2, h*.4, 90);
+// tier 0 is a level up; D to S ranks get bigger each step
+const TIERS = { D:1, C:2, B:3, A:4, S:5 };
+function particles(cv, s, tier){
+  const x = cv.getContext('2d'), w = cv.width = innerWidth, h = cv.height = innerHeight, [, a, b, , shape] = s;
+  const cx = w/2, cy = h*.4, cols = tier > 3 ? [a,b,'#fff','#ffd45c','#ff5fa2','#5fd8ff'] : [a,b,'#fff'];
+  let ps = [], rings = [], t = 0, last = performance.now(), wave = 0;
+  const times = [.25,.8,1.25,1.75,2.2,2.6,3].slice(0, [1,1,2,3,5,7][tier]);
+  const boom = (px, py, n, power) => { rings.push({ x:px, y:py, t:0 }); for (let i = 0; i < n; i++){ const d = rnd(0,TAU), v = rnd(.15,1)*power;
+    ps.push({ x:px, y:py, vx:Math.cos(d)*v, vy:Math.sin(d)*v - 80, r:rnd(3,7+tier), c:cols[i % cols.length], p:rnd(0,TAU), life:rnd(1.2,2.6), k:i % 3 }); } };
   (function tick(now){
     if (!cv.isConnected) return;
-    const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; x.clearRect(0,0,w,h);
-    if ((next -= dt) < 0){
-      if (move === 'fire'){ next = .45; burst(rnd(w*.15,w*.85), rnd(h*.12,h*.7), 45); }
-      else if (move === 'burst') next = 9;
-      else { next = .05; add(rnd(0,w), move === 'fall' ? -12 : h + 12, rnd(-25,25), (move === 'fall' ? 1 : -1)*rnd(70,170)); } }
+    const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; t += dt; x.clearRect(0,0,w,h);
+    if (wave < times.length && t >= times[wave]){ const main = !wave; boom(main ? cx : rnd(w*.15,w*.85), main ? cy : rnd(h*.12,h*.65), main ? 50 + tier*35 : 50, 330 + tier*70); wave++; }
+    x.globalCompositeOperation = 'lighter';
+    if (tier > 1 && t > .25){ x.save(); x.translate(cx,cy); x.rotate(t*.35); const n = 6 + tier*3;
+      for (let i = 0; i < n; i++){ x.rotate(TAU/n); x.fillStyle = tier === 5 ? `hsl(${(i*360/n + t*60)%360} 100% 65%)` : a; x.globalAlpha = .04 + tier*.012; x.beginPath(); x.moveTo(0,0); x.lineTo(-26,-h); x.lineTo(26,-h); x.fill(); } x.restore(); }
+    rings = rings.filter(r => (r.t += dt) < .7);
+    rings.forEach(r => { x.globalAlpha = 1 - r.t/.7; x.strokeStyle = a; x.lineWidth = (3 + tier*2)*(1 - r.t/.7); x.beginPath(); x.arc(r.x,r.y,r.t*(280 + tier*90),0,TAU); x.stroke(); });
+    if (t > .25 && t < .45){ x.globalAlpha = (.45 - t)*(1 + tier*.5); x.fillStyle = '#fff'; x.fillRect(0,0,w,h); }
+    x.globalCompositeOperation = 'source-over';
     ps = ps.filter(p => (p.life -= dt) > 0);
-    ps.forEach(p => {
-      if (move === 'fire' || move === 'burst' || Math.abs(p.vx) > 40){ p.vx *= .97; p.vy = p.vy*.97 + 90*dt; }
-      p.x += p.vx*dt; p.y += p.vy*dt;
-      x.save(); x.translate(p.x,p.y); x.rotate(Math.sin(now/400 + p.p)); x.globalAlpha = Math.min(1, p.life); x.fillStyle = x.shadowColor = p.c; x.shadowBlur = 10; x.beginPath(); const r = p.r;
-      if (shape === 'heart'){ x.moveTo(0,r); x.bezierCurveTo(-r*2,-r*.2,-r*.7,-r*1.6,0,-r*.5); x.bezierCurveTo(r*.7,-r*1.6,r*2,-r*.2,0,r); }
+    ps.forEach(p => { p.vx *= .955; p.vy = p.vy*.955 + 260*dt*.9; p.x += p.vx*dt; p.y += p.vy*dt; const r = p.r;
+      x.save(); x.translate(p.x,p.y); x.rotate(t*4 + p.p); x.globalAlpha = Math.min(1,p.life); x.fillStyle = p.c; x.beginPath();
+      if (p.k === 0) x.rect(-r*.5,-r,r,r*2*Math.abs(Math.cos(t*7 + p.p)));
+      else if (shape === 'heart'){ x.moveTo(0,r); x.bezierCurveTo(-r*2,-r*.2,-r*.7,-r*1.6,0,-r*.5); x.bezierCurveTo(r*.7,-r*1.6,r*2,-r*.2,0,r); }
+      else if (p.k === 1){ for (let i = 0; i < 8; i++){ const q = i*TAU/8, m = i%2 ? r*.3 : r*1.3; x.lineTo(Math.cos(q)*m, Math.sin(q)*m); } }
       else if (shape === 'leaf' || shape === 'petal') x.ellipse(0,0,r*.6,r*1.3,0,0,TAU);
-      else x.arc(0,0,r*(shape === 'snow' ? .55 : .35),0,TAU);
+      else x.arc(0,0,r*.6,0,TAU);
       x.fill(); x.restore(); });
     requestAnimationFrame(tick);
   })(last);
 }
-
 const queue = []; let open = false;
 function big(title, main, sub){ queue.push([title, main, sub]); if (!open) show(); }
 function show(){
   const item = queue.shift(); if (!item){ open = false; return; }
   open = true;
   const s = pick(), el = document.createElement('div'), born = Date.now();
-  el.className = 'cl' + (still() ? ' min' : ''); paint(el, s); el.setAttribute('role','alert');
-  el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring"><b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue</div></div>`;
+  const tier = item[0] === 'Rank up' ? TIERS[item[1]] || 1 : 0;
+  el.className = 'cl t' + tier + (still() ? ' min' : ''); paint(el, s); el.setAttribute('role','alert');
+  el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring">${tier > 3 ? '<em>♛</em>' : ''}<b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue</div></div>`;
   document.body.appendChild(el);
-  if (!still()) particles(el.firstChild, s);
+  if (!still()) particles(el.firstChild, s, tier);
   const close = () => { if (!el.isConnected) return; el.remove(); show(); };
   el.onclick = () => { if (Date.now() - born > 500) close(); };
-  setTimeout(close, 5000);
+  setTimeout(close, 4500 + tier*600);
 }
 function banner(icon, html, ms){
   document.querySelectorAll('.cl-ban').forEach(e => e.remove());
@@ -90,11 +104,11 @@ showGoalToast = (skill, goals) => { if (goals && goals.length) banner('◎', `<b
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-cele]'); if (!t) return;
   const k = t.dataset.cele;
-  if (k === 'level') showLevelUp(12); else if (k === 'rank') showRankUp('B', 30); else showMilestoneCelebration('Achievement: Preview', 10);
+  if (k === 'level') showLevelUp(12); else if ('DCBAS'.includes(k)) showRankUp(k, TIERS[k]*10); else showMilestoneCelebration('Achievement: Preview', 10);
 });
 window.celebrationPicker = () => {
   const btn = (v, label) => `<button class="${choice() === v ? 'primary' : ''}" data-ap="celebrate|${v}">${label}</button>`;
   return `<h2>Celebrations</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${btn('auto','Match theme')}${btn('minimal','Minimal')}${Object.entries(S).map(([k,s]) => btn(k,s[0])).join('')}</div>
-  <p class="small dim">Preview</p><div style="display:flex;gap:8px"><button data-cele="level">Level up</button><button data-cele="rank">Rank up</button><button data-cele="award">Award</button></div>`;
+  <p class="small dim">Preview</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button data-cele="level">Level up</button>${[...'DCBAS'].map(r => `<button data-cele="${r}">Rank ${r}</button>`).join('')}<button data-cele="award">Award</button></div>`;
 };
 })();

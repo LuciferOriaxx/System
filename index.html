@@ -4033,6 +4033,7 @@ function viewStatus(){
         <span>${prog.xpIntoLevel} / ${prog.xpForNext} XP</span>
         <span>${prog.isMax ? 'MAX LEVEL' : (prog.xpForNext - prog.xpIntoLevel) + ' to Lv ' + (lvl + 1)}</span>
       </div>
+      ${window.rankLine ? rankLine() : ''}
     </div>
     <div class="pill-row">
       <div class="pill-btn" id="pill-skills"><span class="icon">📈</span>Skills</div>
@@ -4219,6 +4220,7 @@ function viewHabits(){
         <div class="habit-progress ${isFormed?'formed':''}"><i style="width:${pct}%"></i></div>
         <div class="habit-week">${weekHtml}</div>
         <div class="habit-stats"><span>Streak <b>${streak}</b></span><span>Best <b>${best}</b></span><span>Total <b>${total}</b></span></div>
+        ${window.planFor ? planFor(h) : ''}
         <div class="habit-actions">
           <button class="habit-check-btn ${checkedToday?'done primary':''}" data-habit-check="${h.id}">${checkedToday?'\u2713 Done today':'Check in'}</button>
           <button class="sm ghost danger" data-habit-archive="${h.id}">Archive</button>

@@ -18,10 +18,11 @@ const still = () => choice() === 'minimal' || (state.appearance || {}).motion ==
 
 const css = document.createElement('style');
 css.textContent = `
-.cl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,var(--bg2) 0%,rgba(0,0,0,.94) 75%);animation:clIn .35s ease both}
+.cl{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,var(--bg2) 0%,#000 80%);animation:clIn .35s ease both}
 .cl canvas{position:absolute;inset:0;width:100%;height:100%}
 .cl-card{position:relative;text-align:center;color:#fff;padding:24px;animation:clPop .7s cubic-bezier(.2,1.5,.4,1) both}
 .cl-em{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 0 24px var(--a))}
+.cl-ring.has-art::before{display:none}
 .cl-ring{width:210px;height:210px;margin:0 auto 22px;position:relative;display:grid;place-items:center}
 .cl-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),transparent 30%,var(--b),transparent 75%,var(--a));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);animation:clSpin 4s linear infinite}
 .cl-ring b{font-size:78px;line-height:1;color:var(--a);text-shadow:0 0 30px var(--a)}
@@ -86,7 +87,7 @@ function show(){
   el.className = 'cl t' + tier + (still() ? ' min' : ''); paint(el, s); el.setAttribute('role','alert');
   el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring">${tier > 3 ? '<em>♛</em>' : ''}<b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue</div></div>`;
   document.body.appendChild(el);
-  if (tier){ const im = new Image(); im.alt = item[1] + ' rank'; im.className = 'cl-em'; im.onload = () => el.querySelector('.cl-ring b')?.replaceWith(im); im.src = 'art/rank-' + String(item[1]).toLowerCase() + '.png'; }
+  if (tier){ const im = new Image(); im.alt = item[1] + ' rank'; im.className = 'cl-em'; im.onload = () => { const r = el.querySelector('.cl-ring'); r.classList.add('has-art'); r.replaceChildren(im); }; im.src = 'art/rank-' + String(item[1]).toLowerCase() + '.png'; }
   if (!still()) particles(el.firstChild, s, tier);
   const close = () => { if (!el.isConnected) return; el.remove(); show(); };
   el.onclick = () => { if (Date.now() - born > 500) close(); };

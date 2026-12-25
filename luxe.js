@@ -2,7 +2,7 @@
 (() => {
 const R = document.documentElement, app = document.getElementById('app'), ap = () => state.appearance ||= {};
 // launch moment, once per cold start
-try { if (!sessionStorage.getItem('sp')){ sessionStorage.setItem('sp','1'); const s = document.createElement('div'); s.className = 'splash'; s.innerHTML = '<div><img src="icon-512.png" alt=""></div>'; document.body.appendChild(s); setTimeout(() => s.remove(), 1900); } } catch(e){}
+try { if (!sessionStorage.getItem('sp')){ sessionStorage.setItem('sp','1'); const s = document.createElement('div'); s.className = 'splash'; s.innerHTML = '<div><img src="splash-crest.png" alt=""></div>'; document.body.appendChild(s); setTimeout(() => s.remove(), 1900); } } catch(e){}
 // emoji swapped for drawn icons
 const D = { '🎯':'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z', '🔥':'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 1 1 2 1 3 2-2 3-5 2-8z', '⚡':'M13 3L5 14h6l-1 7 8-11h-6z',
   '📊':'M5 20v-7M12 20V4M19 20v-10', '🏆':'M8 4h8v6a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 14v4M8 20h8', '🗓':'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5', '🌱':'M12 21v-9M12 12C8 12 5 9 5 5c4 0 7 3 7 7zM12 12c0-4 3-7 7-7 0 4-3 7-7 7z', '✨':'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z', '🔒':'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4', '🔓':'M6 11h12v10H6zM8 11V7a4 4 0 017.5-2' };

@@ -25,11 +25,18 @@ function welcome(){
 }
 window.rankLine = () => { const xp = state.totalXP || 0, next = RANK_LEVELS.find(r => r.level > levelFromXP(xp)); return next ? `<div class="small dim" style="margin-top:6px">${XP_CUMULATIVE[next.level] - xp} XP to ${next.rank} rank</div>` : ''; };
 wrap('viewStatus', h => h.replace('</h1>', '</h1>' + welcome()));
-// Quests: getting started
+// Quests: getting started. Tap a step to see how to do it and jump there
 wrap('viewQuests', h => {
-  const b = me(), steps = [['Set up The System', true], ['Choose who you are becoming (Progress)', !!b.identity], ['Set a weekly goal (Week)', !!b.goalSet], ['Earn your first XP', activeDates().size > 0]];
+  const b = me(), steps = [
+    ['Set up The System', true],
+    ['Choose who you are becoming', !!b.identity, 'identity', 'Open Progress and pick the line under Identity that sounds like the person you want to be.'],
+    ['Set a weekly goal', !!b.goalSet, 'goal', 'Open Week, choose what to count and a target, then tap Keep this goal.'],
+    ['Earn your first XP', activeDates().size > 0, 'xp', 'Open Habits, add a habit if you have none, then tap Check in.']];
   const done = steps.filter(s => s[1]).length;
-  return done < steps.length ? h + `<div class="card"><h2>Getting started · ${done} of ${steps.length}</h2>${bar(done/steps.length)}${steps.map(s => `<p>${s[1] ? '✓' : '○'} ${s[0]}</p>`).join('')}</div>` : h;
+  if (done === steps.length) return h;
+  return h + `<div class="card"><h2>Getting started · ${done} of ${steps.length}</h2>${bar(done/steps.length)}${steps.map(([name, ok, go, how]) => ok
+    ? `<p>✓ ${name}</p>`
+    : `<details style="margin:12px 0"><summary style="cursor:pointer;padding:6px 0">○ ${name}</summary><p class="small">${how}</p><button class="primary" data-rt="go" data-i="${go}">Take me there</button></details>`).join('')}</div>`;
 });
 // Habits: the if-then plan sits on each habit card
 const writing = new Set();
@@ -73,6 +80,12 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('button[data-rt]'); if (!el) return;
   const b = me(), k = el.dataset.rt;
+  if (k === 'go'){
+    const to = el.dataset.i;
+    if (to === 'xp') navTo('habits');
+    else { tab = 'status'; statusSub = to === 'goal' ? 'review' : 'progress'; render(); }
+    window.scrollTo(0, 0); return;
+  }
   if (k === 'easy'){ b.away = today(); save(); navTo('focus'); return; }
   if (k === 'dismiss') b.away = today();
   if (k === 'keep') b.goalSet = true;

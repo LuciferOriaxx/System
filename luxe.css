@@ -1,0 +1,15 @@
+@font-face{font-family:'SysCinzel';src:url(fonts/cinzel.woff2) format('woff2');font-weight:400 900;font-display:swap}
+html[data-head=premium] :is(h1,h2,.big,.cl-t,.cl-ring b,.intro h2,.start-inner h1){font-family:'SysCinzel',Georgia,serif}
+/* readable over the paintings: frosted cards, shaded text */
+html[data-season] :is(.card,.pill-btn,details.more>summary){background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+html[data-season] :is(#app h1,#app h2,#app>p,#app>.small){text-shadow:0 1px 3px #000,0 0 14px #000}
+html[data-season] .start-screen .start-inner{background:radial-gradient(closest-side,rgba(0,0,0,.68),rgba(0,0,0,.4) 60%,transparent);padding-block:44px}
+html[data-season] .start-screen .start-inner :not(button,h1){color:#fff;opacity:1}
+.splash{position:fixed;inset:0;z-index:10001;background:#0c1e42;display:grid;place-items:center;animation:spOut .4s 1.4s forwards;pointer-events:none}
+.splash div{position:relative;width:200px;height:200px;animation:spIn .7s cubic-bezier(.2,1.3,.4,1) both;overflow:hidden}
+.splash img{width:100%}
+.splash div::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-100%);animation:spSweep .8s .6s forwards;mix-blend-mode:overlay}
+@keyframes spIn{from{opacity:0;transform:scale(.8)}}@keyframes spSweep{to{transform:translateX(100%)}}@keyframes spOut{to{opacity:0;visibility:hidden}}
+.trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.trophies button{background:none;border:0;padding:4px;color:var(--text)}.trophies img{width:100%}
+.trophies .locked img{filter:grayscale(1) brightness(.35)}

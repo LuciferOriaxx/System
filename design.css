@@ -1,0 +1,22 @@
+/* One design system. Colours, fonts and sizes still come from the person's theme choices */
+:root{--r-l:18px;--r-m:14px;--gap:12px}
+.card{border-radius:var(--r-l);padding:16px;margin-bottom:var(--gap);box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)}
+button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea{border-radius:var(--r-m);min-height:44px;font:inherit}
+select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea{width:100%;padding:10px 14px;margin:4px 0;color:var(--text);background:var(--card);border:1px solid var(--line)}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+button,.pill-btn,summary{transition:transform .12s,filter .2s;-webkit-tap-highlight-color:transparent}
+button:active,.pill-btn:active,summary:active{transform:scale(.96);filter:brightness(1.15)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:block;margin:0 auto 4px}
+.pill-btn .ic{color:var(--accent)}
+#quick-quests,#quick-habits{display:none}
+details.more>summary{list-style:none;cursor:pointer;text-align:center;padding:14px;border:1px solid var(--line);border-radius:var(--r-m);margin-bottom:var(--gap)}
+.bar i{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+#app.enter>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+#app.enter>:nth-child(2){animation-delay:.04s}#app.enter>:nth-child(3){animation-delay:.08s}#app.enter>:nth-child(n+4){animation-delay:.12s}
+#app.enter .bar i{animation:fill 1s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes fill{from{width:0}}
+.intro{position:fixed;inset:0;z-index:10000;background:var(--bg,#0b1020);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px;animation:rise .4s}
+.intro .ic{width:96px;height:96px;stroke-width:1;color:var(--accent);margin-bottom:28px}
+.intro p{max-width:300px;opacity:.75;line-height:1.5}.intro button{width:100%;max-width:320px;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}

@@ -1,7 +1,7 @@
 // Service worker for The System
 // Offline-first, but always tries the network for the app page so updates arrive.
-const CACHE = 'the-system-v23';
-const CORE = ['./', './index.html', './manifest.json', './seasons-plus.js', './celebrate.js', './sounds.js', './habits-boost.js'];
+const CACHE = 'the-system-v26';
+const CORE = ['./', './index.html', './manifest.json', './icon-maskable.png', './apple-touch-icon.png', './seasons-plus.js', './celebrate.js', './sounds.js', './app.js', './app-extra.js', './app-start.js', './styles.css', './design.css', './icons.js', './polish.js', './habits-boost.js'];
 const OPTIONAL = ['./icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

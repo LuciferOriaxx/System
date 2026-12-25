@@ -3402,13 +3402,13 @@ function viewWeeklyReview(){
       <span>${esc(x.skill.name)}</span>
       <span class="small mono dim">${x.count} × · <span style="color:var(--accent)">+${x.xp} XP</span></span>
     </div>
-  `).join('') : '<div class="small dim" style="padding:6px 0">No skill activity this week.</div>';
+  `).join('') : '<div class="small dim" style="padding:6px 0">No skills trained yet this week.</div>';
   const silentHtml = r.silentSkills.length ? r.silentSkills.map(x => `
     <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)">
       <span>${esc(x.skill.name)}</span>
       <span class="small dim">${x.daysSince === null ? 'never touched' : `${x.daysSince}d ago`}</span>
     </div>
-  `).join('') : '<div class="small dim" style="padding:6px 0">All active skills got attention.</div>';
+  `).join('') : '<div class="small dim" style="padding:6px 0">Every active skill was trained.</div>';
   const staleHtml = r.staleStats.length ? r.staleStats.map(x => `
     <div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="openStatTestModal('${x.key}')">
       <span>${x.key}</span>
@@ -3577,10 +3577,10 @@ function viewStatus(){
       ${m?`<div class="small dim" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">→ ${esc(m)}</div>`:''}</div>
       <span class="small mono dim" style="white-space:nowrap;margin-left:8px">${rankOf(s.level)} · Lv ${s.level}</span>
     </div>`;
-  }).join('') || '<div class="dim small" style="padding:8px 0">No active skills yet.</div>';
+  }).join('') || '<div class="dim small" style="padding:8px 0">No skills are active yet. Add one to begin.</div>';
   const titlesHtml = state.titles.length
     ? state.titles.map(t => `<span class="skill-title clickable" data-title="${esc(t)}" style="margin:2px">${esc(t)}</span>`).join('')
-    : '<span class="dim small">None yet.</span>';
+    : '<span class="dim small">No titles yet. They are earned by showing up.</span>';
   const pausedBanner = state.paused ? `<div class="notice warn"><b>Paused.</b> Streak frozen. Unpause in Settings.</div>` : '';
   const staleStats = ['STR','AGI','VIT','INT','PER'].filter(k => {
     const d = daysSinceDate(state.statDates[k]);
@@ -3883,8 +3883,8 @@ function viewMore(){
       ${item('commitment', 'Commitment', '30-day lock-in')}
       ${item('reminders', 'Reminders', 'Calendar reminders for workouts and habits')}
       <h2>App</h2>
-      ${item('appearance', 'Appearance', 'Theme, colours, font, text size')}
-      ${item('audio', 'Sound', 'Button sounds and timer alarm')}
+      ${item('appearance', 'Customise', 'Look, sound and celebrations')}
+      
       <h2>Data &amp; privacy</h2>
       ${item('backup', 'Backup &amp; Data', 'Export, import, snapshots, reset')}
       ${item('privacy', 'Privacy &amp; Security', 'App lock, where your data lives')}
@@ -4486,7 +4486,7 @@ function viewAppearanceSub(){
     <div class="card">${tog('seasonal', 'Switch automatically', 'Use a seasonal theme during its dates, then go back to your own theme', a.seasonal !== false)}
       ${seasonNote}</div>
     <div class="theme-picker">${seasonal}</div>
-    ${window.celebrationPicker ? celebrationPicker() : ''}
+    
     <h2>Seasonal effects</h2>
     ${seg('seasonfx', [['auto', 'Auto'], ['full', 'Full'], ['gentle', 'Gentle'], ['static', 'Static']], a.seasonfx || 'auto')}
     ${deviceReducesMotion() && !a.seasonfx ? '<div class="small" style="margin-top:8px;color:var(--accent)">Your device has Reduce Motion turned on, so Auto shows still scenery. Choose Full or Gentle to play the effects anyway.</div>' : ''}
@@ -5435,8 +5435,9 @@ function viewAboutSub(){
 function backupBanner(){
   if (!state.onboarded || !(state.totalXP > 0)) return '';
   const d = state.lastBackup ? daysSinceDate(state.lastBackup) : null;
-  if (d !== null && d < 7) return '';
-  return `<div class="notice warn"><div class="row between"><span>${d === null ? 'You have never backed up your data.' : 'Last backup was ' + d + ' days ago.'}</span><button class="sm primary" id="backup-now">Back up</button></div></div>`;
+  if (d !== null && d < 30) return '';
+  if (state.backupLater && daysSinceDate(state.backupLater) < 7) return '';
+  return `<div class="notice warn"><div class="row between"><span>${d === null ? 'Your progress has no backup file yet.' : 'Monthly backup due. Last saved ' + d + ' days ago.'}</span><button class="sm primary" id="backup-now">Back up</button><button class="sm" id="backup-later">Later</button></div></div>`;
 }
 function appStatusHtml(){
   const online = navigator.onLine ? 'Online' : 'Offline';
@@ -5847,6 +5848,7 @@ document.addEventListener('click', function(e){
     if (el.closest('#pill-progress')){ statusSub = 'progress'; render(); window.scrollTo(0, 0); return; }
     if (el.closest('#btn-ics')){ const tm = document.getElementById('ics-time'); downloadIcs((tm && tm.value) || '18:00'); return; }
     if (el.closest('#backup-now')){ exportBackup(); save(); return; }
+    if (el.closest('#backup-later')){ state.backupLater = today(); save(); return; }
     if ((x = el.closest('[data-wt]'))){ state.weeklyTarget = +x.getAttribute('data-wt'); save(); return; }
     const apBtn = el.closest('[data-ap]');
     if (apBtn){

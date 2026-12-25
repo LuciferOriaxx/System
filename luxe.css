@@ -13,3 +13,5 @@ html[data-season] .start-screen .start-inner :not(button,h1){color:#fff;opacity:
 .trophies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .trophies button{background:none;border:0;padding:4px;color:var(--text)}.trophies img{width:100%}
 .trophies .locked img{filter:grayscale(1) brightness(.35)}
+html[data-contrast=on]{--text:#fff;--dim:#e6e9f2;--line:rgba(255,255,255,.6)}
+html[data-contrast=on] :is(.card,.pill-btn,details.more>summary,nav){background:#05070f!important;backdrop-filter:none}

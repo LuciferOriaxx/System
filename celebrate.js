@@ -85,7 +85,7 @@ function show(){
   const s = pick(), el = document.createElement('div'), born = Date.now();
   const tier = item[0] === 'Rank up' ? TIERS[item[1]] || 1 : 0;
   el.className = 'cl t' + tier + (still() ? ' min' : ''); paint(el, s); el.setAttribute('role','alert');
-  el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring">${tier > 3 ? '<em>♛</em>' : ''}<b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue</div></div>`;
+  el.innerHTML = `<canvas></canvas><div class="cl-card"><div class="cl-ring">${tier > 3 ? '<em>♛</em>' : ''}<b>${esc(String(item[1]))}</b></div><div class="cl-t">${item[0]}</div><div class="cl-s">${esc(item[2])}</div><div class="cl-s">Tap to continue your path</div></div>`;
   document.body.appendChild(el);
   if (tier){ const im = new Image(); im.alt = item[1] + ' rank'; im.className = 'cl-em'; im.onload = () => { const r = el.querySelector('.cl-ring'); r.classList.add('has-art'); r.replaceChildren(im); }; im.src = 'art/rank-' + String(item[1]).toLowerCase() + '.png'; }
   if (!still()) particles(el.firstChild, s, tier);
@@ -103,7 +103,7 @@ function banner(icon, html, ms){
 showLevelUp = level => big('Level up', level, 'Rank ' + rankOf(level));
 showRankUp = (rank, level) => big('Rank up', rank, 'Level ' + level);
 showMilestoneCelebration = (text, xp) => banner('✦', `${esc(text)} <b>+${xp} XP</b>`, 3200);
-showGoalToast = (skill, goals) => { if (goals && goals.length) banner('◎', `<b>Goal achieved</b><br>${esc(skill)}: ${goals.map(esc).join(' · ')}`, 4500); };
+showGoalToast = (skill, goals) => { if (goals && goals.length) banner('◎', `<b>Goal complete</b><br>${esc(skill)}: ${goals.map(esc).join(' · ')}`, 4500); };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-cele]'); if (!t) return;
   const k = t.dataset.cele;

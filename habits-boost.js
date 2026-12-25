@@ -21,7 +21,7 @@ const wrap = (name, fn) => { const base = window[name]; window[name] = (...args)
 // Status: only the welcome back message, and rank distance under the level bar
 function welcome(){
   const b = me(), t = today(), last = [...activeDates()].sort().pop();
-  return last && b.away !== t && (new Date(t) - new Date(last))/864e5 >= 3 ? `<div class="card"><h2>Welcome back</h2><p>Good to see you. Your progress is still here, so start small today.</p><button class="primary" data-rt="easy">Do one short focus session</button> <button data-rt="dismiss">Not now</button></div>` : '';
+  return last && b.away !== t && (new Date(t) - new Date(last))/864e5 >= 3 ? `<div class="card"><h2>Welcome back</h2><p>The System has kept your progress. Begin with something small.</p><button class="primary" data-rt="easy">Do one short focus session</button> <button data-rt="dismiss">Not now</button></div>` : '';
 }
 window.rankLine = () => { const xp = state.totalXP || 0, next = RANK_LEVELS.find(r => r.level > levelFromXP(xp)); return next ? `<div class="small dim" style="margin-top:6px">${XP_CUMULATIVE[next.level] - xp} XP to ${next.rank} rank</div>` : ''; };
 wrap('viewStatus', h => h.replace('</h1>', '</h1>' + welcome()));
@@ -91,7 +91,7 @@ document.addEventListener('click', e => {
   if (k === 'keep') b.goalSet = true;
   if (k === 'own'){
     const id = el.dataset.i, v = document.getElementById('own-' + id).value.trim();
-    if (!v){ showToast('Type when you will do it'); return; }
+    if (!v){ showToast('Choose when you will do this'); return; }
     (b.cues ||= {})[id] = v; writing.delete(id);
   }
   save(); render();

@@ -51,7 +51,7 @@ async function shareRecap(){
 }
 // ---- accessibility
 const baseLook = viewAppearanceSub;
-viewAppearanceSub = () => baseLook() + `<h2>High contrast</h2><div style="display:flex;gap:8px">${[['off','Off'],['on','On']].map(([k,l]) => `<button class="${(ap().contrast || 'off') === k ? 'primary' : ''}" aria-pressed="${(ap().contrast || 'off') === k}" data-ap="contrast|${k}">${l}</button>`).join('')}</div>`;
+viewAppearanceSub = () => (h => h.replace(/<button[^>]*data-ap-reset/, m => `<h2>High contrast</h2><div style="display:flex;gap:8px">${[['off','Off'],['on','On']].map(([k,l]) => `<button class="${(ap().contrast || 'off') === k ? 'primary' : ''}" aria-pressed="${(ap().contrast || 'off') === k}" data-ap="contrast|${k}">${l}</button>`).join('')}</div>` + m))(baseLook());
 function label(){
   R.dataset.contrast = ap().contrast || 'off';
   app.querySelectorAll('.pill-btn').forEach(e => { e.setAttribute('role','button'); e.tabIndex = 0; });

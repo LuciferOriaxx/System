@@ -1,6 +1,6 @@
 // Service worker for The System
 // Offline-first, but always tries the network for the app page so updates arrive.
-const CACHE = 'the-system-v31';
+const CACHE = 'the-system-v32';
 const CORE = ['./', './index.html', './manifest.json', './icon-maskable.png', './apple-touch-icon.png', './seasons-plus.js', './celebrate.js', './sounds.js', './luxe.js', './finish.js', './music.js', './splash-crest.png', './luxe.css', './fonts/cinzel.woff2', './art/rank-d.png', './art/rank-c.png', './art/rank-b.png', './art/rank-a.png', './art/rank-s.png', './app.js', './app-extra.js', './app-start.js', './styles.css', './design.css', './icons.js', './polish.js', './habits-boost.js'];
 const OPTIONAL = ['./icon-192.png', './icon-512.png'];
 

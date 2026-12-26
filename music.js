@@ -13,12 +13,12 @@ const SONGS = {
   autumn:   [[[2,5,9,12],[-5,-1,2,5],[0,4,7,11],[-3,0,4,7]], 6, 'triangle', .3]
 };
 const hz = n => 110 * Math.pow(2, n/12);
-let bus, timer, playing = '', file = null, step = 0;
+let bus, synth, song, timer, playing = '', step = 0;
 function note(freq, at, len, vol, wave){
   const o = audioCtx.createOscillator(), g = audioCtx.createGain();
   o.type = wave; o.frequency.value = freq; o.detune.value = Math.random()*6 - 3;
   g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + Math.min(1.2, len*.3)); g.gain.exponentialRampToValueAtTime(.0001, at + len);
-  o.connect(g); g.connect(bus); o.start(at); o.stop(at + len + .05);
+  o.connect(g); g.connect(synth); o.start(at); o.stop(at + len + .05);
 }
 function bar(key){
   const [chords, secs, wave, busy] = SONGS[key], c = chords[step++ % chords.length], t = audioCtx.currentTime + .1;
@@ -28,20 +28,25 @@ function bar(key){
   for (let i = 0; i < 8; i++) if (Math.random() < busy*.6) note(hz(c[Math.floor(Math.random()*c.length)] + 24), t + i*secs/8, 1.6, .028, 'sine');
 }
 function stop(){
-  clearInterval(timer); if (file){ file.pause(); file = null; }
+  clearInterval(timer);
+  if (song){ const s = song; setTimeout(() => s.stop(), 1800); song = null; }
   if (bus){ const old = bus; old.gain.setTargetAtTime(.0001, audioCtx.currentTime, .4); setTimeout(() => old.disconnect(), 2000); bus = null; }
   playing = '';
 }
 function start(key){
   stop(); playing = key; step = 0;
-  const own = new Audio(`music/${key}.mp3`); own.loop = true; own.volume = .35; file = own;
-  own.play().catch(() => {
-    if (playing !== key) return;
-    file = null; unlockAudio(); if (!audioCtx){ playing = ''; return; }
-    const low = audioCtx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 1800;
-    bus = audioCtx.createGain(); bus.gain.value = .0001; bus.gain.setTargetAtTime(.8, audioCtx.currentTime, 1.5);
-    bus.connect(low); low.connect(audioCtx.destination); bar(key); timer = setInterval(() => bar(key), SONGS[key][1]*1000);
-  });
+  unlockAudio(); if (!audioCtx){ playing = ''; return; }
+  const out = bus = audioCtx.createGain(); out.gain.value = .0001; out.gain.setTargetAtTime(1, audioCtx.currentTime, 1.2); out.connect(audioCtx.destination);
+  // a recorded track loops without a gap; if there is none, play the loop made in code
+  fetch(`music/${key}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(d => new Promise((ok, no) => audioCtx.decodeAudioData(d, ok, no)))
+    .then(buf => { if (bus !== out) return; const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(out); src.start(); song = src; })
+    .catch(() => {
+      if (bus !== out) return;
+      const low = audioCtx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 1800;
+      const soft = audioCtx.createGain(); soft.gain.value = .8; soft.connect(low); low.connect(out);
+      synth = soft; bar(key); timer = setInterval(() => bar(key), SONGS[key][1]*1000);
+    });
 }
 let touched = false;
 function sync(){
